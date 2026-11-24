@@ -74,6 +74,7 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.quran.MushafLayout
 import com.hasifofficial.hidayah.features.quran.mushaf.MushafViewModel
 import com.hasifofficial.hidayah.shared.services.AppHaptics
+import com.hasifofficial.hidayah.features.quran.components.SurahListRowView
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
@@ -489,11 +490,12 @@ private fun MushafBookmarkedPages(viewModel: MushafViewModel, onSelect: (Int) ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(pages, key = { it }) { page ->
                 val surah = viewModel.surahs(page).firstOrNull() ?: 1
-                NavigatorRow(
+                SurahListRowView(
                     title = surahDisplayName(viewModel, surah),
                     subtitle = stringResource(R.string.quran_mushaf_page_format, page),
+                    arabicTitle = viewModel.surahArabicName(surah),
                     surahNumber = surah,
-                    badge = { IllustrationImage(Illustration.bookmark, 28.dp) },
+                    badgeIllustration = Illustration.bookmark,
                     onClick = { onSelect(page) },
                 )
             }
@@ -564,18 +566,12 @@ private fun MushafSurahPicker(viewModel: MushafViewModel, onSelect: (Int) -> Uni
 
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(surahs, key = { it }) { surah ->
-                NavigatorRow(
+                SurahListRowView(
                     title = fallbackNames.getValue(surah),
                     subtitle = stringResource(R.string.quran_mushaf_page_format, viewModel.startPageOfSurah(surah)),
+                    arabicTitle = viewModel.surahArabicName(surah),
                     surahNumber = surah,
-                    badge = {
-                        Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(colors.lightGreen.copy(alpha = 0.14f)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text("$surah", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.lightGreen)
-                        }
-                    },
+                    badgeText = surah.toString(),
                     onClick = { onSelect(surah) },
                 )
             }
@@ -583,32 +579,3 @@ private fun MushafSurahPicker(viewModel: MushafViewModel, onSelect: (Int) -> Uni
     }
 }
 
-/** A surah row like the Quran tab's list: badge, English name and page, calligraphic name on the trailing side. */
-@Composable
-private fun NavigatorRow(
-    title: String,
-    subtitle: String,
-    surahNumber: Int,
-    badge: @Composable () -> Unit,
-    onClick: () -> Unit,
-) {
-    val colors = AppColors.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) {}
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { badge() }
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = colors.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, fontSize = 13.sp, color = colors.textGray, maxLines = 1)
-        }
-        AppFonts.surahNameLigature(surahNumber)?.let {
-            Text(it, fontFamily = AppFonts.surahName, fontSize = 30.sp, color = colors.title, maxLines = 1)
-        }
-    }
-}
