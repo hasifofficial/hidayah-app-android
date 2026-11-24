@@ -1,0 +1,53 @@
+package com.hasifofficial.hidayah.core.networking
+
+import com.hasifofficial.hidayah.core.models.quran.Edition
+import com.hasifofficial.hidayah.core.models.quran.Surah
+import com.hasifofficial.hidayah.core.models.quran.SurahList
+import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
+import com.hasifofficial.hidayah.core.persistence.Storage
+import kotlinx.serialization.builtins.ListSerializer
+import java.io.File
+
+sealed class SurahEndpoints(override val path: String) : Endpoint {
+    data object GetSurahEdition : SurahEndpoints("/v1/edition")
+    data object GetSurahList : SurahEndpoints("/v1/surah")
+    data class GetSurahDetail(val surahNo: Int, val recitationId: String, val translationId: String) :
+        SurahEndpoints("/v1/surah/$surahNo/editions/$recitationId,$translationId")
+}
+
+interface SurahServiceable {
+    suspend fun getSurahEdition(): Edition
+    suspend fun getSurahList(): SurahList
+    suspend fun getSurahDetail(surahNo: Int, recitationId: String, translationId: String): Surah
+}
+
+class SurahService(private val apiClient: ApiClient) : SurahServiceable {
+    override suspend fun getSurahEdition(): Edition =
+        apiClient.request(SurahEndpoints.GetSurahEdition, Edition.serializer())
+
+    override suspend fun getSurahList(): SurahList =
+        apiClient.request(SurahEndpoints.GetSurahList, SurahList.serializer())
+
+    override suspend fun getSurahDetail(surahNo: Int, recitationId: String, translationId: String): Surah =
+        apiClient.request(SurahEndpoints.GetSurahDetail(surahNo, recitationId, translationId), Surah.serializer())
+}
+
+/** Caches the surah list on disk so lists work offline after the first load. Main thread only. */
+class SurahCatalog(private val cacheFile: File?) {
+    var surahs: List<SurahListResponse> = emptyList()
+        private set
+    val isLoaded: Boolean get() = surahs.isNotEmpty()
+
+    private val serializer = ListSerializer(SurahListResponse.serializer())
+
+    init {
+        cacheFile?.takeIf { it.exists() }?.let { file ->
+            runCatching { Storage.json.decodeFromString(serializer, file.readText()) }.getOrNull()?.let { surahs = it }
+        }
+    }
+
+    fun store(list: List<SurahListResponse>) {
+        surahs = list
+        cacheFile?.let { file -> runCatching { file.writeText(Storage.json.encodeToString(serializer, list)) } }
+    }
+}
