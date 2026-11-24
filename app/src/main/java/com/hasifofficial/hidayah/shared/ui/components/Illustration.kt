@@ -1,0 +1,39 @@
+package com.hasifofficial.hidayah.shared.ui.components
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.hasifofficial.hidayah.R
+
+object Illustration {
+    @DrawableRes val quranClosed = R.drawable.illustration_quran_closed
+    @DrawableRes val quran = R.drawable.illustration_quran
+    @DrawableRes val bookmark = R.drawable.illustration_bookmark
+    @DrawableRes val mathurat = R.drawable.illustration_mathurat
+    @DrawableRes val mathuratEvening = R.drawable.illustration_mathurat_evening
+    @DrawableRes val calendar = R.drawable.illustration_calendar
+    @DrawableRes val search = R.drawable.illustration_search
+    @DrawableRes val tasbih = R.drawable.illustration_tasbih
+    @DrawableRes val qibla = R.drawable.illustration_qibla
+    @DrawableRes val tracker = R.drawable.illustration_tracker
+    @DrawableRes val all = R.drawable.illustration_all
+
+    /** The size of an illustration in an empty state. */
+    val emptyStateSize: Dp = 96.dp
+}
+
+@Composable
+fun IllustrationImage(@DrawableRes res: Int, size: Dp, modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(res),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(size),
+    )
+}
