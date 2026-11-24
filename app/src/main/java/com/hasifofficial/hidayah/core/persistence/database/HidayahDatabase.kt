@@ -1,0 +1,169 @@
+package com.hasifofficial.hidayah.core.persistence.database
+
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import androidx.room.Upsert
+
+/*
+ * The Room schema (iOS `HidayahSchemaV1`). Before changing any entity:
+ *  1. Bump `version` in @Database.
+ *  2. Build, so Room exports the new schema to app/schemas/ (commit it).
+ *  3. Add a Migration (or an AutoMigration) from the previous version.
+ * Changing an entity without a new version makes existing databases fail to open.
+ */
+
+@Entity(tableName = "tasks", indices = [Index("sortOrder")])
+data class StoredTask(
+    @PrimaryKey val id: String,
+    val name: String,
+    val categoryID: String,
+    val isCompleted: Boolean,
+    val sortOrder: Int,
+)
+
+@Entity(tableName = "categories")
+data class StoredCategory(
+    @PrimaryKey val id: String,
+    val name: String,
+    val icon: String,
+    val sortOrder: Int,
+)
+
+/**
+ * One tracker day. The counts are columns so history loads without decoding every day;
+ * [payload] holds the full `TrackerDayRecord` (with its task snapshots) as JSON.
+ */
+@Entity(tableName = "days")
+data class StoredDay(
+    @PrimaryKey val dayKey: String,
+    val payload: String,
+    val updatedAt: Long,
+    val completedCount: Int,
+    val totalCount: Int,
+    val points: Int,
+)
+
+/** The counts of a day without its payload. */
+data class StoredDaySummary(
+    val dayKey: String,
+    val completedCount: Int,
+    val totalCount: Int,
+    val points: Int,
+)
+
+@Entity(tableName = "bookmarks")
+data class StoredBookmark(
+    /** "<surah>-<ayah>". */
+    @PrimaryKey val key: String,
+    val surahNumber: Int,
+    val numberInSurah: Int,
+    val createdAt: Long,
+)
+
+@Dao
+interface TrackerDao {
+    @Query("SELECT * FROM tasks ORDER BY sortOrder")
+    fun tasks(): List<StoredTask>
+
+    @Query("SELECT * FROM categories ORDER BY sortOrder")
+    fun categories(): List<StoredCategory>
+
+    @Query("SELECT dayKey, completedCount, totalCount, points FROM days ORDER BY dayKey")
+    fun daySummaries(): List<StoredDaySummary>
+
+    @Query("SELECT * FROM days WHERE dayKey = :dayKey LIMIT 1")
+    fun day(dayKey: String): StoredDay?
+
+    @Upsert
+    fun upsertTasks(tasks: List<StoredTask>)
+
+    @Query("DELETE FROM tasks WHERE id NOT IN (:keep)")
+    fun deleteTasksNotIn(keep: List<String>)
+
+    @Query("DELETE FROM tasks")
+    fun deleteAllTasks()
+
+    /** Makes the table match [tasks] exactly, in order. */
+    @Transaction
+    fun replaceTasks(tasks: List<StoredTask>) {
+        if (tasks.isEmpty()) deleteAllTasks() else deleteTasksNotIn(tasks.map { it.id })
+        upsertTasks(tasks)
+    }
+
+    @Upsert
+    fun upsertCategories(categories: List<StoredCategory>)
+
+    @Query("DELETE FROM categories WHERE id NOT IN (:keep)")
+    fun deleteCategoriesNotIn(keep: List<String>)
+
+    @Query("DELETE FROM categories")
+    fun deleteAllCategories()
+
+    @Transaction
+    fun replaceCategories(categories: List<StoredCategory>) {
+        if (categories.isEmpty()) deleteAllCategories() else deleteCategoriesNotIn(categories.map { it.id })
+        upsertCategories(categories)
+    }
+
+    @Upsert
+    fun upsertDay(day: StoredDay)
+
+    @Upsert
+    fun upsertDays(days: List<StoredDay>)
+
+    @Query("DELETE FROM days WHERE dayKey = :dayKey")
+    fun deleteDay(dayKey: String)
+
+    @Query("DELETE FROM days")
+    fun deleteAllDays()
+
+    @Transaction
+    fun resetTracker() {
+        deleteAllTasks()
+        deleteAllCategories()
+        deleteAllDays()
+    }
+
+    @Query("SELECT (SELECT COUNT(*) FROM tasks) + (SELECT COUNT(*) FROM categories) + (SELECT COUNT(*) FROM days)")
+    fun rowCount(): Int
+}
+
+@Dao
+interface BookmarkDao {
+    /** Newest first. */
+    @Query("SELECT * FROM bookmarks ORDER BY createdAt DESC")
+    fun all(): List<StoredBookmark>
+
+    @Query("SELECT * FROM bookmarks WHERE `key` = :key LIMIT 1")
+    fun find(key: String): StoredBookmark?
+
+    @Upsert
+    fun upsert(bookmarks: List<StoredBookmark>)
+
+    @Query("DELETE FROM bookmarks WHERE `key` = :key")
+    fun delete(key: String)
+
+    @Query("SELECT COUNT(*) FROM bookmarks")
+    fun count(): Int
+}
+
+@Database(
+    entities = [StoredTask::class, StoredCategory::class, StoredDay::class, StoredBookmark::class],
+    version = HidayahDatabase.VERSION,
+    exportSchema = true,
+)
+abstract class HidayahDatabase : RoomDatabase() {
+    abstract fun trackerDao(): TrackerDao
+    abstract fun bookmarkDao(): BookmarkDao
+
+    companion object {
+        const val VERSION = 1
+        const val FILE_NAME = "hidayah.db"
+    }
+}

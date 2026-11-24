@@ -25,7 +25,7 @@ import java.time.DayOfWeek
  */
 class AppContainer(val context: Context) {
     val storage = Storage(context)
-    val store = HidayahStore(File(context.filesDir, "store"), storage)
+    val store = HidayahStore(context, storage)
     val notificationCenter: NotificationScheduling = AndroidNotificationScheduler(context)
     val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)
     val taskManager = TaskManager(store, trackerScheduler, storage)

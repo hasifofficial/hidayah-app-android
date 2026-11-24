@@ -1,71 +1,65 @@
 package com.hasifofficial.hidayah.core.persistence
 
+import android.content.Context
 import android.util.Log
-import android.util.AtomicFile
+import androidx.room.Room
 import com.hasifofficial.hidayah.core.models.Category
 import com.hasifofficial.hidayah.core.models.CustomCategory
 import com.hasifofficial.hidayah.core.models.DefaultCategory
 import com.hasifofficial.hidayah.core.models.TaskDetails
 import com.hasifofficial.hidayah.core.models.quran.SurahBookmark
 import com.hasifofficial.hidayah.core.models.tracker.TrackerDayRecord
-import kotlinx.serialization.Serializable
+import com.hasifofficial.hidayah.core.persistence.database.HidayahDatabase
+import com.hasifofficial.hidayah.core.persistence.database.LegacyJsonImport
+import com.hasifofficial.hidayah.core.persistence.database.StoredBookmark
+import com.hasifofficial.hidayah.core.persistence.database.StoredCategory
+import com.hasifofficial.hidayah.core.persistence.database.StoredTask
+import com.hasifofficial.hidayah.core.persistence.database.toStoredDay
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 data class TrackerStorageSnapshot(
     val tasks: List<TaskDetails>,
     val customCategories: List<CustomCategory>,
+    /** Day summaries (counts only); load a day's task list with [HidayahStore.loadDay]. */
     val history: List<TrackerDayRecord>,
     val activeDayKey: String?,
     val startDayKey: String?,
 )
 
 /**
- * Owns persisted user data: tracker tasks, categories, day records and bookmarks.
+ * Owns persisted user data in a Room database (iOS `HidayahStore` with SwiftData): tracker
+ * tasks, custom categories, day records and bookmarks. Small preferences stay in [Storage].
  *
- * Data is kept as JSON files written atomically (`AtomicFile`), so a crash mid-write never
- * leaves a half-written file. As on iOS, user data is never silently replaced: if a file
- * cannot be read, the error is kept in [loadError], [isPersistent] turns false and nothing
- * is written back over it until [reconnectIfNeeded] succeeds.
+ * All database work runs in order on one background thread. Writes return straight away;
+ * reads wait for that thread, so they always see earlier writes and never touch the database
+ * on the main thread.
+ *
+ * User data is never silently replaced. If the database cannot open, the error is kept in
+ * [loadError], [isPersistent] is false, and the store runs on an in-memory database so the app
+ * stays usable while the file on disk is left untouched. [reconnectIfNeeded] tries again.
  */
-class HidayahStore(private val directory: File, private val storage: Storage) {
-    @Serializable
-    private data class StoredTask(val id: String, val name: String, val categoryID: String, val isCompleted: Boolean)
+class HidayahStore(private val context: Context, private val storage: Storage) {
+    private val executor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "HidayahStore") }
 
-    @Serializable
-    private data class StoredCategory(val id: String, val name: String, val icon: String)
+    /** The pre-Room JSON files, imported once. */
+    private val legacyDirectory = File(context.filesDir, "store")
 
-    @Serializable
-    private data class StoredBookmark(val surahNumber: Int, val numberInSurah: Int, val createdAt: Long)
+    private lateinit var database: HidayahDatabase
 
-    @Serializable
-    private data class TrackerFile(
-        val schemaVersion: Int = SCHEMA_VERSION,
-        val tasks: List<StoredTask> = emptyList(),
-        val categories: List<StoredCategory> = emptyList(),
-        val days: List<TrackerDayRecord> = emptyList(),
-    )
-
-    @Serializable
-    private data class BookmarkFile(val bookmarks: List<StoredBookmark> = emptyList())
-
-    private val trackerFile = AtomicFile(File(directory, "tracker.json"))
-    private val bookmarkFile = AtomicFile(File(directory, "bookmarks.json"))
-
-    private var tracker = TrackerFile()
-    private var bookmarkData = BookmarkFile()
-
+    @Volatile
     var loadError: Throwable? = null
         private set
 
     val isPersistent: Boolean get() = loadError == null
 
     init {
-        directory.mkdirs()
         open()
     }
 
-    /** Tries again to open the files after a failure. Returns whether the store is persistent. */
+    /** Tries again to open the database after a failure. Returns whether the store is persistent. */
     fun reconnectIfNeeded(): Boolean {
         if (isPersistent) return true
         open()
@@ -73,81 +67,89 @@ class HidayahStore(private val directory: File, private val storage: Storage) {
     }
 
     private fun open() {
-        loadError = null
-        try {
-            tracker = read(trackerFile) { Storage.json.decodeFromString(TrackerFile.serializer(), it) } ?: TrackerFile()
-            bookmarkData = read(bookmarkFile) { Storage.json.decodeFromString(BookmarkFile.serializer(), it) } ?: BookmarkFile()
-        } catch (t: Throwable) {
-            Log.e(TAG, "Store could not open; running in memory", t)
-            loadError = t
-            tracker = TrackerFile()
-            bookmarkData = BookmarkFile()
+        read {
+            try {
+                // Room keeps its own internal executors: giving it [executor] would deadlock,
+                // because Room queues work there while this thread waits on it.
+                val db = Room.databaseBuilder(context, HidayahDatabase::class.java, HidayahDatabase.FILE_NAME).build()
+                // Room opens lazily; touch it now so a broken file is caught here.
+                db.trackerDao().rowCount()
+                LegacyJsonImport.importIfNeeded(db, legacyDirectory)
+                if (::database.isInitialized) database.close()
+                database = db
+                loadError = null
+            } catch (t: Throwable) {
+                Log.e(TAG, "Database could not open; running in memory", t)
+                loadError = t
+                if (!::database.isInitialized) {
+                    database = Room.inMemoryDatabaseBuilder(context, HidayahDatabase::class.java).build()
+                }
+            }
         }
     }
 
-    private fun <T> read(file: AtomicFile, decode: (String) -> T): T? {
-        if (!file.baseFile.exists()) return null
-        return decode(file.readFully().decodeToString())
-    }
+    /** Runs [block] on the database thread and waits for its result. */
+    private fun <T> read(block: () -> T): T = executor.submit<T> { block() }.get()
 
-    private fun write(file: AtomicFile, text: String) {
-        if (!isPersistent) return
-        val out = file.startWrite()
-        try {
-            out.write(text.encodeToByteArray())
-            file.finishWrite(out)
-        } catch (t: Throwable) {
-            file.failWrite(out)
-            Log.e(TAG, "Write failed", t)
+    /** Queues [block] on the database thread. */
+    private fun write(block: () -> Unit) {
+        executor.execute {
+            try {
+                block()
+            } catch (t: Throwable) {
+                Log.e(TAG, "Write failed", t)
+            }
         }
     }
-
-    private fun saveTracker() = write(trackerFile, Storage.json.encodeToString(TrackerFile.serializer(), tracker))
-    private fun saveBookmarks() = write(bookmarkFile, Storage.json.encodeToString(BookmarkFile.serializer(), bookmarkData))
 
     // region Tracker
 
-    fun loadTrackerData(): TrackerStorageSnapshot {
-        val custom = tracker.categories.mapNotNull { c ->
+    fun loadTrackerData(): TrackerStorageSnapshot = read {
+        val dao = database.trackerDao()
+        val custom = dao.categories().mapNotNull { c ->
             runCatching { CustomCategory(UUID.fromString(c.id), c.name, c.icon) }.getOrNull()
         }
         val lookup = custom.associateBy { it.id }
-        val tasks = tracker.tasks.mapNotNull { stored ->
+        val tasks = dao.tasks().mapNotNull { stored ->
             val category = category(stored.categoryID, lookup) ?: return@mapNotNull null
             val id = runCatching { UUID.fromString(stored.id) }.getOrNull() ?: return@mapNotNull null
             TaskDetails(id, stored.name, category, stored.isCompleted)
         }
-        return TrackerStorageSnapshot(
+        val history = dao.daySummaries().map {
+            TrackerDayRecord(dayKey = it.dayKey, completedCount = it.completedCount, totalCount = it.totalCount, points = it.points)
+        }
+        TrackerStorageSnapshot(
             tasks = tasks,
             customCategories = custom,
-            history = tracker.days.sortedBy { it.dayKey },
+            history = history,
             activeDayKey = storage.getString(Storage.Key.trackerActiveDayKey),
             startDayKey = storage.getString(Storage.Key.trackerStartDayKey),
         )
     }
 
     fun saveTasks(tasks: List<TaskDetails>) {
-        tracker = tracker.copy(tasks = tasks.map { StoredTask(it.id.toString(), it.name, it.category.id, it.isCompleted) })
-        saveTracker()
+        val rows = tasks.mapIndexed { i, t -> StoredTask(t.id.toString(), t.name, t.category.id, t.isCompleted, i) }
+        write { database.trackerDao().replaceTasks(rows) }
     }
 
     fun saveCategories(categories: List<CustomCategory>) {
-        tracker = tracker.copy(categories = categories.map { StoredCategory(it.id.toString(), it.name, it.icon) })
-        saveTracker()
+        val rows = categories.mapIndexed { i, c -> StoredCategory(c.id.toString(), c.name, c.icon, i) }
+        write { database.trackerDao().replaceCategories(rows) }
     }
 
     fun saveDay(record: TrackerDayRecord) {
-        tracker = tracker.copy(days = (tracker.days.filter { it.dayKey != record.dayKey } + record).sortedBy { it.dayKey })
-        saveTracker()
+        val row = record.toStoredDay()
+        write { database.trackerDao().upsertDay(row) }
     }
 
-    fun deleteDay(dayKey: String) {
-        if (tracker.days.none { it.dayKey == dayKey }) return
-        tracker = tracker.copy(days = tracker.days.filter { it.dayKey != dayKey })
-        saveTracker()
-    }
+    fun deleteDay(dayKey: String) = write { database.trackerDao().deleteDay(dayKey) }
 
-    fun loadDay(dayKey: String): TrackerDayRecord? = tracker.days.firstOrNull { it.dayKey == dayKey }
+    /** A day with its task snapshots, or null if it has none saved. */
+    fun loadDay(dayKey: String): TrackerDayRecord? = read {
+        database.trackerDao().day(dayKey)?.let {
+            runCatching { Storage.json.decodeFromString(TrackerDayRecord.serializer(), it.payload) }.getOrNull()
+        }
+    }
 
     fun saveActiveState(activeDayKey: String?, startDayKey: String?) {
         if (!isPersistent) return
@@ -156,8 +158,7 @@ class HidayahStore(private val directory: File, private val storage: Storage) {
     }
 
     fun resetTracker() {
-        tracker = TrackerFile()
-        saveTracker()
+        write { database.trackerDao().resetTracker() }
         if (!isPersistent) return
         storage.delete(Storage.Key.trackerActiveDayKey)
         storage.delete(Storage.Key.trackerStartDayKey)
@@ -168,23 +169,22 @@ class HidayahStore(private val directory: File, private val storage: Storage) {
     // region Bookmarks
 
     /** Newest first. */
-    fun bookmarks(): List<SurahBookmark> =
-        bookmarkData.bookmarks.sortedByDescending { it.createdAt }.map { SurahBookmark(it.surahNumber, it.numberInSurah) }
+    fun bookmarks(): List<SurahBookmark> = read {
+        database.bookmarkDao().all().map { SurahBookmark(it.surahNumber, it.numberInSurah) }
+    }
 
-    fun toggleBookmark(bookmark: SurahBookmark): List<SurahBookmark> {
-        val existing = bookmarkData.bookmarks.firstOrNull {
-            it.surahNumber == bookmark.surahNumber && it.numberInSurah == bookmark.numberInSurah
+    /** Adds the bookmark, or removes it if it exists. Returns the bookmarks afterwards. */
+    fun toggleBookmark(bookmark: SurahBookmark): List<SurahBookmark> = read {
+        val dao = database.bookmarkDao()
+        val key = "${bookmark.surahNumber}-${bookmark.numberInSurah}"
+        database.runInTransaction {
+            if (dao.find(key) != null) {
+                dao.delete(key)
+            } else {
+                dao.upsert(listOf(StoredBookmark(key, bookmark.surahNumber, bookmark.numberInSurah, System.currentTimeMillis())))
+            }
         }
-        bookmarkData = if (existing != null) {
-            bookmarkData.copy(bookmarks = bookmarkData.bookmarks - existing)
-        } else {
-            bookmarkData.copy(
-                bookmarks = bookmarkData.bookmarks +
-                    StoredBookmark(bookmark.surahNumber, bookmark.numberInSurah, System.currentTimeMillis()),
-            )
-        }
-        saveBookmarks()
-        return bookmarks()
+        dao.all().map { SurahBookmark(it.surahNumber, it.numberInSurah) }
     }
 
     // endregion
@@ -201,6 +201,5 @@ class HidayahStore(private val directory: File, private val storage: Storage) {
 
     companion object {
         private const val TAG = "HidayahStore"
-        const val SCHEMA_VERSION = 1
     }
 }

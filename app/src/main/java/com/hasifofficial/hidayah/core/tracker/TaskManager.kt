@@ -50,6 +50,10 @@ class TaskManager(
     private val handler = Handler(Looper.getMainLooper())
     private val dayStartRunnable = Runnable { refreshForCurrentDay() }
 
+    /** Full day records loaded from the store, by day key (history only holds counts).
+     *  Declared before `init`, which already uses it. */
+    private val fullRecords = HashMap<String, TrackerDayRecord>()
+
     init {
         loadTasks()
     }
@@ -65,7 +69,23 @@ class TaskManager(
 
     val todayRecord: TrackerDayRecord? get() = record(activeDayKey ?: todayKey)
 
-    fun record(dayKey: String): TrackerDayRecord? = history.firstOrNull { it.dayKey == dayKey }
+    /** A day's counts (no task list). Cheap: reads the in-memory history. */
+    fun summary(dayKey: String): TrackerDayRecord? = history.firstOrNull { it.dayKey == dayKey }
+
+    /**
+     * A day with its task snapshots. History holds counts only, so past days are loaded from
+     * the store the first time they are asked for, then cached (iOS `TaskManager.record(for:)`).
+     */
+    fun record(dayKey: String): TrackerDayRecord? {
+        val summary = summary(dayKey) ?: return null
+        if (summary.tasks.isNotEmpty() || summary.totalCount == 0) return summary
+        fullRecords[dayKey]?.let { cached ->
+            if (cached.completedCount == summary.completedCount && cached.totalCount == summary.totalCount) return cached
+        }
+        val full = store.loadDay(dayKey) ?: return summary
+        fullRecords[dayKey] = full
+        return full
+    }
 
     fun records(month: YearMonth): List<TrackerDayRecord> {
         val start = TrackerDayKey.key(month.atDay(1))
@@ -75,6 +95,7 @@ class TaskManager(
 
     fun loadTasks() {
         store.reconnectIfNeeded()
+        fullRecords.clear()
         val snapshot = store.loadTrackerData()
         tasks = snapshot.tasks
         customCategories = snapshot.customCategories

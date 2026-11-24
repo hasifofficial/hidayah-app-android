@@ -54,7 +54,7 @@ class TrackerCalendarViewModel(private val taskManager: TaskManager) : ViewModel
             for (day in 1..displayedMonth.lengthOfMonth()) {
                 val date = displayedMonth.atDay(day)
                 val key = TrackerDayKey.key(date)
-                days += TrackerCalendarDay(key, date, taskManager.record(key))
+                days += TrackerCalendarDay(key, date, taskManager.summary(key))
             }
             return days
         }
