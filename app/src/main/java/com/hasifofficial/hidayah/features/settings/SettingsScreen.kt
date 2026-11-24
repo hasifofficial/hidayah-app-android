@@ -1,0 +1,245 @@
+package com.hasifofficial.hidayah.features.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hasifofficial.hidayah.BuildConfig
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.shared.services.AppLinks
+import com.hasifofficial.hidayah.shared.services.QuranEditions
+import com.hasifofficial.hidayah.shared.services.openUrl
+import com.hasifofficial.hidayah.shared.services.sendFeedbackEmail
+import com.hasifofficial.hidayah.shared.ui.components.SettingsActionRow
+import com.hasifofficial.hidayah.shared.ui.components.SettingsSectionHeader
+import com.hasifofficial.hidayah.shared.ui.components.SettingsToggleRow
+import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.forms.ReadingSettingsSheet
+import com.hasifofficial.hidayah.shared.ui.forms.SelectionSheet
+import com.hasifofficial.hidayah.shared.ui.theme.AppColors
+
+/**
+ * Settings (iOS `SettingsView` inside the settings sheet's `NavigationStack`). Shown full
+ * screen in a Dialog by `RootScreen`, so it draws its own opaque background and insets.
+ * Android leaves out the widget guide, What's New and App Store rows.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onClose: () -> Unit,
+) {
+    val container = LocalAppContainer.current
+    val context = LocalContext.current
+    val unknownLanguage = stringResource(R.string.quran_language_unknown)
+    val viewModel = viewModel {
+        SettingsViewModel(
+            surahService = container.surahService,
+            storage = container.storage,
+            languageName = { QuranEditions.languageName(it, unknownLanguage) },
+            scheduleKahfReminder = container::scheduleKahfReminder,
+            syncDailyCheer = container.trackerScheduler::syncDailyCheer,
+            onError = { container.router.errorMessage = context.getString(it) },
+            versionName = BuildConfig.VERSION_NAME,
+            versionCode = BuildConfig.VERSION_CODE,
+        )
+    }
+    val colors = AppColors.current
+
+    var activeSelection by rememberSaveable { mutableStateOf<SettingsSelection?>(null) }
+    var showingReadingSettings by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { viewModel.loadEditionsIfNeeded() }
+
+    Scaffold(
+        containerColor = colors.sheetBackground,
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(R.string.setting_header_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onClose) {
+                        Icon(SymbolIcon.vector("xmark"), contentDescription = stringResource(R.string.common_close), tint = colors.textGray)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = colors.sheetBackground,
+                    scrolledContainerColor = colors.sheetBackground,
+                ),
+            )
+        },
+        bottomBar = {
+            Text(
+                stringResource(R.string.setting_app_verison, viewModel.versionName, viewModel.versionCode.toString()),
+                fontSize = 14.sp,
+                color = colors.textGray,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.sheetBackground)
+                    .navigationBarsPadding()
+                    .padding(vertical = 16.dp),
+            )
+        },
+    ) { padding ->
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 8.dp),
+            ) {
+                item { SettingsSectionHeader(stringResource(R.string.setting_home_section_title), topPadding = 16.dp) }
+                item {
+                    SettingsActionRow(
+                        icon = "house",
+                        title = stringResource(R.string.setting_home_shortcuts_title),
+                        onClick = onOpenHomeShortcuts,
+                    )
+                }
+
+                item { SettingsSectionHeader(stringResource(R.string.setting_quran_section_title)) }
+                item {
+                    SettingsActionRow(
+                        icon = "speaker.wave.2.bubble",
+                        title = stringResource(R.string.setting_quran_recitation_title),
+                        value = viewModel.selectedRecitationName,
+                        onClick = {
+                            if (viewModel.recitationItems.isNotEmpty()) activeSelection = SettingsSelection.RECITATION
+                            else viewModel.loadEditionsIfNeeded()
+                        },
+                    )
+                }
+                item {
+                    SettingsActionRow(
+                        icon = "globe",
+                        title = stringResource(R.string.setting_quran_translation_title),
+                        value = viewModel.selectedTranslationName,
+                        onClick = {
+                            if (viewModel.translationItems.isNotEmpty()) activeSelection = SettingsSelection.TRANSLATION
+                            else viewModel.loadEditionsIfNeeded()
+                        },
+                    )
+                }
+                item {
+                    SettingsActionRow(
+                        icon = "text.book.closed",
+                        title = stringResource(R.string.setting_quran_font_size_title),
+                        onClick = { showingReadingSettings = true },
+                    )
+                }
+
+                item { SettingsSectionHeader(stringResource(R.string.setting_tracker_section_title)) }
+                item {
+                    SettingsActionRow(
+                        icon = "checklist.checked",
+                        title = stringResource(R.string.setting_tracker_title),
+                        onClick = onOpenTrackerSettings,
+                    )
+                }
+
+                item { SettingsSectionHeader(stringResource(R.string.setting_notification_section_title)) }
+                item {
+                    SettingsToggleRow(
+                        icon = "bell",
+                        title = stringResource(R.string.setting_notification_alkahf_title),
+                        checked = viewModel.allowKahfReminder,
+                        onCheckedChange = viewModel::setKahfReminder,
+                    )
+                }
+                item {
+                    SettingsToggleRow(
+                        icon = "flame",
+                        title = stringResource(R.string.setting_notification_tracker_cheerleader_title),
+                        checked = viewModel.allowTrackerCheerleader,
+                        onCheckedChange = viewModel::setTrackerCheerleader,
+                    )
+                }
+
+                item { SettingsSectionHeader(stringResource(R.string.setting_support_section_title)) }
+                item {
+                    val subject = stringResource(R.string.setting_support_feedback_mail_title, viewModel.versionName, viewModel.versionCode.toString())
+                    SettingsActionRow(
+                        icon = "text.bubble",
+                        title = stringResource(R.string.setting_support_feedback_title),
+                        onClick = { sendFeedbackEmail(context, subject) },
+                    )
+                }
+
+                item { SettingsSectionHeader(stringResource(R.string.setting_about_section_title)) }
+                item {
+                    SettingsActionRow(
+                        icon = "info.circle",
+                        title = stringResource(R.string.setting_about_us_title),
+                        onClick = { openUrl(context, AppLinks.WEBSITE_URL) },
+                    )
+                }
+                item {
+                    SettingsActionRow(
+                        icon = "book.pages",
+                        title = stringResource(R.string.setting_about_privacy_title),
+                        onClick = { openUrl(context, AppLinks.PRIVACY_URL) },
+                    )
+                }
+                item {
+                    SettingsActionRow(
+                        icon = "book.pages",
+                        title = stringResource(R.string.setting_about_term_title),
+                        onClick = { openUrl(context, AppLinks.TERMS_URL) },
+                    )
+                }
+
+            }
+        }
+    }
+
+    activeSelection?.let { selection ->
+        SelectionSheet(
+            title = stringResource(selection.titleRes),
+            items = viewModel.items(selection),
+            selectedValue = viewModel.selectedValue(selection),
+            onSelect = { viewModel.select(it, selection) },
+            onDismiss = { activeSelection = null },
+        )
+    }
+
+    if (showingReadingSettings) {
+        ReadingSettingsSheet(onDismiss = { showingReadingSettings = false }, showsReadingMode = true)
+    }
+}

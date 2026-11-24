@@ -1,0 +1,51 @@
+package com.hasifofficial.hidayah.features.settings.homeshortcuts
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import com.hasifofficial.hidayah.core.persistence.Storage
+import com.hasifofficial.hidayah.features.explore.AppFeature
+import com.hasifofficial.hidayah.features.home.HomeShortcuts
+
+/** Picks and orders the Home shortcuts, saving every change straight away (iOS `HomeShortcutsViewModel`). */
+class HomeShortcutsViewModel(private val storage: Storage) : ViewModel() {
+    var selected by mutableStateOf(HomeShortcuts.load(storage))
+        private set
+
+    /** Features not on Home yet, in Explore order. */
+    val available: List<AppFeature> get() = AppFeature.entries.filter { it !in selected }
+
+    val canAdd: Boolean get() = selected.size < HomeShortcuts.LIMIT
+
+    /** Home always keeps at least one shortcut beside "All". */
+    val canRemove: Boolean get() = selected.size > 1
+
+    val isDefault: Boolean get() = selected == HomeShortcuts.defaults
+
+    fun add(feature: AppFeature) {
+        if (!canAdd || feature in selected) return
+        selected = selected + feature
+        save()
+    }
+
+    fun remove(feature: AppFeature) {
+        if (!canRemove || feature !in selected) return
+        selected = selected - feature
+        save()
+    }
+
+    /** Moves the shortcut at [from] to [to] (both indices in [selected]). */
+    fun move(from: Int, to: Int) {
+        if (from !in selected.indices || to !in selected.indices || from == to) return
+        selected = selected.toMutableList().apply { add(to, removeAt(from)) }
+        save()
+    }
+
+    fun resetToDefault() {
+        selected = HomeShortcuts.defaults
+        save()
+    }
+
+    private fun save() = HomeShortcuts.save(storage, selected)
+}
