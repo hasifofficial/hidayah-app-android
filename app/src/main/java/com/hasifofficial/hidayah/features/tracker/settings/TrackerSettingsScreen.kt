@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -172,7 +173,7 @@ internal fun TrackerSettingsScaffold(title: String, onBack: () -> Unit, content:
         containerColor = colors.sheetBackground,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(title) },
+                title = { Text(title, fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(SymbolIcon.vector("chevron.backward"), contentDescription = stringResource(R.string.common_back))

@@ -95,7 +95,7 @@ fun HomeShortcutsScreen(
         containerColor = colors.sheetBackground,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(R.string.setting_home_shortcuts_title)) },
+                title = { Text(stringResource(R.string.setting_home_shortcuts_title), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(SymbolIcon.vector("chevron.backward"), contentDescription = stringResource(R.string.common_back))

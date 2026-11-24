@@ -12,6 +12,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.hasifofficial.hidayah.R
 
@@ -37,16 +38,18 @@ fun AppTopBar(
     }
     val colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent)
     if (large) {
+        // Bold like iOS large titles; the collapsed bar uses the same text, so it stays bold too.
         LargeTopAppBar(
-            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) },
             navigationIcon = nav,
             actions = actions,
             colors = colors,
             scrollBehavior = scrollBehavior,
         )
     } else {
+        // Semibold like iOS inline titles.
         CenterAlignedTopAppBar(
-            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold) },
             navigationIcon = nav,
             actions = actions,
             colors = colors,
