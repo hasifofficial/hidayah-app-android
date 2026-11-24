@@ -67,19 +67,19 @@ fun MathuratEntryRow(
         ) {
             NumberSealBadge(number = number)
 
+            // The title takes all the width up to the buttons (and wraps if it must), like iOS.
+            // It used to share that width with a spacer, which cut it to half and truncated it.
             if (entry.title != null) {
                 Text(
                     entry.title,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.title,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f),
                 )
+            } else {
+                Spacer(Modifier.weight(1f))
             }
-
-            Spacer(Modifier.weight(1f))
 
             val shareDescription = stringResource(R.string.mathurat_share_accessibility, name)
             Box(
