@@ -46,6 +46,7 @@ import com.hasifofficial.hidayah.features.search.SearchScreen
 import com.hasifofficial.hidayah.features.settings.SettingsScreen
 import com.hasifofficial.hidayah.features.settings.homeshortcuts.HomeShortcutsScreen
 import com.hasifofficial.hidayah.features.tasbih.TasbihScreen
+import com.hasifofficial.hidayah.features.whatsnew.WhatsNewRelease
 import com.hasifofficial.hidayah.features.tracker.achievements.TrackerAchievementsScreen
 import com.hasifofficial.hidayah.features.tracker.calendar.TrackerCalendarScreen
 import com.hasifofficial.hidayah.features.tracker.daydetail.TrackerDayDetailScreen
@@ -53,6 +54,7 @@ import com.hasifofficial.hidayah.features.tracker.home.TrackerListScreen
 import com.hasifofficial.hidayah.features.tracker.levels.TrackerLevelsScreen
 import com.hasifofficial.hidayah.features.tracker.settings.ManageCategoryScreen
 import com.hasifofficial.hidayah.features.tracker.settings.TrackerSettingsScreen
+import com.hasifofficial.hidayah.features.whatsnew.WhatsNewScreen
 import com.hasifofficial.hidayah.shared.ui.components.LocalActivityViewModelStoreOwner
 import com.hasifofficial.hidayah.shared.ui.components.LocalWidthClass
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
@@ -117,6 +119,12 @@ fun RootScreen() {
         }
 
         if (router.settingsPresented) SettingsDialog()
+
+        // What's New shows once per release on launch, like iOS.
+        LaunchedEffect(Unit) {
+            if (WhatsNewRelease.current.isUnseen(container.storage)) router.whatsNewPresented = true
+        }
+        if (router.whatsNewPresented) WhatsNewDialog(onDismiss = { router.whatsNewPresented = false })
 
         router.errorMessage?.let { message ->
             AlertDialog(
@@ -267,6 +275,17 @@ private fun SettingsDialog() {
                 entry<SettingsRoute.ManageCategories> { ManageCategoryScreen(onBack = { router.popSettings() }) }
             },
         )
+    }
+}
+
+/** What's New, full screen over the app. Back dismisses it. */
+@Composable
+fun WhatsNewDialog(onDismiss: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        WhatsNewScreen(onDismiss = onDismiss)
     }
 }
 

@@ -62,6 +62,7 @@ class AppRouter {
     var mathuratFocusOrder by mutableStateOf<Int?>(null)
 
     var settingsPresented by mutableStateOf(false)
+    var whatsNewPresented by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
 
     val currentStack: SnapshotStateList<AppRoute> get() = stacks.getValue(selectedTab)

@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.BuildConfig
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.app.root.WhatsNewDialog
 import com.hasifofficial.hidayah.shared.services.AppLinks
 import com.hasifofficial.hidayah.shared.services.QuranEditions
 import com.hasifofficial.hidayah.shared.services.openUrl
@@ -81,6 +82,7 @@ fun SettingsScreen(
 
     var activeSelection by rememberSaveable { mutableStateOf<SettingsSelection?>(null) }
     var showingReadingSettings by rememberSaveable { mutableStateOf(false) }
+    var showingWhatsNew by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.loadEditionsIfNeeded() }
 
@@ -206,6 +208,13 @@ fun SettingsScreen(
                 item { SettingsSectionHeader(stringResource(R.string.setting_about_section_title)) }
                 item {
                     SettingsActionRow(
+                        icon = "sparkles",
+                        title = stringResource(R.string.setting_whats_new_title),
+                        onClick = { showingWhatsNew = true },
+                    )
+                }
+                item {
+                    SettingsActionRow(
                         icon = "info.circle",
                         title = stringResource(R.string.setting_about_us_title),
                         onClick = { openUrl(context, AppLinks.WEBSITE_URL) },
@@ -229,6 +238,8 @@ fun SettingsScreen(
             }
         }
     }
+
+    if (showingWhatsNew) WhatsNewDialog(onDismiss = { showingWhatsNew = false })
 
     activeSelection?.let { selection ->
         SelectionSheet(

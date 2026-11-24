@@ -23,6 +23,7 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         trackerStartDayKey,
         trackerDayStartMinutes,
         homeShortcuts,
+        whatsNewLastSeenVersion,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)
