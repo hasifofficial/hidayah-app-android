@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@mipmap/ic_launcher"
-    android:inset="24dp" />
+<!--
+  Splash icon: the Hidayah logo (wordmark with moon and star) on the plain window background,
+  like the iOS launch screen. The splash API shows its icon on a 288dp canvas and only the
+  centre circle (192dp across) is visible, so the 2:1 logo is sized so it stays inside it.
+  The system scales this drawable up (about 1.7x on screen), hence the small numbers below;
+  measured on a 420dpi phone, the logo shows about 170dp wide.
+  No icon background colour is set: that would draw a circle and shrink the visible area.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="288dp" android:height="288dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item
+        android:width="100dp"
+        android:height="50dp"
+        android:gravity="center"
+        android:drawable="@drawable/hidayah_logo" />
+</layer-list>
