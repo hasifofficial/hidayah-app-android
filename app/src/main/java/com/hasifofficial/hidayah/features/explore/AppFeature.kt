@@ -1,0 +1,48 @@
+package com.hasifofficial.hidayah.features.explore
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.navigation.AppRoute
+import com.hasifofficial.hidayah.app.navigation.AppTab
+
+enum class AppFeature(
+    val key: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
+    val icon: String,
+    @DrawableRes val illustration: Int,
+) {
+    QURAN("quran", R.string.surah_list_header_title, R.string.explore_quran_subtitle, "book.fill", R.drawable.illustration_quran),
+    MATHURAT("mathurat", R.string.mathurat_header_title, R.string.explore_mathurat_subtitle, "sun.horizon.fill", R.drawable.illustration_mathurat),
+    TASBIH("tasbih", R.string.tasbih_tab_title, R.string.explore_tasbih_subtitle, "circle.grid.3x3.fill", R.drawable.illustration_tasbih),
+    QIBLA("qibla", R.string.qibla_header_title, R.string.explore_qibla_subtitle, "location.north.circle.fill", R.drawable.illustration_qibla),
+    TRACKER("tracker", R.string.tracker_list_header_title, R.string.explore_tracker_subtitle, "checklist.checked", R.drawable.illustration_tracker);
+
+    /** A shorter name for tight spaces such as the Home shortcut tiles. */
+    @get:StringRes
+    val shortTitleRes: Int get() = if (this == TRACKER) R.string.tracker_list_tab_bar_title else titleRes
+
+    /** An image used instead of `icon`: Tasbih uses its bead icon. */
+    @get:DrawableRes
+    val assetIcon: Int? get() = if (this == TASBIH) R.drawable.tasbih_icon_fill else null
+
+    sealed interface Destination {
+        data class Route(val route: AppRoute) : Destination
+        data class Tab(val tab: AppTab) : Destination
+    }
+
+    val destination: Destination
+        get() = when (this) {
+            QURAN -> Destination.Route(AppRoute.QuranList)
+            MATHURAT -> Destination.Route(AppRoute.Mathurat)
+            TASBIH -> Destination.Route(AppRoute.Tasbih)
+            QIBLA -> Destination.Route(AppRoute.Qibla)
+            TRACKER -> Destination.Tab(AppTab.TRACKER)
+        }
+
+    companion object {
+        @DrawableRes val allIllustration = R.drawable.illustration_all
+        fun fromKey(key: String) = entries.firstOrNull { it.key == key }
+    }
+}

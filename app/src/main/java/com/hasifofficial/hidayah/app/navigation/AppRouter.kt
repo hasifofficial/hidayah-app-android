@@ -1,0 +1,131 @@
+package com.hasifofficial.hidayah.app.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.features.explore.AppFeature
+
+enum class AppTab(@StringRes val titleRes: Int, val icon: String, val selectedIcon: String, val root: AppRoute) {
+    HOME(R.string.home_tab_title, "house", "house.fill", AppRoute.Home),
+    READING(R.string.reading_tab_title, "book", "book.fill", AppRoute.Reading),
+    TRACKER(R.string.tracker_list_tab_bar_title, "checklist.unchecked", "checklist.checked", AppRoute.TrackerList),
+    SEARCH(R.string.search_header_title, "magnifyingglass", "magnifyingglass", AppRoute.Search),
+}
+
+/** Screens a tab's back stack can hold. Each tab's stack starts with that tab's root. */
+sealed interface AppRoute {
+    // Tab roots
+    data object Home : AppRoute
+    data object Reading : AppRoute
+    data object TrackerList : AppRoute
+    data object Search : AppRoute
+
+    data object Explore : AppRoute
+    data object QuranList : AppRoute
+    data object Mathurat : AppRoute
+    data object Tasbih : AppRoute
+    data object Qibla : AppRoute
+    data class SurahDetail(val surahNumber: Int, val title: String?, val bookmarkedAyah: Int?) : AppRoute
+    data object TrackerCalendar : AppRoute
+    data object TrackerAchievements : AppRoute
+    data object TrackerLevels : AppRoute
+    data class TrackerDay(val dayKey: String) : AppRoute
+    data object BookmarkList : AppRoute
+}
+
+/** Screens inside the Settings sheet. */
+sealed interface SettingsRoute {
+    data object Settings : SettingsRoute
+    data object HomeShortcuts : SettingsRoute
+    data object TrackerSettings : SettingsRoute
+    data object ManageCategories : SettingsRoute
+}
+
+/**
+ * Owns tab selection, one back stack per tab, and sheet state (iOS `AppRouter`).
+ * Each tab keeps its own stack, so switching tabs returns to where the user was.
+ */
+class AppRouter {
+    var selectedTab by mutableStateOf(AppTab.HOME)
+        private set
+
+    val stacks: Map<AppTab, SnapshotStateList<AppRoute>> =
+        AppTab.entries.associateWith { mutableStateListOf(it.root) }
+
+    val settingsStack: SnapshotStateList<SettingsRoute> = mutableStateListOf(SettingsRoute.Settings)
+
+    /** The order of the Al-Mathurat entry a deep link or search result asked to show. */
+    var mathuratFocusOrder by mutableStateOf<Int?>(null)
+
+    var settingsPresented by mutableStateOf(false)
+    var errorMessage by mutableStateOf<String?>(null)
+
+    val currentStack: SnapshotStateList<AppRoute> get() = stacks.getValue(selectedTab)
+
+    /** Selecting the current tab again pops it to its root, as Android users expect. */
+    fun selectTab(tab: AppTab) {
+        if (tab == selectedTab) {
+            popToRoot(tab)
+            return
+        }
+        selectedTab = tab
+    }
+
+    fun push(route: AppRoute) {
+        currentStack.add(route)
+    }
+
+    /** Returns false when already at the tab root (so the system can handle back). */
+    fun pop(): Boolean {
+        val stack = currentStack
+        if (stack.size <= 1) return false
+        stack.removeAt(stack.lastIndex)
+        return true
+    }
+
+    fun popToRoot(tab: AppTab = selectedTab) {
+        val stack = stacks.getValue(tab)
+        while (stack.size > 1) stack.removeAt(stack.lastIndex)
+    }
+
+    /** Opens a feature from Explore or the Home shortcuts: screens push, tab features switch tab. */
+    fun open(feature: AppFeature) {
+        when (val d = feature.destination) {
+            is AppFeature.Destination.Route -> push(d.route)
+            is AppFeature.Destination.Tab -> selectTab(d.tab)
+        }
+    }
+
+    private fun replace(tab: AppTab, path: List<AppRoute>) {
+        selectedTab = tab
+        val stack = stacks.getValue(tab)
+        stack.clear()
+        stack.add(tab.root)
+        stack.addAll(path)
+    }
+
+    fun openHome(path: List<AppRoute>) = replace(AppTab.HOME, path)
+
+    fun openReading(path: List<AppRoute>) = replace(AppTab.READING, path)
+
+    fun openMathurat(focusOrder: Int? = null) {
+        openReading(listOf(AppRoute.Mathurat))
+        mathuratFocusOrder = focusOrder
+    }
+
+    fun presentSettings() {
+        settingsStack.clear()
+        settingsStack.add(SettingsRoute.Settings)
+        settingsPresented = true
+    }
+
+    fun pushSettings(route: SettingsRoute) = settingsStack.add(route)
+
+    fun popSettings() {
+        if (settingsStack.size > 1) settingsStack.removeAt(settingsStack.lastIndex) else settingsPresented = false
+    }
+}

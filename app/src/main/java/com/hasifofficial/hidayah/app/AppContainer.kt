@@ -1,0 +1,72 @@
+package com.hasifofficial.hidayah.app
+
+import android.content.Context
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.navigation.AppRouter
+import com.hasifofficial.hidayah.app.navigation.DeeplinkManager
+import com.hasifofficial.hidayah.core.models.NotificationIdentifier
+import com.hasifofficial.hidayah.core.networking.ApiClient
+import com.hasifofficial.hidayah.core.networking.SurahCatalog
+import com.hasifofficial.hidayah.core.networking.SurahService
+import com.hasifofficial.hidayah.core.notifications.AndroidNotificationScheduler
+import com.hasifofficial.hidayah.core.notifications.NotificationScheduling
+import com.hasifofficial.hidayah.core.notifications.RepeatingNotification
+import com.hasifofficial.hidayah.core.persistence.HidayahStore
+import com.hasifofficial.hidayah.core.persistence.Storage
+import com.hasifofficial.hidayah.core.tracker.TaskManager
+import com.hasifofficial.hidayah.core.tracker.TrackerNotificationScheduler
+import java.io.File
+import java.time.DayOfWeek
+
+/**
+ * The composition root (iOS `AppController`): builds services and shared state once per process.
+ * Screens get it through [LocalAppContainer] and pass what they need to their ViewModels.
+ */
+class AppContainer(val context: Context) {
+    val storage = Storage(context)
+    val store = HidayahStore(File(context.filesDir, "store"), storage)
+    val notificationCenter: NotificationScheduling = AndroidNotificationScheduler(context)
+    val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)
+    val taskManager = TaskManager(store, trackerScheduler, storage)
+
+    val apiClient = ApiClient()
+    val surahService = SurahService(apiClient)
+    val surahCatalog = SurahCatalog(File(context.cacheDir, "surah-catalog.json"))
+
+    val router = AppRouter()
+    val deeplinkManager = DeeplinkManager(router)
+
+    init {
+        if (store.loadError != null) {
+            router.errorMessage = context.getString(R.string.common_error_storage_unavailable)
+        }
+    }
+
+    /** Reschedules repeating reminders from the saved preferences. */
+    fun syncNotifications() {
+        scheduleKahfReminder()
+        trackerScheduler.syncDailyCheer()
+    }
+
+    fun scheduleKahfReminder() {
+        val id = NotificationIdentifier.KAHF_REMINDER
+        if (storage.getBoolean(Storage.Key.allowKahfReminder, true)) {
+            notificationCenter.schedule(
+                RepeatingNotification(
+                    identifier = id,
+                    title = context.getString(R.string.push_notification_kahf_reminder_title),
+                    body = context.getString(R.string.push_notification_kahf_reminder_body),
+                    url = "hidayahapp://inAppDeeplink/quran/18",
+                    hour = 9,
+                    minute = 0,
+                    dayOfWeek = DayOfWeek.FRIDAY,
+                ),
+            )
+        } else {
+            notificationCenter.cancel(id)
+        }
+    }
+}
+
+val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }

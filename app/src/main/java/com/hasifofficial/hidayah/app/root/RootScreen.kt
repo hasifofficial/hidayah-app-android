@@ -1,0 +1,281 @@
+package com.hasifofficial.hidayah.app.root
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.app.navigation.AppRoute
+import com.hasifofficial.hidayah.app.navigation.AppTab
+import com.hasifofficial.hidayah.app.navigation.SettingsRoute
+import com.hasifofficial.hidayah.features.explore.ExploreScreen
+import com.hasifofficial.hidayah.features.home.HomeScreen
+import com.hasifofficial.hidayah.features.mathurat.MathuratScreen
+import com.hasifofficial.hidayah.features.qibla.QiblaScreen
+import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkListScreen
+import com.hasifofficial.hidayah.features.quran.detail.SurahDetailScreen
+import com.hasifofficial.hidayah.features.quran.list.SurahListScreen
+import com.hasifofficial.hidayah.features.reading.ReadingScreen
+import com.hasifofficial.hidayah.features.search.SearchScreen
+import com.hasifofficial.hidayah.features.settings.SettingsScreen
+import com.hasifofficial.hidayah.features.settings.homeshortcuts.HomeShortcutsScreen
+import com.hasifofficial.hidayah.features.tasbih.TasbihScreen
+import com.hasifofficial.hidayah.features.tracker.achievements.TrackerAchievementsScreen
+import com.hasifofficial.hidayah.features.tracker.calendar.TrackerCalendarScreen
+import com.hasifofficial.hidayah.features.tracker.daydetail.TrackerDayDetailScreen
+import com.hasifofficial.hidayah.features.tracker.home.TrackerListScreen
+import com.hasifofficial.hidayah.features.tracker.levels.TrackerLevelsScreen
+import com.hasifofficial.hidayah.features.tracker.settings.ManageCategoryScreen
+import com.hasifofficial.hidayah.features.tracker.settings.TrackerSettingsScreen
+import com.hasifofficial.hidayah.shared.ui.components.LocalActivityViewModelStoreOwner
+import com.hasifofficial.hidayah.shared.ui.components.LocalWidthClass
+import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.components.WidthClass
+
+/**
+ * Owns tab and back-stack navigation (iOS `RootView`): a bottom bar on phones, a rail on
+ * medium widths and a sidebar drawer on large tablets. Each tab has its own back stack.
+ */
+@Composable
+fun RootScreen() {
+    val container = LocalAppContainer.current
+    val router = container.router
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val widthClass = when {
+        widthDp >= 840 -> WidthClass.EXPANDED
+        widthDp >= 600 -> WidthClass.MEDIUM
+        else -> WidthClass.COMPACT
+    }
+    val layoutType = when (widthClass) {
+        WidthClass.COMPACT -> NavigationSuiteType.NavigationBar
+        WidthClass.MEDIUM -> NavigationSuiteType.NavigationRail
+        WidthClass.EXPANDED -> NavigationSuiteType.NavigationDrawer
+    }
+
+    CompositionLocalProvider(
+        LocalWidthClass provides widthClass,
+        LocalActivityViewModelStoreOwner provides LocalViewModelStoreOwner.current,
+    ) {
+        // iOS hides the tab bar while Qibla is on top of the current tab.
+        val hidesNavigation = router.currentStack.lastOrNull() is AppRoute.Qibla
+        val navigationState = rememberNavigationSuiteScaffoldState()
+        LaunchedEffect(hidesNavigation) {
+            if (hidesNavigation) navigationState.hide() else navigationState.show()
+        }
+
+        NavigationSuiteScaffold(
+            navigationSuiteType = layoutType,
+            state = navigationState,
+            navigationItems = {
+                AppTab.entries.forEach { tab ->
+                    val selected = router.selectedTab == tab
+                    NavigationSuiteItem(
+                        selected = selected,
+                        onClick = { router.selectTab(tab) },
+                        icon = {
+                            Icon(SymbolIcon.vector(if (selected) tab.selectedIcon else tab.icon), contentDescription = null)
+                        },
+                        label = { Text(stringResource(tab.titleRes)) },
+                        navigationSuiteType = layoutType,
+                    )
+                }
+            },
+            // The drawer on large tablets carries the logo, which Home then leaves out.
+            primaryActionContent = {
+                if (widthClass == WidthClass.EXPANDED) HidayahLogo(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp))
+            },
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                TabContent(router.selectedTab)
+            }
+        }
+
+        if (router.settingsPresented) SettingsDialog()
+
+        router.errorMessage?.let { message ->
+            AlertDialog(
+                onDismissRequest = { router.errorMessage = null },
+                text = { Text(message) },
+                confirmButton = {
+                    TextButton(onClick = { router.errorMessage = null }) { Text(stringResource(R.string.common_ok)) }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabContent(tab: AppTab) {
+    val container = LocalAppContainer.current
+    val router = container.router
+    val stack = router.stacks.getValue(tab)
+    val openSettings = { router.presentSettings() }
+    val back: () -> Unit = { router.pop() }
+    val openSurah = { surah: Int, title: String?, ayah: Int? -> router.push(AppRoute.SurahDetail(surah, title, ayah)) }
+
+    // Back from a tab's root returns to Home before leaving the app.
+    BackHandler(enabled = stack.size <= 1 && tab != AppTab.HOME) { router.selectTab(AppTab.HOME) }
+
+    NavDisplay(
+        backStack = stack,
+        onBack = { router.pop() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<AppRoute.Home> {
+                HomeScreen(
+                    showsLogo = LocalWidthClass.current != WidthClass.EXPANDED,
+                    onOpenFeature = { router.open(it) },
+                    onOpenExplore = { router.push(AppRoute.Explore) },
+                    onOpenTracker = { router.selectTab(AppTab.TRACKER) },
+                    onOpenBookmarks = { router.push(AppRoute.BookmarkList) },
+                    onSelectSurah = openSurah,
+                    onOpenSettings = openSettings,
+                )
+            }
+            entry<AppRoute.Reading> {
+                ReadingScreen(
+                    onOpenQuran = { router.push(AppRoute.QuranList) },
+                    onOpenMathurat = { router.push(AppRoute.Mathurat) },
+                    onOpenSettings = openSettings,
+                )
+            }
+            entry<AppRoute.TrackerList> {
+                TrackerListScreen(
+                    onOpenCalendar = { router.push(AppRoute.TrackerCalendar) },
+                    onOpenAchievements = { router.push(AppRoute.TrackerAchievements) },
+                    onOpenLevels = { router.push(AppRoute.TrackerLevels) },
+                    onOpenSettings = openSettings,
+                )
+            }
+            entry<AppRoute.Search> {
+                SearchScreen(
+                    onSelectSurah = openSurah,
+                    onSelectMathurat = { order -> router.openMathurat(order) },
+                    onOpenSettings = openSettings,
+                )
+            }
+            entry<AppRoute.Explore> { ExploreScreen(onOpenFeature = { router.open(it) }, onBack = back) }
+            entry<AppRoute.QuranList> {
+                SurahListScreen(
+                    onSelectSurah = { number, title -> openSurah(number, title, null) },
+                    onOpenBookmarks = { router.push(AppRoute.BookmarkList) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.Mathurat> {
+                MathuratScreen(
+                    focusOrder = router.mathuratFocusOrder,
+                    onFocusConsumed = { router.mathuratFocusOrder = null },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.Tasbih> { TasbihScreen(onOpenSettings = openSettings, onBack = back) }
+            entry<AppRoute.Qibla> { QiblaScreen(onBack = back) }
+            entry<AppRoute.SurahDetail> { key ->
+                SurahDetailScreen(
+                    surahNumber = key.surahNumber,
+                    title = key.title,
+                    bookmarkedAyah = key.bookmarkedAyah,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.TrackerCalendar> {
+                TrackerCalendarScreen(onSelectDay = { router.push(AppRoute.TrackerDay(it)) }, onBack = back)
+            }
+            entry<AppRoute.TrackerAchievements> {
+                TrackerAchievementsScreen(onOpenLevels = { router.push(AppRoute.TrackerLevels) }, onBack = back)
+            }
+            entry<AppRoute.TrackerLevels> { TrackerLevelsScreen(onBack = back) }
+            entry<AppRoute.TrackerDay> { key -> TrackerDayDetailScreen(dayKey = key.dayKey, onBack = back) }
+            entry<AppRoute.BookmarkList> {
+                BookmarkListScreen(
+                    onSelect = { surah, title, ayah -> openSurah(surah, title, ayah) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+        },
+    )
+}
+
+/** Settings, shown full screen over the app with its own back stack (the iOS settings sheet). */
+@Composable
+private fun SettingsDialog() {
+    val container = LocalAppContainer.current
+    val router = container.router
+    val taskManager = container.taskManager
+
+    Dialog(
+        onDismissRequest = { router.popSettings() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        NavDisplay(
+            backStack = router.settingsStack,
+            onBack = { router.popSettings() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                entry<SettingsRoute.Settings> {
+                    SettingsScreen(
+                        onOpenTrackerSettings = { router.pushSettings(SettingsRoute.TrackerSettings) },
+                        onOpenHomeShortcuts = { router.pushSettings(SettingsRoute.HomeShortcuts) },
+                        onClose = { router.settingsPresented = false },
+                    )
+                }
+                entry<SettingsRoute.HomeShortcuts> { HomeShortcutsScreen(onBack = { router.popSettings() }) }
+                entry<SettingsRoute.TrackerSettings> {
+                    TrackerSettingsScreen(
+                        onManageCategories = { router.pushSettings(SettingsRoute.ManageCategories) },
+                        onResetDailyProgress = { taskManager.resetDailyTasks(); router.popSettings() },
+                        onResetAll = { taskManager.resetAll(); router.popSettings() },
+                        onBack = { router.popSettings() },
+                    )
+                }
+                entry<SettingsRoute.ManageCategories> { ManageCategoryScreen(onBack = { router.popSettings() }) }
+            },
+        )
+    }
+}
+
+/** The Hidayah wordmark shown in the Home bar and the tablet sidebar. */
+@Composable
+fun HidayahLogo(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.hidayah_logo),
+        contentDescription = "Hidayah",
+        modifier = modifier.padding(horizontal = 4.dp).size(width = 96.dp, height = 44.dp),
+    )
+}
