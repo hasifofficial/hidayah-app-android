@@ -1,0 +1,292 @@
+package com.hasifofficial.hidayah.features.quran.mushaf
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.SharedPreferences
+import android.view.accessibility.AccessibilityManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.core.mushaf.AssetMushafLoader
+import com.hasifofficial.hidayah.core.mushaf.MushafLoading
+import com.hasifofficial.hidayah.core.persistence.Storage
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafNavigatorSheet
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafPagePager
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafPaper
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafSpreadPager
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafStar
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafToolbar
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafVerticalPager
+import com.hasifofficial.hidayah.features.quran.mushaf.components.juzAndHizbLabel
+import com.hasifofficial.hidayah.shared.services.AppHaptics
+import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.theme.AppColors
+
+/** Builds the Mushaf loader; one per process, so the layout is parsed once. */
+object MushafLoaderFactory {
+    fun loader(context: Context): MushafLoading = AssetMushafLoader.shared(context.applicationContext)
+}
+
+/**
+ * A spread needs room for two readable pages: at least 600dp across, on a screen not much taller
+ * than wide. A phone held upright keeps one page.
+ */
+fun mushafShowsSpread(width: Dp, height: Dp): Boolean =
+    height > 0.dp && width >= 600.dp && width / height >= 0.6f
+
+/** Room kept free above the page for the floating bar. When the bar hides, the page grows into it. */
+private val toolbarReserve = 60.dp
+
+/**
+ * The Quran as Mushaf pages, framed like a printed copy and swiped right to left. On a wide
+ * screen it shows two pages side by side like an open book. Readers can also scroll the pages
+ * one under another (`Storage.Key.mushafScrollsVertically`).
+ *
+ * The page has the screen to itself: a floating bar replaces the top app bar, and tapping the
+ * page hides it along with the status bar.
+ */
+@Composable
+fun MushafScreen(
+    surahNumber: Int,
+    ayahNumber: Int?,
+    onBack: () -> Unit,
+    onOpenReadingSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val container = LocalAppContainer.current
+    val context = LocalContext.current
+    val view = LocalView.current
+    val loader = remember { MushafLoaderFactory.loader(context) }
+    val viewModel = viewModel(key = "mushaf-$surahNumber-${ayahNumber ?: 0}") {
+        MushafViewModel(surahNumber, ayahNumber, loader, container.surahCatalog, container.store)
+    }
+    val colors = AppColors.current
+
+    val storage = container.storage
+    var allowsSpread by remember { mutableStateOf(storage.getBoolean(Storage.Key.mushafShowsSpread, true)) }
+    var scrollsVertically by remember { mutableStateOf(storage.getBoolean(Storage.Key.mushafScrollsVertically, false)) }
+    // The reading settings sheet (owned elsewhere) writes these; follow it live.
+    DisposableEffect(storage) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
+            when (changed) {
+                Storage.Key.mushafShowsSpread.name ->
+                    allowsSpread = storage.getBoolean(Storage.Key.mushafShowsSpread, true)
+                Storage.Key.mushafScrollsVertically.name ->
+                    scrollsVertically = storage.getBoolean(Storage.Key.mushafScrollsVertically, false)
+            }
+        }
+        allowsSpread = storage.getBoolean(Storage.Key.mushafShowsSpread, true)
+        scrollsVertically = storage.getBoolean(Storage.Key.mushafScrollsVertically, false)
+        storage.prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { storage.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    var showingNavigator by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadIfNeeded()
+        viewModel.refreshBookmarks()
+    }
+
+    // TalkBack users keep the bar: there is no page to tap.
+    val screenReaderOn = remember {
+        (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
+    }
+    val hidesChrome = viewModel.isChromeHidden && !screenReaderOn
+    StatusBarVisibility(hidden = hidesChrome)
+
+    val onToggleBookmark: (Int) -> Unit = { page ->
+        when (viewModel.toggleBookmark(page)) {
+            true -> AppHaptics.success(view)
+            false -> AppHaptics.tap(view)
+            null -> Unit
+        }
+    }
+
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val isSpread = !scrollsVertically && allowsSpread && mushafShowsSpread(maxWidth, maxHeight)
+        val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val cutoutTop = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
+        val layout = viewModel.layout
+
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(if (isSpread) MushafPaper.canvas else colors.appBackground),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(top = if (hidesChrome) cutoutTop else statusTop + toolbarReserve)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+            ) {
+                when {
+                    layout != null -> when {
+                        scrollsVertically -> key("vertical") {
+                            MushafVerticalPager(layout, viewModel, onToggleBookmark)
+                        }
+                        isSpread -> key("spread") {
+                            MushafSpreadPager(layout, viewModel, onToggleBookmark)
+                        }
+                        else -> key("page") {
+                            MushafPagePager(layout, viewModel, onToggleBookmark)
+                        }
+                    }
+                    viewModel.loadError != null -> ErrorState(onRetry = viewModel::retry)
+                    else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = colors.lightGreen)
+                    }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = !hidesChrome,
+                enter = slideInVertically { -it } + fadeIn(),
+                exit = slideOutVertically { -it } + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(top = statusTop + 8.dp),
+            ) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    val current = viewModel.currentPage
+                    val pages = if (isSpread) layout?.spreadPages(current) ?: listOf(current) else listOf(current)
+                    MushafToolbar(
+                        pageLabel = if (pages.size == 2) {
+                            stringResource(R.string.quran_mushaf_spread_format, pages[0], pages[1])
+                        } else {
+                            stringResource(R.string.quran_mushaf_page_of_format, pages.first(), viewModel.pageCount)
+                        },
+                        detailLabel = juzAndHizbLabel(viewModel, pages.first()),
+                        onBack = onBack,
+                        onOpenNavigator = { showingNavigator = true },
+                        onOpenSettings = onOpenReadingSettings,
+                    )
+                }
+            }
+        }
+    }
+
+    if (showingNavigator && viewModel.layout != null) {
+        MushafNavigatorSheet(viewModel = viewModel, onDismiss = { showingNavigator = false })
+    }
+}
+
+/** Hides the status bar while the page has the screen to itself; a swipe from the edge shows it briefly. */
+@Composable
+private fun StatusBarVisibility(hidden: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(hidden) {
+        val window = view.context.findActivity()?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (controller != null) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (hidden) {
+                controller.hide(WindowInsetsCompat.Type.statusBars())
+            } else {
+                controller.show(WindowInsetsCompat.Type.statusBars())
+            }
+        }
+        onDispose {
+            if (hidden) controller?.show(WindowInsetsCompat.Type.statusBars())
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Composable
+private fun ErrorState(onRetry: () -> Unit) {
+    val colors = AppColors.current
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+            MushafStar(colors.lightGreen, 1.5.dp, Modifier.size(64.dp))
+            Icon(
+                SymbolIcon.vector("book.closed"),
+                contentDescription = null,
+                tint = colors.lightGreen,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Text(
+            stringResource(R.string.quran_mushaf_load_error),
+            fontSize = 15.sp,
+            color = colors.title,
+            textAlign = TextAlign.Center,
+        )
+        Button(
+            onClick = onRetry,
+            modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth().height(50.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.lightGreen, contentColor = Color.White),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(SymbolIcon.vector("arrow.clockwise"), contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.quran_mushaf_retry), fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
