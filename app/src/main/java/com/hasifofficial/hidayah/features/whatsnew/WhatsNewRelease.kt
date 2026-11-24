@@ -30,7 +30,7 @@ data class WhatsNewRelease(
             version = "1.0",
             features = listOf(
                 WhatsNewFeature(R.drawable.whats_new_refresh, R.string.whats_new_android_title, R.string.whats_new_android_body),
-                WhatsNewFeature(R.drawable.whats_new_mushaf, R.string.whats_new_mushaf_title, R.string.whats_new_mushaf_body_android),
+                WhatsNewFeature(R.drawable.whats_new_mushaf, R.string.whats_new_mushaf_title, R.string.whats_new_mushaf_body),
                 WhatsNewFeature(R.drawable.whats_new_mathurat, R.string.whats_new_mathurat_title, R.string.whats_new_mathurat_body),
                 WhatsNewFeature(R.drawable.whats_new_tasbih, R.string.whats_new_tasbih_title, R.string.whats_new_tasbih_body),
                 WhatsNewFeature(R.drawable.whats_new_tracker, R.string.whats_new_tracker_title, R.string.whats_new_tracker_body),

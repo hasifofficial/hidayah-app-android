@@ -179,9 +179,9 @@ fun QiblaScreen(
                 )
                 QiblaViewModel.Status.LOCATION_OFF -> QiblaMessageView(
                     icon = "location.slash",
-                    title = stringResource(R.string.qibla_location_off_title_android),
-                    message = stringResource(R.string.qibla_location_off_message_android),
-                    actionTitle = stringResource(R.string.qibla_location_off_action_android),
+                    title = stringResource(R.string.qibla_location_off_title),
+                    message = stringResource(R.string.qibla_location_off_message),
+                    actionTitle = stringResource(R.string.qibla_location_off_action),
                     action = { context.openLocationSettings() },
                 )
                 QiblaViewModel.Status.HEADING_UNAVAILABLE -> QiblaMessageView(
@@ -302,7 +302,7 @@ private fun CalibrationBanner() {
         Icon(SymbolIcon.vector("infinity"), contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
         Text(
-            stringResource(R.string.qibla_calibration_hint_android),
+            stringResource(R.string.qibla_calibration_hint),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = Color.Black,
@@ -339,7 +339,7 @@ private fun Locating() {
 private fun LocatingText(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.qibla_locating_title), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
-        Text(stringResource(R.string.qibla_locating_message_android), fontSize = 20.sp, color = Color.White.copy(alpha = 0.6f))
+        Text(stringResource(R.string.qibla_locating_message), fontSize = 20.sp, color = Color.White.copy(alpha = 0.6f))
         Spacer(Modifier.height(0.dp))
     }
 }

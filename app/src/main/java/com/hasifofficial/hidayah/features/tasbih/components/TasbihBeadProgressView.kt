@@ -35,7 +35,7 @@ private const val BEAD_COUNT = 9
 private val HighlightColor = Color(red = 0.82f, green = 0.69f, blue = 0.38f)
 
 /** SwiftUI `spring(response:dampingFraction:)` as a Compose spring. */
-private fun <T> swiftSpring(response: Double, damping: Float) =
+private fun <T> beadSpring(response: Double, damping: Float) =
     spring<T>(dampingRatio = damping, stiffness = (2 * PI / response).pow(2).toFloat())
 
 /**
@@ -75,18 +75,18 @@ fun TasbihBeadProgressView(
         highlightedBead = index
         pulse.snapTo(0f)
         if (wasHighlighted) {
-            launch { glowIndex.animateTo(index.toFloat(), swiftSpring(0.32, 0.7f)) }
+            launch { glowIndex.animateTo(index.toFloat(), beadSpring(0.32, 0.7f)) }
         } else {
             glowIndex.snapTo(index.toFloat())
         }
-        launch { pulse.animateTo(1f, swiftSpring(0.22, 0.45f)) }
+        launch { pulse.animateTo(1f, beadSpring(0.22, 0.45f)) }
         delay(220)
         if (highlightedBead == index) pulse.animateTo(0f, tween(200, easing = LinearOutSlowInEasing))
     }
 
     val filledCount = min(BEAD_COUNT, ceil(progress * BEAD_COUNT).toInt())
     val highlights: List<State<Float>> = List(BEAD_COUNT) { index ->
-        animateFloatAsState(if (highlightedBead == index) 1f else 0f, swiftSpring(0.28, 0.55f), label = "bead$index")
+        animateFloatAsState(if (highlightedBead == index) 1f else 0f, beadSpring(0.28, 0.55f), label = "bead$index")
     }
     val fills: List<State<Float>> = List(BEAD_COUNT) { index ->
         animateFloatAsState(

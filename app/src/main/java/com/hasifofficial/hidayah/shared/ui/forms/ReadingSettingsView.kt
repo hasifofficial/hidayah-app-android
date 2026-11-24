@@ -231,7 +231,7 @@ private fun ReadingModeCard(preferences: ReadingPreferences) {
                 selectedIndex = if (preferences.mushafShowsSpread) 0 else 1,
                 onSelect = { preferences.mushafShowsSpread = it == 0 },
             )
-            Note(stringResource(R.string.reading_settings_mushaf_wide_note_android))
+            Note(stringResource(R.string.reading_settings_mushaf_wide_note))
         }
     }
 }

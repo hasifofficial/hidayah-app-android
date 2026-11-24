@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android-only strings for shared UI (shared/ui, shared/services). -->
 <resources>
-    <string name="reading_settings_mushaf_wide_note_android">For a tablet, an unfolded foldable or a phone on its side. One page shows larger text.</string>
+    <string name="reading_settings_mushaf_wide_note">For a tablet, an unfolded foldable or a phone on its side. One page shows larger text.</string>
     <string name="shared_no_browser">No app can open this link.</string>
     <string name="shared_no_email_app">No email app is set up on this device.</string>
 </resources>
