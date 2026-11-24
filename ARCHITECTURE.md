@@ -1,0 +1,225 @@
+# Hidayah Architecture
+
+## Goals
+
+- Feature-based structure with clear dependency direction.
+- MVVM for feature screens.
+- Shared services and UI only when genuinely reusable.
+- No direct construction of networking or persistence clients inside composables.
+- Every dependency injectable; the composition root only wires defaults.
+- User data is never silently lost or replaced.
+- One codebase that works on phones and tablets, in light and dark theme.
+
+## Layers
+
+```
+app/src/main/java/com/hasifofficial/hidayah/
+  app/        Composition root, navigation, deep links, root screen
+  core/       Models, networking, persistence, tracker domain, notifications, content loaders
+  features/   Feature screens, view models and feature components
+  shared/     Theme, cross-feature UI, services
+  HidayahApplication.kt, MainActivity.kt
+
+app/src/main/res/      Strings, fonts, illustrations, launcher icon, themes
+app/src/main/assets/   Bundled Mushaf pages and Al-Mathurat text
+app/schemas/           Exported Room schemas, one JSON file per version
+```
+
+Dependency direction:
+
+```text
+app ──► features ──► core
+ │          │
+ └──────────┴────► shared
+```
+
+`core` must not import `features`. `shared` must not depend on a specific feature.
+
+## App
+
+```
+app/
+  AppContainer.kt   Composition root
+  navigation/       AppRouter, AppRoute, AppTab, SettingsRoute, DeeplinkManager
+  root/             RootScreen, Settings and What's New dialogs, HidayahLogo
+```
+
+- `HidayahApplication` creates one `AppContainer` per process and restores notification schedules.
+- `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `SurahService`, `SurahCatalog`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
+- `MainActivity` hosts Compose, installs the splash screen, asks for notification permission and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
+- `RootScreen` owns adaptive navigation with `NavigationSuiteScaffold`:
+  - bottom bar under 600dp wide
+  - navigation rail from 600dp
+  - sidebar drawer with the logo from 840dp
+  - navigation is hidden while Qibla is open
+- `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
+- Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]` or `qibla` (opens Home › Explore › Qibla).
+
+## Core
+
+```
+core/
+  models/          Category, TaskDetails, NotificationIdentifier, quran/, tracker/
+  networking/      ApiClient, Endpoint, RequestError, SurahService, SurahCatalog
+  persistence/     HidayahStore, Storage, database/ (Room)
+  tracker/         TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
+  notifications/   NotificationScheduling, AndroidNotificationScheduler, NotificationReceiver
+  mathurat/        MathuratLoading, AssetMathuratLoader, models
+  mushaf/          MushafLoading, AssetMushafLoader
+  qibla/           QiblaMath, QiblaSensing, AndroidQiblaSensor
+```
+
+- `TaskManager` is the tracker domain facade. It takes its store, notification scheduler, preferences and clock (`now: () -> LocalDateTime`) through its constructor. Its state (`tasks`, `customCategories`, `history`, `activeDayKey`, `dayStartMinutes`) is Compose snapshot state, so screens that read it recompose when it changes. It is main-thread only.
+- `TaskManager.history` holds day summaries (counts only). `summary(dayKey)` reads them; `record(dayKey)` loads a past day's task list from the store the first time and caches it.
+- A tracker day runs from the chosen reset time (midnight to 6 AM) to the next. `TrackerDayKey` computes day keys (`yyyy-MM-dd`); `TaskManager` rolls over on resume and with a timer at the next reset time.
+- `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.
+- `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms (no exact-alarm permission); `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
+- `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. `SurahCatalog` caches the surah list in the cache directory.
+- `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
+- `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
+- Models are plain Kotlin types with no Compose or Android UI dependencies.
+
+## Features
+
+One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tasbih`, `qibla`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
+
+### MVVM rules
+
+- **Screen** (`XxxScreen` composable): layout, state reads, animations and navigation callbacks only.
+- **ViewModel** (`XxxViewModel : androidx.lifecycle.ViewModel`): state, derived data, validation, formatting and feature actions. Dependencies come through the constructor; async work uses `viewModelScope`.
+- State is exposed as Compose state with a private setter (`var x by mutableStateOf(...); private set`), so composables read it directly.
+- **Shared domain service**: passed into the view model from `AppContainer`, never created by the screen.
+- A screen with meaningful state or derived data gets a paired view model.
+- Feature-only components live in the feature's `components/` package; cross-feature components live in `shared/ui`.
+
+View model scope:
+
+- Per screen: `viewModel { XxxViewModel(...) }`. Navigation 3's view model decorator scopes it to the back-stack entry, so it is cleared when the screen is popped.
+- App-wide, for state that must survive leaving a screen or switching tabs: `sharedViewModel { ... }` (activity scope). Used by `SurahListViewModel`, `BookmarkListViewModel`, `SearchViewModel`, `MathuratViewModel`, `TasbihViewModel`, `QiblaViewModel` and `HomeReflectionModel`, each behind a `remember...ViewModel()` accessor.
+
+Screen parameters are navigation callbacks only (`onBack`, `onOpenSettings`, `onSelectSurah`, ...); `RootScreen` wires them to `AppRouter`. Errors from loading go to `router.errorMessage`, which `RootScreen` shows as an alert.
+
+Examples:
+
+- `TasbihScreen` owns animation and gesture presentation; `TasbihViewModel` owns counting, phrase state and completion. View models cannot hold a `View`, so actions return which haptic to play and the screen plays it.
+- `SurahDetailScreen` switches between the list reader and `MushafScreen` based on `ReadingPreferences.readingMode`.
+
+## Shared
+
+```
+shared/
+  services/          AppHaptics, ExternalLinks (openUrl, sendFeedbackEmail), QuranEditions, reflection/
+  ui/
+    theme/           HidayahTheme, AppColors, AppFonts
+    components/      AppTopBar, SettingsButton, AppGradientBackground, Illustration, LevelColor,
+                     SettingsRows, SymbolIcon, Layout (width classes), ViewModels (sharedViewModel)
+    cards/           FeatureCard, FeatureIcon
+    forms/           Form controls, SelectionView/SelectionSheet, ReadingPreferences, ReadingSettingsSheet
+    loading/         ShimmerBar, ListRowPlaceholder
+    modifiers/       loadAnimation
+    reader/          Building blocks shared by the Quran reader and Al-Mathurat
+```
+
+- `HidayahTheme` provides the Material 3 colour scheme and `AppColors` (the brand palette: `lightGreen`, `appBackground`, `backgroundGray`, `sheetBackground`, `title`, `textGray`, `placeholderGray`, `mushafGold`) in light and dark.
+- `AppFonts` holds the bundled Amiri, Kitab, Uthmanic Douri and surah-name fonts. `AppFonts.surahNameLigature(n)` gives the text the surah-name font draws as calligraphy.
+- `SymbolIcon` maps the icon names used across the app (and saved for custom tracker categories) to Material icons. Add a mapping there rather than using `Icons.*` directly for named icons.
+- `ReadingPreferences` holds the reader settings (Arabic font size, translation, reading mode, Mushaf spread and scrolling) as Compose state backed by `Storage`.
+- `QuranEditions` reads and saves the selected recitation and translation; use it rather than raw `Storage` keys.
+- Background: Home and Tasbih use `AppGradientBackground`; other screens use the plain `appBackground`.
+- Title bars: tab roots use `AppTopBar(large = true)` (bold, collapses on scroll); pushed screens use the small centred bar (semibold).
+
+Naming rule: name components by responsibility, not by the first screen that used them.
+
+## Phones and tablets
+
+`RootScreen` provides `LocalWidthClass` (`COMPACT` < 600dp ≤ `MEDIUM` < 840dp ≤ `EXPANDED`). Screens use the helpers in `shared/ui/components/Layout.kt`:
+
+- `isWideLayout` for two-column layouts
+- `gridColumns` (1, 2 or 3) for card grids
+- `ContentWidth { }` to keep reading text from stretching across a tablet
+
+Every screen must work from 360dp phones to large tablets, in portrait and landscape.
+
+## Persistence
+
+- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in four tables: `tasks`, `categories`, `days` and `bookmarks`.
+- `days` keeps each day's counts in columns and the full `TrackerDayRecord` (with task snapshots) as JSON in `payload`. Startup loads only the counts.
+- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts, the last seen What's New version.
+- `HidayahStore` runs all database work in order on one background thread. Reads wait for it and writes are queued, so a read always sees earlier writes and the database is never touched on the main thread. Room keeps its own internal executors; do not pass the store's executor to Room (that deadlocks).
+- No automatic destructive reset is allowed. Clearing tracker data requires an explicit user action in Tracker Settings.
+
+### Schema versioning
+
+Every schema version is exported to `app/schemas/` and committed. Before changing any entity:
+
+1. Bump `HidayahDatabase.VERSION`.
+2. Build, so Room exports the new schema JSON, and commit it.
+3. Add a `Migration` (or `AutoMigration`) from the previous version to the database builder in `HidayahStore`.
+
+Changing an entity without a new version makes existing databases fail to open.
+
+### When the store cannot open
+
+`HidayahStore` never replaces user data silently. If the database fails to open:
+
+- The failure is logged and kept in `loadError`; `isPersistent` is `false`.
+- The store runs on an in-memory database so the app stays usable, but nothing written survives a relaunch.
+- The tracker's active and start day preferences are left untouched, so the data on disk stays authoritative.
+- `AppContainer` shows the user an alert.
+- `TaskManager.loadTasks()` calls `reconnectIfNeeded()`, so a temporary failure recovers on the next load.
+
+### Legacy JSON import
+
+The first builds kept the tracker and bookmarks in `files/store/tracker.json` and `bookmarks.json`. On first open they are imported into an empty database (`LegacyJsonImport`) and renamed to `*.imported` as backups. A file that cannot be read is left in place.
+
+## Bundled content
+
+- `assets/mathurat/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both.
+- `assets/mushaf/` — the 604 Madani Mushaf page images (`page001.png`…`page604.png`) and `pages.json`, which maps surahs, ayahs, juz and quarter hizb to pages. PNGs are stored uncompressed in the APK (`noCompress`).
+- `res/drawable-nodpi/` and `res/drawable-night-nodpi/` — illustrations, with dark versions where they differ.
+
+## Localization
+
+- UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area.
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `whats_new_`).
+- Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
+- Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
+- Arabic Quran/dhikr content, user-created names and numeric values are data, not UI chrome.
+- Localize default category names when they are shown, not when they are saved. Day records keep the raw default name, so look default names up from the category ID (`DefaultCategory.fromCategoryId`).
+
+## Threading
+
+- UI state, the tracker domain and navigation are main-thread only: `TaskManager`, `AppRouter`, `SurahCatalog` and every view model's state.
+- Networking and content loading run on `Dispatchers.IO` inside `suspend` functions or `withContext`.
+- Database work runs on `HidayahStore`'s single background thread (see Persistence).
+- Sensor callbacks are registered and unregistered with the screen's lifecycle.
+
+## Dependency injection
+
+There is no DI framework. `AppContainer` is the composition root: it constructs every service once and passes dependencies through constructors. Screens get the container from `LocalAppContainer` and hand services to their view models' constructors. New types take their dependencies through their constructor rather than reaching for the container.
+
+## Privacy and permissions
+
+| Permission | Why |
+|---|---|
+| `INTERNET` | Surah text, translations and recitation audio from api.alquran.cloud |
+| `POST_NOTIFICATIONS` | Al-Kahf and Istiqamah reminders (asked on first launch on Android 13+) |
+| `RECEIVE_BOOT_COMPLETED` | Restore reminder schedules after a reboot |
+| `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Qibla direction (asked when Qibla opens) |
+| `VIBRATE` | Haptic feedback |
+
+The app has no analytics or tracking.
+
+## Adding a feature
+
+1. Create `features/<feature>`.
+2. Add the screen and a paired view model when it has state or derived data.
+3. Put feature-only composables in `features/<feature>/components`.
+4. Put cross-feature UI in `shared/ui`.
+5. Add a route to `AppRoute` (or `SettingsRoute`) and an `entry<...>` in `RootScreen`; pass navigation as callbacks.
+6. Inject services from `AppContainer` into the view model's constructor.
+7. Add strings under the feature prefix, in `strings_<feature>.xml` if they are new.
+8. If the feature stores user data, add Room entities following Schema versioning; small flags go in `Storage.Key`.
+9. If it needs a new permission, declare it in the manifest and add it to Privacy and permissions.
+10. Check it on a phone and a tablet, in light and dark theme.
