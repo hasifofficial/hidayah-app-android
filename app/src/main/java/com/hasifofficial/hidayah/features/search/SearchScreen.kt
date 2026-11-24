@@ -31,6 +31,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,7 +51,6 @@ import com.hasifofficial.hidayah.features.quran.components.QuranEmptyState
 import com.hasifofficial.hidayah.features.quran.components.QuranListLoadingState
 import com.hasifofficial.hidayah.features.quran.components.SurahListRowView
 import com.hasifofficial.hidayah.features.quran.components.surahListSubtitle
-import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
@@ -74,7 +74,8 @@ fun SearchScreen(
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
 
-    AppGradientBackground {
+    // Plain background like iOS; only Home and Tasbih use the green gradient.
+    Box(Modifier.fillMaxSize().background(AppColors.current.appBackground)) {
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             containerColor = Color.Transparent,
@@ -158,8 +159,9 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
                 cursorColor = colors.lightGreen,
                 focusedLeadingIconColor = colors.textGray,
                 unfocusedLeadingIconColor = colors.textGray,
-                focusedPlaceholderColor = colors.placeholderGray,
-                unfocusedPlaceholderColor = colors.placeholderGray,
+                // textGray, not placeholderGray: that one is the faint shimmer colour, too light for text.
+                focusedPlaceholderColor = colors.textGray,
+                unfocusedPlaceholderColor = colors.textGray,
             ),
         )
     }
