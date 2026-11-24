@@ -1,0 +1,427 @@
+package com.hasifofficial.hidayah.features.tasbih
+
+import android.view.View
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.features.tasbih.components.TasbihBeadProgressView
+import com.hasifofficial.hidayah.shared.services.AppHaptics
+import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
+import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
+import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
+import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
+import com.hasifofficial.hidayah.shared.ui.theme.AppColors
+import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
+import kotlinx.coroutines.delay
+
+/** Below this content height the counter is laid out side by side (phones in landscape). */
+private val CompactHeight = 480.dp
+
+/** The digital tasbih (iOS `TasbihView`). */
+@Composable
+fun TasbihScreen(
+    onOpenSettings: () -> Unit, onBack: () -> Unit,
+) {
+    val viewModel = rememberTasbihViewModel()
+    val view = LocalView.current
+    var pulse by remember { mutableStateOf(false) }
+    var pulseTick by remember { mutableStateOf(0) }
+
+    LaunchedEffect(pulseTick) {
+        if (pulseTick == 0) return@LaunchedEffect
+        delay(120)
+        pulse = false
+    }
+
+    val increment: () -> Unit = {
+        if (!viewModel.isCompleting) {
+            pulse = true
+            pulseTick++
+            play(view, viewModel.increment())
+        }
+    }
+
+    AppGradientBackground {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                AppTopBar(
+                    title = stringResource(R.string.tasbih_tab_title),
+                    onBack = onBack,
+                    actions = { SettingsButton(onOpenSettings) },
+                )
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+                    CountingContent(
+                        viewModel = viewModel,
+                        pulse = pulse,
+                        onIncrement = increment,
+                        onSelectPhrase = { play(view, viewModel.selectPhrase(it)) },
+                        modifier = Modifier.weight(1f).loadAnimation(delayMillis = 40, offset = 14.dp),
+                    )
+                    Controls(
+                        viewModel = viewModel,
+                        view = view,
+                        modifier = Modifier
+                            .padding(top = 16.dp, bottom = 24.dp)
+                            .loadAnimation(delayMillis = 140, offset = 14.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    if (viewModel.showCompletion) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.tasbih_completion_title)) },
+            text = { Text(stringResource(R.string.tasbih_completion_message)) },
+            confirmButton = {
+                TextButton(onClick = { play(view, viewModel.startAgain()) }) {
+                    Text(stringResource(R.string.tasbih_start_again))
+                }
+            },
+        )
+    }
+}
+
+private fun play(view: View, haptic: TasbihHaptic?) {
+    when (haptic) {
+        TasbihHaptic.TAP -> AppHaptics.tap(view)
+        TasbihHaptic.SELECTION -> AppHaptics.selection(view)
+        TasbihHaptic.SUCCESS -> AppHaptics.success(view)
+        null -> Unit
+    }
+}
+
+@Composable
+private fun CountingContent(
+    viewModel: TasbihViewModel,
+    pulse: Boolean,
+    onIncrement: () -> Unit,
+    onSelectPhrase: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onIncrement),
+        contentAlignment = Alignment.Center,
+    ) {
+        val compact = maxHeight < CompactHeight
+        if (viewModel.isFreeCount) {
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.weight(1f))
+                CountView(viewModel, pulse, onIncrement, compact)
+                Spacer(Modifier.weight(1f))
+                TapInstruction()
+                Spacer(Modifier.height(12.dp))
+            }
+        } else if (compact) {
+            // Short screens (phones in landscape): phrase on the left, count and beads on the right.
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Dhikr(viewModel, Modifier.padding(horizontal = 16.dp))
+                    PhrasePicker(viewModel, onSelectPhrase, Modifier.padding(top = 10.dp))
+                }
+                Column(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    CountView(viewModel, pulse, onIncrement, compact = true)
+                    Beads(viewModel, Modifier.height(72.dp))
+                    TapInstruction()
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.weight(1f).heightIn(min = 10.dp))
+                Dhikr(viewModel, Modifier.padding(horizontal = 24.dp))
+                PhrasePicker(viewModel, onSelectPhrase, Modifier.padding(top = 10.dp))
+                Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
+                CountView(viewModel, pulse, onIncrement, compact = false)
+                Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
+                Beads(viewModel, Modifier.height(92.dp))
+                TapInstruction(Modifier.padding(top = 2.dp))
+                Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Beads(viewModel: TasbihViewModel, modifier: Modifier = Modifier) {
+    TasbihBeadProgressView(
+        progress = viewModel.progress,
+        count = viewModel.count,
+        target = viewModel.target,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 18.dp),
+    )
+}
+
+@Composable
+private fun TapInstruction(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.tasbih_tap_instruction),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+        color = AppColors.current.textGray,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun Dhikr(viewModel: TasbihViewModel, modifier: Modifier = Modifier) {
+    val colors = AppColors.current
+    AnimatedContent(
+        targetState = viewModel.currentPhrase,
+        transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(250)) },
+        modifier = modifier,
+        label = "dhikr",
+    ) { phrase ->
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text(
+                phrase.arabic,
+                fontFamily = AppFonts.amiri,
+                fontWeight = FontWeight.Bold,
+                fontSize = 38.sp,
+                color = colors.title,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                style = LocalTextStyle.current.copy(
+                    shadow = Shadow(Color.Black.copy(alpha = 0.2f), Offset(0f, 4f), 8f),
+                ),
+            )
+            Text(
+                stringResource(phrase.nameRes),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = colors.textGray,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhrasePicker(viewModel: TasbihViewModel, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val colors = AppColors.current
+    FlowRow(
+        modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        viewModel.phrases.forEachIndexed { index, phrase ->
+            val selected = index == viewModel.phraseIndex
+            val background by animateColorAsState(
+                if (selected) colors.lightGreen.copy(alpha = 0.14f) else colors.backgroundGray,
+                tween(220),
+                label = "chipBackground",
+            )
+            Text(
+                stringResource(phrase.nameRes),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (selected) colors.title else colors.textGray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(background)
+                    .border(
+                        1.dp,
+                        if (selected) colors.lightGreen.copy(alpha = 0.35f) else colors.textGray.copy(alpha = 0.08f),
+                        CircleShape,
+                    )
+                    .clickable(role = Role.Button) { onSelect(index) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CountView(viewModel: TasbihViewModel, pulse: Boolean, onIncrement: () -> Unit, compact: Boolean) {
+    val colors = AppColors.current
+    val scale by animateFloatAsState(
+        if (pulse) 1.04f else 1f,
+        spring(dampingRatio = 0.6f, stiffness = 630f),
+        label = "pulse",
+    )
+    val subtitle = if (viewModel.isFreeCount) {
+        stringResource(R.string.tasbih_free_count_active)
+    } else {
+        stringResource(R.string.tasbih_count_of_format, viewModel.target)
+    }
+    // The counting area is a tap target that TalkBack can't reach; expose the count as a button.
+    Column(
+        Modifier.semantics(mergeDescendants = true) {
+            role = Role.Button
+            onClick { onIncrement(); true }
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        AnimatedContent(
+            targetState = viewModel.displayedCount,
+            transitionSpec = {
+                val up = targetState > initialState
+                (slideInVertically(tween(220)) { if (up) it / 2 else -it / 2 } + fadeIn(tween(220))) togetherWith
+                    (slideOutVertically(tween(220)) { if (up) -it / 2 else it / 2 } + fadeOut(tween(220)))
+            },
+            modifier = Modifier.scale(scale),
+            label = "count",
+        ) { value ->
+            Text(
+                "$value",
+                fontSize = if (compact) 88.sp else 118.sp,
+                fontWeight = FontWeight.Light,
+                color = colors.title,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+            )
+        }
+        Text(subtitle, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.textGray)
+    }
+}
+
+@Composable
+private fun Controls(viewModel: TasbihViewModel, view: View, modifier: Modifier = Modifier) {
+    val colors = AppColors.current
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CapsuleButton(
+            onClick = { play(view, viewModel.decrement()) },
+            enabled = viewModel.canDecrement,
+            modifier = Modifier.width(58.dp),
+        ) {
+            Text(
+                "-1",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (viewModel.displayedCount > 0) colors.title else colors.textGray.copy(alpha = 0.45f),
+            )
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        val free = viewModel.isFreeCount
+        val freeBackground by animateColorAsState(if (free) colors.lightGreen else colors.backgroundGray, tween(200), label = "free")
+        val freeContent by animateColorAsState(if (free) Color.White else colors.title, tween(200), label = "freeText")
+        CapsuleButton(
+            onClick = viewModel::toggleFreeCount,
+            background = freeBackground,
+            horizontalPadding = 11.dp,
+        ) {
+            Icon(SymbolIcon.vector("infinity"), contentDescription = null, tint = freeContent, modifier = Modifier.size(12.dp))
+            Spacer(Modifier.width(5.dp))
+            Text(stringResource(R.string.tasbih_free_count), fontSize = 11.sp, fontWeight = FontWeight.Medium, color = freeContent)
+        }
+
+        CapsuleButton(
+            onClick = { play(view, viewModel.resetCurrent()) },
+            horizontalPadding = 18.dp,
+        ) {
+            Icon(SymbolIcon.vector("arrow.counterclockwise"), contentDescription = null, tint = colors.title, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(7.dp))
+            Text(stringResource(R.string.tasbih_reset), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.title)
+        }
+    }
+}
+
+@Composable
+private fun CapsuleButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    background: Color = AppColors.current.backgroundGray,
+    horizontalPadding: Dp = 0.dp,
+    content: @Composable () -> Unit,
+) {
+    val colors = AppColors.current
+    Row(
+        modifier
+            .height(46.dp)
+            .clip(CircleShape)
+            .background(background)
+            .border(1.dp, colors.textGray.copy(alpha = 0.12f), CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = horizontalPadding),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content()
+    }
+}

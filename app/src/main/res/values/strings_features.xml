@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android-only strings for Al-Mathurat, Tasbih, Qibla, Explore and Reading. -->
+<resources>
+    <string name="qibla_calibration_hint_android">Move your phone in a figure 8 to calibrate</string>
+    <string name="qibla_locating_message_android">Hold your phone flat in front of you.</string>
+    <string name="qibla_location_off_title_android">Location Is Turned Off</string>
+    <string name="qibla_location_off_message_android">Turn on location in your device settings so Hidayah can work out the direction of the Kaaba from where you are.</string>
+    <string name="qibla_location_off_action_android">Open Location Settings</string>
+</resources>
