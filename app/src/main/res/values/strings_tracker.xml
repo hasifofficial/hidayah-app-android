@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android-only strings for the Istiqamah Tracker. -->
+<resources>
+    <string name="tracker_add_button">Add</string>
+    <string name="tracker_calendar_previous_month">Previous month</string>
+    <string name="tracker_calendar_next_month">Next month</string>
+    <string name="tracker_edit_category_header_title">Edit Category</string>
+    <string name="tracker_edit_category_intro_title">Edit Your Category</string>
+    <string name="tracker_edit_category_intro_subtitle">Rename it or choose a different icon.</string>
+    <string name="tracker_delete_category_alert_title">Delete Category?</string>
+    <string name="tracker_delete_category_alert_message">All tasks in \"%1$s\" will also be deleted. This can’t be undone.</string>
+</resources>
