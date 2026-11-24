@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -71,6 +74,7 @@ import java.util.UUID
  * tasks to tick off. The + button adds a task or a category; calendar, achievements and
  * settings are in the bar. Category cards flow into columns on wide screens.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackerListScreen(
     onOpenCalendar: () -> Unit, onOpenAchievements: () -> Unit, onOpenLevels: () -> Unit, onOpenSettings: () -> Unit,
@@ -100,11 +104,16 @@ fun TrackerListScreen(
         }
     }
 
+    // A tab root, so a large title like the other tabs (iOS default for a stack's root).
+    val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(topBarBehavior.nestedScrollConnection),
         containerColor = colors.appBackground,
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.tracker_list_header_title),
+                large = true,
+                scrollBehavior = topBarBehavior,
                 actions = {
                     IconButton(onClick = onOpenCalendar) {
                         Icon(SymbolIcon.vector("calendar"), contentDescription = stringResource(R.string.tracker_calendar_title))
@@ -125,13 +134,14 @@ fun TrackerListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val sections = viewModel.sections
-        ContentWidth(maxWidth = 1200.dp, modifier = Modifier.fillMaxSize()) {
+        // Clip below the bar: it is transparent, so content must not scroll under the title.
+        ContentWidth(maxWidth = 1200.dp, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
             LazyVerticalStaggeredGrid(
                 columns = StaggeredGridCells.Fixed(gridColumns),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = padding.calculateTopPadding() + 8.dp,
+                    top = 8.dp,
                     bottom = padding.calculateBottomPadding() + 100.dp,
                 ),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
