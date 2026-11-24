@@ -49,7 +49,7 @@ import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * A day's saved progress (iOS `TrackerDayDetailView`): dates, completion ring, tasks and
+ * A day's saved progress: dates, completion ring, tasks and
  * points, then that day's tasks by category.
  */
 @Composable

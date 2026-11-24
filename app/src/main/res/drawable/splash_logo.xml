@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Splash icon: the Hidayah logo (wordmark with moon and star) on the plain window background,
-  like the iOS launch screen. The splash API shows its icon on a 288dp canvas and only the
-  centre circle (192dp across) is visible, so the 2:1 logo is sized so it stays inside it.
+  Splash icon: the Hidayah logo (wordmark with moon and star) on the plain window background.
+  The splash API shows its icon on a 288dp canvas and only the centre circle (192dp across)
+  is visible, so the 2:1 logo is sized so it stays inside it.
   The system scales this drawable up (about 1.7x on screen), hence the small numbers below;
   measured on a 420dpi phone, the logo shows about 170dp wide.
   No icon background colour is set: that would draw a circle and shrink the visible area.

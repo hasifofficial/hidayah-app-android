@@ -26,7 +26,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 
 /**
  * Arabic text in the reader's Arabic font (Kitab), with an optional transliteration and
- * translation below it (iOS `ReaderTextBlock`). Has 16dp horizontal padding built in.
+ * translation below it. Has 16dp horizontal padding built in.
  *
  * @param arabicFontSize in sp; usually `ReadingPreferences.arabicFontSize`.
  * @param numberFontFamily when set, runs of Arabic-Indic digits (U+0660–U+0669, such as ayah
@@ -115,7 +115,7 @@ fun styledArabic(arabic: String, numberFont: FontFamily): AnnotatedString = buil
     flush()
 }
 
-/** The hairline that ends each reader row (iOS `ReaderRowDivider`). */
+/** The hairline that ends each reader row. */
 @Composable
 fun ReaderRowDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(

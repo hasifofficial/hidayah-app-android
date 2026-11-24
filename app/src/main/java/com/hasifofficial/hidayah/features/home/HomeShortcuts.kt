@@ -10,7 +10,7 @@ import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.features.explore.AppFeature
 
 /**
- * The features the user pins as shortcuts on Home, before the "All" tile (iOS `HomeShortcuts`).
+ * The features the user pins as shortcuts on Home, before the "All" tile.
  * Stored as comma-separated [AppFeature.key] values under `Storage.Key.homeShortcuts`.
  */
 object HomeShortcuts {
@@ -42,7 +42,7 @@ object HomeShortcuts {
 
 /**
  * The saved Home shortcuts as Compose state, updated whenever they change (for example from
- * Settings › Home Shortcuts while Home is behind it), like iOS `@AppStorage`.
+ * Settings › Home Shortcuts while Home is behind it).
  */
 @Composable
 fun rememberHomeShortcuts(storage: Storage): State<List<AppFeature>> {

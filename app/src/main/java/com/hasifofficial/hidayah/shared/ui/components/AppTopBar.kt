@@ -18,7 +18,7 @@ import com.hasifofficial.hidayah.R
 
 /**
  * The standard screen bar: optional back arrow, a title, and actions. Transparent so the
- * gradient background shows through, like the iOS navigation bar.
+ * gradient background shows through.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +38,7 @@ fun AppTopBar(
     }
     val colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent)
     if (large) {
-        // Bold like iOS large titles; the collapsed bar uses the same text, so it stays bold too.
+        // Bold large title; the collapsed bar uses the same text, so it stays bold too.
         LargeTopAppBar(
             title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) },
             navigationIcon = nav,
@@ -47,7 +47,7 @@ fun AppTopBar(
             scrollBehavior = scrollBehavior,
         )
     } else {
-        // Semibold like iOS inline titles.
+        // Semibold collapsed title.
         CenterAlignedTopAppBar(
             title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold) },
             navigationIcon = nav,

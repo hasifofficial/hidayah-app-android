@@ -18,13 +18,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** A bookmarked ayah together with its surah (iOS `BookmarkedSurah`). */
+/** A bookmarked ayah together with its surah. */
 data class BookmarkedSurah(val surah: SurahListResponse, val bookmark: SurahBookmark) {
     val id: String get() = "${bookmark.surahNumber}-${bookmark.numberInSurah}"
 }
 
 /**
- * Saved ayahs, sorted by surah then verse (iOS `BookmarkListViewModel`), shared app-wide by
+ * Saved ayahs, sorted by surah then verse, shared app-wide by
  * the bookmark list and Home (get it with [rememberBookmarkListViewModel]).
  *
  * Bookmarks change in the reader, so call [loadIfNeeded] each time a screen showing them
@@ -80,7 +80,7 @@ class BookmarkListViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                // Unlike iOS, keep showing bookmarks from the cached list when offline.
+                // Keep showing bookmarks from the cached list when offline.
                 hydrate(catalog.surahs)
                 onError(e.requestErrorMessageRes())
             } finally {

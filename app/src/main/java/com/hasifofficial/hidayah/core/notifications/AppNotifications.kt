@@ -44,7 +44,7 @@ data class RepeatingNotification(
     }
 }
 
-/** Abstraction over local notifications, the counterpart of iOS `NotificationScheduling`. */
+/** Abstraction over local notifications. */
 interface NotificationScheduling {
     fun schedule(notification: RepeatingNotification)
     fun showNow(identifier: String, title: String, body: String, url: String?)

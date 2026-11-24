@@ -17,8 +17,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 
 /**
- * A 76dp loading row with three shimmering bars, shown in lists while data loads
- * (iOS `ListRowPlaceholder`). Repeat it a few times in a `LazyColumn`.
+ * A 76dp loading row with three shimmering bars, shown in lists while data loads.
+ * Repeat it a few times in a `LazyColumn`.
  */
 @Composable
 fun ListRowPlaceholder(modifier: Modifier = Modifier) {

@@ -24,7 +24,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** One ayah as the list reader shows it (iOS `SurahDetailAyah`). */
+/** One ayah as the list reader shows it. */
 data class SurahDetailAyah(
     val id: Int,
     val numberInSurah: Int,
@@ -35,11 +35,11 @@ data class SurahDetailAyah(
 )
 
 /**
- * The list reader for one surah (iOS `SurahDetailViewModel`): loads the Arabic text with the
+ * The list reader for one surah: loads the Arabic text with the
  * chosen recitation and translation, plays each ayah's recitation, bookmarks ayahs and scrolls
  * to a bookmarked ayah.
  *
- * Audio plays through a [MediaPlayer] owned here and released in [onCleared]. As on iOS, a
+ * Audio plays through a [MediaPlayer] owned here and released in [onCleared]. A
  * recitation stops at the end of its ayah.
  *
  * @param formatString resolves a string resource with format arguments (`Context.getString`).

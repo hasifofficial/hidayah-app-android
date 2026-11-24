@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 enum class MathuratCountFeedback { TAP, SUCCESS }
 
 /**
- * The Al-Mathurat session (iOS `MathuratViewModel`). App-wide, so counts and read progress
+ * The Al-Mathurat session. App-wide, so counts and read progress
  * survive leaving the screen; get it with [rememberMathuratViewModel].
  */
 class MathuratViewModel(
@@ -131,13 +131,13 @@ class MathuratViewModel(
     }
 }
 
-/** The app-wide [MathuratViewModel] (iOS keeps it in `RootView`). */
+/** The app-wide [MathuratViewModel]. */
 @Composable
 fun rememberMathuratViewModel(): MathuratViewModel {
     val context = LocalAppContainer.current.context
     return sharedViewModel { MathuratViewModel(AssetMathuratLoader(context)) }
 }
 
-/** The entry's name: its title, or "Dhikr [number]" for unnamed entries (iOS `mathuratTitle(for:)`). */
+/** The entry's name: its title, or "Dhikr [number]" for unnamed entries. */
 fun MathuratEntry.displayTitle(context: Context, number: Int = order): String =
     title ?: context.getString(R.string.mathurat_entry_fallback_title, number)

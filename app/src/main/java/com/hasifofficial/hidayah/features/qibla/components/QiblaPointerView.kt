@@ -38,14 +38,14 @@ import kotlin.math.sqrt
 
 private const val DOT_COUNT = 60
 
-/** SwiftUI `interpolatingSpring(stiffness: 140, damping: 20)`. */
+/** A spring with stiffness 140 and damping 20. */
 private val ArrowSpring = spring<Float>(dampingRatio = (20 / (2 * sqrt(140.0))).toFloat(), stiffness = 140f)
 
-/** SwiftUI `spring(response: 0.45, dampingFraction: 0.72)`. */
+/** A spring with a 0.45s response and 0.72 damping fraction. */
 private val AlignSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 195f)
 
 /**
- * The centre of the Qibla screen (iOS `QiblaPointerView`): a big arrow pointing the way,
+ * The centre of the Qibla screen: a big arrow pointing the way,
  * ringed by dots that glow toward the Qibla, which turns into a pulsing disc once aligned.
  */
 @Composable
@@ -127,7 +127,7 @@ private fun AlignedDisc(diameter: Dp, modifier: Modifier = Modifier) {
         Canvas(Modifier.size(diameter * 1.6f)) {
             val base = diameter.toPx() / 2
             for (ring in rings) {
-                // Ease-out, like SwiftUI's `.easeOut(duration: 1.6)`.
+                // Quadratic ease-out over the 1.6s pulse.
                 val t = 1f - (1f - ring.value) * (1f - ring.value)
                 drawCircle(
                     Color.White.copy(alpha = 0.5f * 0.8f * (1f - t)),

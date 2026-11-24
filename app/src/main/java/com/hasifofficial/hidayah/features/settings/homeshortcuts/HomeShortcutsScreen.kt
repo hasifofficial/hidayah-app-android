@@ -78,7 +78,7 @@ private val RowHeight = 52.dp
 private val DestructiveRed = Color(0xFFFF3B30)
 
 /**
- * Settings › Home Shortcuts (iOS `HomeShortcutsView`): choose and order up to three features
+ * Settings › Home Shortcuts: choose and order up to three features
  * shown on Home before the "All" tile, with a live preview of the row. Drag the handle to
  * reorder; TalkBack users get Move up / Move down / Remove actions on each row.
  */
@@ -293,7 +293,7 @@ private fun Note(text: String) {
 
 /**
  * A non-interactive copy of Home's shortcut row (the selected features, then "All"), so the
- * user sees the result while editing. Mirrors iOS `HomeShortcutRow` / `HomeShortcutTile`.
+ * user sees the result while editing.
  */
 @Composable
 private fun ShortcutPreviewRow(features: List<AppFeature>, modifier: Modifier = Modifier) {

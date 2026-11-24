@@ -31,7 +31,7 @@ import com.hasifofficial.hidayah.shared.ui.cards.FeatureIcon
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
-/** The row of feature shortcuts on Home, ending with the "All" tile (iOS `HomeShortcutRow`). */
+/** The row of feature shortcuts on Home, ending with the "All" tile. */
 @Composable
 fun HomeShortcutRow(
     features: List<AppFeature>,

@@ -11,7 +11,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 
 /*
- * The Room schema (iOS `HidayahSchemaV1`). Before changing any entity:
+ * The Room schema. Before changing any entity:
  *  1. Bump `version` in @Database.
  *  2. Build, so Room exports the new schema to app/schemas/ (commit it).
  *  3. Add a Migration (or an AutoMigration) from the previous version.

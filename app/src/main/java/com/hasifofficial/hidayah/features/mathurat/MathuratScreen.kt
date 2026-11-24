@@ -87,7 +87,7 @@ private val FocusTopMargin = 72.dp
 /** The reading column's widest size on tablets. */
 private val ReadingMaxWidth = 760.dp
 
-/** The Al-Mathurat reader (iOS `MathuratView`). [focusOrder] scrolls to that entry, then [onFocusConsumed] clears it. */
+/** The Al-Mathurat reader. [focusOrder] scrolls to that entry, then [onFocusConsumed] clears it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MathuratScreen(
@@ -108,7 +108,7 @@ fun MathuratScreen(
     var headerBottom by remember { mutableIntStateOf(0) }
     val isHeaderHidden by remember { derivedStateOf { headerBottom > 0 && scrollState.value > headerBottom } }
 
-    // iOS: onAppear + scenePhase .active.
+    // Refresh when the screen appears and whenever the app returns to the foreground.
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshTime()
         viewModel.loadIfNeeded()

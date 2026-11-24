@@ -88,7 +88,7 @@ fun HomeSectionHeader(
 
 /**
  * Today's tracker progress: a ring, a summary line, the streak and level, opening the Tracker
- * tab (iOS `HomeView.trackerCard`). [reflection] is the on-device message when one is ready.
+ * tab. [reflection] is the on-device message when one is ready.
  */
 @Composable
 fun HomeTrackerCard(

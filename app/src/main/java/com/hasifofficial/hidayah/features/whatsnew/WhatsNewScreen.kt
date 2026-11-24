@@ -49,7 +49,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.launch
 
 /**
- * Pages through a release's new features (iOS `WhatsNewView`). Marks the release seen when it
+ * Pages through a release's new features. Marks the release seen when it
  * appears. Draws its own opaque background, so it can be shown in a full-screen Dialog.
  */
 @Composable

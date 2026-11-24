@@ -26,7 +26,7 @@ import com.hasifofficial.hidayah.shared.ui.modifiers.rememberReduceMotion
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * A grey placeholder bar with a light sweep moving across it (iOS `ShimmerBar`).
+ * A grey placeholder bar with a light sweep moving across it.
  * Size it with the modifier, e.g. `Modifier.width(120.dp).height(12.dp)`.
  */
 @Composable

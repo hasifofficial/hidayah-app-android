@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * True when the user turned animations off (Developer options or Accessibility "Remove
- * animations"), the Android counterpart of iOS `accessibilityReduceMotion`.
+ * animations").
  */
 @Composable
 fun rememberReduceMotion(): Boolean {
@@ -28,8 +28,8 @@ fun rememberReduceMotion(): Boolean {
 }
 
 /**
- * Fades the content in while sliding it up by [offset] the first time it appears
- * (iOS `.loadAnimation(delay:offset:)`): 400ms ease-out after [delayMillis].
+ * Fades the content in while sliding it up by [offset] the first time it appears:
+ * 400ms ease-out after [delayMillis].
  * Shows the content straight away when animations are turned off.
  */
 fun Modifier.loadAnimation(delayMillis: Int = 0, offset: Dp = 12.dp): Modifier = composed {

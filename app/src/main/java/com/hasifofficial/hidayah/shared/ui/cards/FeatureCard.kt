@@ -29,7 +29,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
  * A tappable card with an icon tile (or a 56dp [illustration]), a title, a description and a
- * chevron, used to open a feature from Reading and Explore (iOS `FeatureCard`).
+ * chevron, used to open a feature from Reading and Explore.
  * Fills the width; in grids on wide screens give it `Modifier.fillMaxHeight()` too.
  */
 @Composable

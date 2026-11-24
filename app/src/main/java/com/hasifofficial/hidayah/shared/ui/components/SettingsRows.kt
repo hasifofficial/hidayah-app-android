@@ -29,10 +29,10 @@ import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * A flat Settings row: icon, title, an optional grey [value] and a chevron
- * (iOS `SettingsActionRow`). The whole row is the tap target.
+ * A flat Settings row: icon, title, an optional grey [value] and a chevron.
+ * The whole row is the tap target.
  *
- * @param icon an SF Symbol name, resolved through [SymbolIcon].
+ * @param icon an icon name, resolved through [SymbolIcon].
  * @param titleColor override for destructive rows (e.g. `Color.Red`).
  */
 @Composable
@@ -78,7 +78,7 @@ fun SettingsActionRow(
 }
 
 /**
- * A flat Settings row with a green switch (iOS `SettingsToggleRow`). Tapping anywhere on the
+ * A flat Settings row with a green switch. Tapping anywhere on the
  * row toggles it, and TalkBack reads it as one switch.
  */
 @Composable
@@ -115,7 +115,7 @@ fun SettingsToggleRow(
 }
 
 /**
- * The bold title above a group of Settings rows (iOS `SettingsSectionHeader`).
+ * The bold title above a group of Settings rows.
  * Use [topPadding] = 16.dp for the first section on a screen.
  */
 @Composable

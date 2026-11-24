@@ -19,7 +19,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Haptics the compass plays while turning (iOS `QiblaHaptics`); set by the screen while it is shown. */
+/** Haptics the compass plays while turning; set by the screen while it is shown. */
 class QiblaHaptics(
     /** A tick each time the offset crosses a step; `closeness` runs from 0 (facing away) to 1 (almost aligned). */
     val step: (closeness: Double) -> Unit,
@@ -30,7 +30,7 @@ class QiblaHaptics(
     }
 }
 
-/** The Qibla compass (iOS `QiblaViewModel`). */
+/** The Qibla compass. */
 class QiblaViewModel(
     private val sensor: QiblaSensing,
     private val formatDistance: (kilometers: Double) -> String = ::defaultDistanceText,
@@ -125,7 +125,7 @@ class QiblaViewModel(
 
     /**
      * Starts the sensors when the screen shows. Returns true when the screen should ask for the
-     * location permission straight away, as iOS does the first time.
+     * location permission straight away, which happens the first time.
      */
     fun onAppear(): Boolean {
         sensor.onEvent = { handle(it) }

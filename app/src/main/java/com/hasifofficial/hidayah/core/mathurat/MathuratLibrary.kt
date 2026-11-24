@@ -9,14 +9,14 @@ enum class MathuratLoadError { MISSING_RESOURCE, CORRUPT }
 
 class MathuratLoadException(val error: MathuratLoadError, cause: Throwable? = null) : Exception(error.name, cause)
 
-/** Source of the Al-Mathurat text (iOS `MathuratLoading`), so ViewModels can take a fake. */
+/** Source of the Al-Mathurat text, so ViewModels can take a fake. */
 fun interface MathuratLoading {
     /** The entries read at [time], in reading order. Throws [MathuratLoadException]. */
     @Throws(MathuratLoadException::class)
     fun entries(time: MathuratTime): List<MathuratEntry>
 }
 
-/** Reads the bundled Al-Mathurat Sughra from `assets/mathurat/sughra.json` (iOS `BundleMathuratLoader`). */
+/** Reads the bundled Al-Mathurat Sughra from `assets/mathurat/sughra.json`. */
 class AssetMathuratLoader(
     context: Context,
     private val path: String = FILE_PATH,

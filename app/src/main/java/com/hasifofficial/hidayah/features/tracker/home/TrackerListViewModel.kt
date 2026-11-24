@@ -6,7 +6,7 @@ import com.hasifofficial.hidayah.core.models.TaskDetails
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import java.util.UUID
 
-/** Today's tracker list (iOS `TrackerListContentView` state). Reads TaskManager's Compose state. */
+/** Today's tracker list state. Reads TaskManager's Compose state. */
 class TrackerListViewModel(val taskManager: TaskManager) : ViewModel() {
     val tasks: List<TaskDetails> get() = taskManager.tasks
 

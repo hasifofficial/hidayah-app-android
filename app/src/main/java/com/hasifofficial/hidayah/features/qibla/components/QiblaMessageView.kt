@@ -43,7 +43,7 @@ import kotlin.math.sqrt
 
 /**
  * A centred icon, message and optional button for the states before the compass can point:
- * permission, denied, location off, no compass (iOS `QiblaMessageView`).
+ * permission, denied, location off, no compass.
  */
 @Composable
 fun QiblaMessageView(
@@ -108,7 +108,7 @@ private val Dots: List<Dot> = List(36) { index ->
     Dot((cos(angle) * radius).toFloat(), (sin(angle) * radius).toFloat(), index % 6)
 }
 
-/** The scattered, gently pulsing dots shown while the compass is still finding the location (iOS `QiblaSearchingDots`). */
+/** The scattered, gently pulsing dots shown while the compass is still finding the location. */
 @Composable
 fun QiblaSearchingDots(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "dots")

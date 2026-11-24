@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 data class QiblaCoordinate(val latitude: Double, val longitude: Double)
 
 /**
- * Great-circle maths for finding the Qibla (iOS `QiblaMath`). Angles are in degrees,
+ * Great-circle maths for finding the Qibla. Angles are in degrees,
  * measured clockwise from true north.
  */
 object QiblaMath {

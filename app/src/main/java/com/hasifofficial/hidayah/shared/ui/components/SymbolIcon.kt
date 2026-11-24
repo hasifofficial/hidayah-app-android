@@ -16,11 +16,11 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * Maps the SF Symbol names the iOS app uses (and saves, for custom category icons) to
- * Material icons, so data and code can keep the same names on both platforms.
+ * Maps the app's icon names (SF Symbol-style, and saved in user data for custom category
+ * icons) to Material icons. Do not rename them: saved categories refer to them.
  */
 object SymbolIcon {
-    /** Icons offered when creating a custom tracker category, as on iOS. */
+    /** Icons offered when creating a custom tracker category. */
     val categoryChoices = listOf(
         "folder", "bookmark", "star", "heart", "flag", "calendar", "alarm", "moon.stars",
         "sunrise", "sun.max", "book", "checklist", "drop", "figure.walk", "hands.and.sparkles", "sparkles",

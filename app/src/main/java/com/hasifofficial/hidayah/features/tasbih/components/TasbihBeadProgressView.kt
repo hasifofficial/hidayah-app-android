@@ -34,13 +34,13 @@ import kotlin.math.PI
 private const val BEAD_COUNT = 9
 private val HighlightColor = Color(red = 0.82f, green = 0.69f, blue = 0.38f)
 
-/** SwiftUI `spring(response:dampingFraction:)` as a Compose spring. */
+/** A spring given by its response time in seconds and damping fraction. */
 private fun <T> beadSpring(response: Double, damping: Float) =
     spring<T>(dampingRatio = damping, stiffness = (2 * PI / response).pow(2).toFloat())
 
 /**
  * Nine beads on a smile-shaped string that fill right to left as the count climbs; the bead
- * just counted turns gold, grows, pulses and glows (iOS `TasbihBeadProgressView`).
+ * just counted turns gold, grows, pulses and glows.
  */
 @Composable
 fun TasbihBeadProgressView(
@@ -60,7 +60,7 @@ fun TasbihBeadProgressView(
     val glowIndex = remember { Animatable(0f) }
     var lastCount by remember { mutableStateOf(count) }
 
-    // iOS `onChange(of: count)`: not on first appearance.
+    // Runs when [count] changes, not on first appearance.
     LaunchedEffect(count) {
         if (count == lastCount) return@LaunchedEffect
         lastCount = count

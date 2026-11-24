@@ -10,7 +10,7 @@ import com.hasifofficial.hidayah.core.models.TaskDetails
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 
-/** Add Task form (iOS `AddTaskViewModel`). Starts on the first category. */
+/** Add Task form. Starts on the first category. */
 class AddTaskViewModel(private val taskManager: TaskManager) : ViewModel() {
     var taskName by mutableStateOf("")
     var selectedCategory by mutableStateOf<Category?>(null)
@@ -32,7 +32,7 @@ class AddTaskViewModel(private val taskManager: TaskManager) : ViewModel() {
     }
 }
 
-/** Edit Task form (iOS `EditTaskView` state): rename, move or delete one task. */
+/** Edit Task form state: rename, move or delete one task. */
 class EditTaskViewModel(private val taskManager: TaskManager, private val task: TaskDetails) : ViewModel() {
     var taskName by mutableStateOf(task.name)
     var selectedCategory by mutableStateOf<Category?>(task.category)
@@ -53,7 +53,7 @@ class EditTaskViewModel(private val taskManager: TaskManager, private val task: 
 }
 
 /**
- * Add Category form (iOS `AddCategoryViewModel`); with [editing], the same form renames a
+ * Add Category form; with [editing], the same form renames a
  * custom category or changes its icon.
  */
 class AddCategoryViewModel(

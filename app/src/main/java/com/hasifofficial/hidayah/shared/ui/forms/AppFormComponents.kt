@@ -55,7 +55,7 @@ import kotlinx.coroutines.delay
 
 /**
  * The green-tinted header card at the top of a form: icon tile, bold title and a grey
- * subtitle (iOS `AppFormHeader`).
+ * subtitle.
  */
 @Composable
 fun AppFormHeader(icon: String, title: String, subtitle: String, modifier: Modifier = Modifier) {
@@ -83,7 +83,7 @@ fun AppFormHeader(icon: String, title: String, subtitle: String, modifier: Modif
     }
 }
 
-/** A grey rounded card with a small uppercase [title] above its [content] (iOS `AppFormCard`). */
+/** A grey rounded card with a small uppercase [title] above its [content]. */
 @Composable
 fun AppFormCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = AppColors.current
@@ -103,7 +103,7 @@ fun AppFormCard(title: String, modifier: Modifier = Modifier, content: @Composab
 }
 
 /**
- * A labelled single-line text field in the form style (iOS `AppTextField`).
+ * A labelled single-line text field in the form style.
  *
  * @param focusesOnAppear brings up the keyboard once the screen has finished appearing
  *   (after [AutoFocus.DELAY_MILLIS], so a sheet or push animation can settle first).
@@ -164,7 +164,7 @@ object AutoFocus {
 }
 
 /**
- * A labelled field that opens a menu of tracker categories (iOS `AppCategoryMenu`).
+ * A labelled field that opens a menu of tracker categories.
  * Shows [placeholder] in grey until a category is chosen.
  */
 @Composable
@@ -231,9 +231,9 @@ fun AppCategoryMenu(
 }
 
 /**
- * A 5-column grid of icons to pick from, the chosen one filled green (iOS `AppIconPicker`).
+ * A 5-column grid of icons to pick from, the chosen one filled green.
  *
- * @param icons SF Symbol names; defaults to the tracker category choices.
+ * @param icons icon names; defaults to the tracker category choices.
  */
 @Composable
 fun AppIconPicker(
@@ -278,7 +278,7 @@ fun AppIconPicker(
     }
 }
 
-/** The full-width green 50dp button that confirms a form (iOS `AppPrimaryButton`). */
+/** The full-width green 50dp button that confirms a form. */
 @Composable
 fun AppPrimaryButton(
     title: String,
@@ -299,7 +299,7 @@ fun AppPrimaryButton(
     )
 }
 
-/** A full-width red-tinted button for actions that remove something (iOS `AppDestructiveButton`). */
+/** A full-width red-tinted button for actions that remove something. */
 @Composable
 fun AppDestructiveButton(title: String, icon: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val red = Color(0xFFFF3B30)

@@ -7,7 +7,7 @@ import com.hasifofficial.hidayah.core.models.tracker.TrackerBadge
 import com.hasifofficial.hidayah.core.models.tracker.TrackerStats
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 
-/** Achievements (iOS `TrackerAchievementsViewModel`): stats and the text to share. */
+/** Achievements: stats and the text to share. */
 class TrackerAchievementsViewModel(private val taskManager: TaskManager) : ViewModel() {
     val stats: TrackerStats get() = taskManager.stats
 

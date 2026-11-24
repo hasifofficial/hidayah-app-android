@@ -16,7 +16,7 @@ enum class WidthClass { COMPACT, MEDIUM, EXPANDED }
 
 val LocalWidthClass = staticCompositionLocalOf { WidthClass.COMPACT }
 
-/** True on tablets and unfolded foldables (iOS `horizontalSizeClass == .regular`). */
+/** True on tablets and unfolded foldables. */
 val isWideLayout: Boolean
     @Composable get() = LocalWidthClass.current != WidthClass.COMPACT
 

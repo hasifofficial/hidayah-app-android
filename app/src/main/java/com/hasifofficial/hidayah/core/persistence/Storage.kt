@@ -6,7 +6,7 @@ import androidx.core.content.edit
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
-/** Small preferences, the Android counterpart of the iOS App Group `UserDefaults`. */
+/** Small preferences and flags, backed by SharedPreferences. */
 class Storage(context: Context, name: String = "hidayah_preferences") {
     enum class Key {
         selectedRecitation,

@@ -7,7 +7,7 @@ import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
 import java.util.Locale
 
 /**
- * The chosen Quran recitation and translation. As on iOS, the whole [EditionResponse] is
+ * The chosen Quran recitation and translation. The whole [EditionResponse] is
  * saved as JSON under `Storage.Key.selectedRecitation` / `selectedTranslation`; nothing is
  * saved until the user picks one, and readers fall back to the defaults below.
  * Shared by Settings and the Quran reader so both read and write the same way.
@@ -57,8 +57,8 @@ object QuranEditions {
             .distinctBy { it.value }
 
     /**
-     * The language name for an ISO code such as "en", in the user's language
-     * (iOS `Constants.getLanguageFromCode`), or [unknown] when the code isn't recognised.
+     * The language name for an ISO code such as "en", in the user's language,
+     * or [unknown] when the code isn't recognised.
      */
     fun languageName(code: String, unknown: String): String {
         if (code.isBlank()) return unknown

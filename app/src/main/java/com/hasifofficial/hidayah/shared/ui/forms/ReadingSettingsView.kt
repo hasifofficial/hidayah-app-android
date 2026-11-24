@@ -62,8 +62,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Reading Settings in a bottom sheet (iOS `ReadingSettingsView` presented with medium/large
- * detents): Reset on the left, Done on the right, then [ReadingSettingsContent].
+ * Reading Settings in a bottom sheet: Reset on the left, Done on the right, then
+ * [ReadingSettingsContent].
  * Every change is saved immediately through [preferences], so screens that read
  * [ReadingPreferences] update live behind the sheet.
  *
@@ -117,7 +117,7 @@ fun ReadingSettingsSheet(
 /**
  * The body of Reading Settings without any container: reading-mode card (optional), a live
  * preview ayah, and the Arabic size slider and translation switch. Text settings are dimmed
- * and disabled in Mushaf mode, as on iOS. Not scrollable by itself.
+ * and disabled in Mushaf mode. Not scrollable by itself.
  */
 @Composable
 fun ReadingSettingsContent(
@@ -325,7 +325,7 @@ private fun CardDivider() {
     HorizontalDivider(Modifier.padding(vertical = 6.dp), color = AppColors.current.textGray.copy(alpha = 0.15f))
 }
 
-/** A Material segmented row tinted like the iOS segmented picker. */
+/** A Material segmented row in the app's colours. */
 @Composable
 fun SegmentedPicker(
     options: List<String>,

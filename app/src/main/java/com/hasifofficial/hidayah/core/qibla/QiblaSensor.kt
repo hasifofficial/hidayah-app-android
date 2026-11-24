@@ -26,7 +26,7 @@ import kotlin.math.abs
 
 enum class QiblaAuthorization { NOT_DETERMINED, DENIED, AUTHORIZED }
 
-/** What the Qibla compass hears from the device (iOS `QiblaSensorEvent`). */
+/** What the Qibla compass hears from the device. */
 sealed interface QiblaSensorEvent {
     data class Authorization(val authorization: QiblaAuthorization) : QiblaSensorEvent
     data class Location(val latitude: Double, val longitude: Double) : QiblaSensorEvent
@@ -39,7 +39,7 @@ sealed interface QiblaSensorEvent {
 }
 
 /**
- * Location and compass source for the Qibla screen (iOS `QiblaSensing`), so the ViewModel
+ * Location and compass source for the Qibla screen, so the ViewModel
  * can be driven by a fake. Android asks for the permission from the screen (an activity
  * result launcher), so this only reports whether it is granted: [authorization] is
  * [QiblaAuthorization.AUTHORIZED] or [QiblaAuthorization.NOT_DETERMINED].
@@ -191,7 +191,7 @@ class AndroidQiblaSensor(context: Context) : QiblaSensing {
             SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> 15.0
             else -> 5.0
         }
-        // Like iOS `headingFilter = 1`: only report turns of a degree or more.
+        // Only report turns of a degree or more.
         val previous = lastHeading
         if (!force && previous != null && accuracy == lastAccuracy &&
             abs(QiblaMath.signedDelta(previous, degrees)) < 1.0

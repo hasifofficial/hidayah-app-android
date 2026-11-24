@@ -35,7 +35,7 @@ import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 
-/** Surahs offered for quick access, in display order (iOS `QuickAccessSurahCard.surahNumbers`). */
+/** Surahs offered for quick access, in display order. */
 val QuickAccessSurahNumbers = listOf(18, 32, 36, 56, 67)
 
 /** The quick access surahs found in this list, in display order. */
@@ -43,12 +43,12 @@ val List<SurahListResponse>.quickAccessSurahs: List<SurahListResponse>
     get() = QuickAccessSurahNumbers.mapNotNull { number -> firstOrNull { it.number == number } }
 
 /**
- * A compact surah card (iOS `QuickAccessSurahCard`), shown in the Quick Access rows of the
+ * A compact surah card, shown in the Quick Access rows of the
  * Quran list and Home, and for bookmarks on Home (with the verse as [detail]).
  *
  * @param detail an extra line under the name, such as the bookmarked verse.
  * @param illustration the illustration in the top corner: a mushaf, or a bookmark.
- * @param width the card's content width; iOS uses 142. Pass `Dp.Unspecified` to fill a grid cell
+ * @param width the card's content width, 142dp by default. Pass `Dp.Unspecified` to fill a grid cell
  *   (then give [modifier] a width).
  */
 @Composable

@@ -8,7 +8,7 @@ import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.home.HomeShortcuts
 
-/** Picks and orders the Home shortcuts, saving every change straight away (iOS `HomeShortcutsViewModel`). */
+/** Picks and orders the Home shortcuts, saving every change straight away. */
 class HomeShortcutsViewModel(private val storage: Storage) : ViewModel() {
     var selected by mutableStateOf(HomeShortcuts.load(storage))
         private set

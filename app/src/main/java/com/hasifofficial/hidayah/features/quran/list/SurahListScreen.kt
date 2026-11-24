@@ -54,7 +54,7 @@ import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * All 114 surahs (iOS `SurahListView`): a Quick Access row, then every surah. Phones show one
+ * All 114 surahs: a Quick Access row, then every surah. Phones show one
  * column; tablets lay the rows out in a grid.
  */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -22,7 +22,7 @@ import java.util.UUID
 
 /**
  * The tracker domain facade. State is held in Compose snapshot state, so screens that read
- * [tasks], [history] or [stats] recompose when they change (like the iOS `@Observable`).
+ * [tasks], [history] or [stats] recompose when they change.
  * Main thread only.
  */
 class TaskManager(
@@ -74,7 +74,7 @@ class TaskManager(
 
     /**
      * A day with its task snapshots. History holds counts only, so past days are loaded from
-     * the store the first time they are asked for, then cached (iOS `TaskManager.record(for:)`).
+     * the store the first time they are asked for, then cached.
      */
     fun record(dayKey: String): TrackerDayRecord? {
         val summary = summary(dayKey) ?: return null

@@ -42,7 +42,7 @@ import com.hasifofficial.hidayah.shared.ui.reader.ReaderTextBlock
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 
-/** One dhikr, du'a or Quran passage, laid out like an ayah in the Quran reader (iOS `MathuratEntryRow`). */
+/** One dhikr, du'a or Quran passage, laid out like an ayah in the Quran reader. */
 @Composable
 fun MathuratEntryRow(
     entry: MathuratEntry,
@@ -67,7 +67,7 @@ fun MathuratEntryRow(
         ) {
             NumberSealBadge(number = number)
 
-            // The title takes all the width up to the buttons (and wraps if it must), like iOS.
+            // The title takes all the width up to the buttons (and wraps if it must).
             // It used to share that width with a spacer, which cut it to half and truncated it.
             if (entry.title != null) {
                 Text(

@@ -51,7 +51,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
-/** The iOS system colours the tracker uses for stats and medals. */
+/** The system-style colours the tracker uses for stats and medals. */
 object TrackerColors {
     val orange = Color(0xFFFF9500)
     val yellow = Color(0xFFFFCC00)
@@ -76,7 +76,7 @@ object TrackerDateText {
 }
 
 /**
- * A circular progress ring with a faint track, drawn from 12 o'clock (iOS `Circle().trim`).
+ * A circular progress ring with a faint track, drawn from 12 o'clock.
  * Put the label inside with [content].
  */
 @Composable
@@ -126,8 +126,8 @@ fun TrackerRing(
 }
 
 /**
- * Home's small tracker ring: today's "3/12" inside a 58dp ring (iOS `TrackerProgressRing`
- * in HomeView). TalkBack reads "3 of 12 done".
+ * Home's small tracker ring: today's "3/12" inside a 58dp ring.
+ * TalkBack reads "3 of 12 done".
  */
 @Composable
 fun TrackerHomeProgressRing(completed: Int, total: Int, modifier: Modifier = Modifier) {
@@ -152,7 +152,7 @@ fun TrackerHomeProgressRing(completed: Int, total: Int, modifier: Modifier = Mod
     }
 }
 
-/** "★ Level 3" in a pill tinted with that level's colour (iOS Home `levelPill`). */
+/** "★ Level 3" in a pill tinted with that level's colour, as on Home. */
 @Composable
 fun TrackerLevelPill(level: Int, modifier: Modifier = Modifier) {
     val color = LevelColor.forLevel(level)

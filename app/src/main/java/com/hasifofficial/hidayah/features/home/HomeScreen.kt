@@ -75,7 +75,7 @@ private const val MAX_BOOKMARKS = 5
 private val RowInset = 16.dp
 
 /**
- * The first tab (iOS `HomeView`): today's date, feature shortcuts, the Today section with
+ * The first tab: today's date, feature shortcuts, the Today section with
  * tracker progress, the quick access surahs and bookmarks at a glance. On tablets, Today and
  * Quick Access sit side by side and bookmarks become a grid.
  *
@@ -105,7 +105,7 @@ fun HomeScreen(
         quranViewModel.loadIfNeeded()
         bookmarkViewModel.loadIfNeeded()
     }
-    // iOS refreshes `today` on appear and whenever the app becomes active again.
+    // Refresh `today` on appear and whenever the app returns to the foreground.
     LifecycleResumeEffect(Unit) {
         viewModel.refreshToday()
         onPauseOrDispose { }

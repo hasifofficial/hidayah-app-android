@@ -26,7 +26,7 @@ import com.hasifofficial.hidayah.shared.ui.loading.ListRowPlaceholder
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * An empty state with an illustration, a title and a description (iOS `ContentUnavailableView`).
+ * An empty state with an illustration, a title and a description.
  * Scrollable, so it can sit inside a pull-to-refresh container.
  */
 @Composable

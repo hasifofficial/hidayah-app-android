@@ -78,7 +78,7 @@ import kotlinx.coroutines.delay
 /** Below this content height the counter is laid out side by side (phones in landscape). */
 private val CompactHeight = 480.dp
 
-/** The digital tasbih (iOS `TasbihView`). */
+/** The digital tasbih. */
 @Composable
 fun TasbihScreen(
     onOpenSettings: () -> Unit, onBack: () -> Unit,

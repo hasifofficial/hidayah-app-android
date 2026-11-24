@@ -3,7 +3,7 @@ package com.hasifofficial.hidayah.core.models.quran
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// Responses from api.alquran.cloud. Every field is optional, as on iOS.
+// Responses from api.alquran.cloud. Every field is optional.
 
 @Serializable
 data class Surah(val code: Int? = null, val status: String? = null, val data: List<SurahResponse>? = null)

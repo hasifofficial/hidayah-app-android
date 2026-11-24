@@ -18,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * The surah list (iOS `SurahListViewModel`), shared app-wide: the Quran list, Home and Search
+ * The surah list, shared app-wide: the Quran list, Home and Search
  * all read the same instance (get it with [rememberSurahListViewModel]).
  *
  * The list is cached on disk by [SurahCatalog]: a cached list shows straight away and is then

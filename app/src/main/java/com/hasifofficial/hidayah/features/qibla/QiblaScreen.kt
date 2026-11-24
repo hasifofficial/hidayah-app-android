@@ -75,8 +75,7 @@ private val LocationPermissions = arrayOf(
 )
 
 /**
- * A full-screen Qibla finder in the style of Precision Finding (iOS `QiblaView`): a big arrow
- * and degree readout on black, turning green with a pulsing disc once facing the Qibla.
+ * A full-screen Qibla finder: a big arrow and degree readout on black, turning green with a pulsing disc once facing the Qibla.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,7 +96,7 @@ fun QiblaScreen(
     }
     val requestPermission = { permissionLauncher.launch(LocationPermissions) }
 
-    // Sensors run only while the screen is resumed (iOS onAppear / onDisappear).
+    // Sensors run only while the screen is resumed.
     LifecycleResumeEffect(viewModel) {
         if (viewModel.onAppear()) requestPermission()
         onPauseOrDispose { viewModel.onDisappear() }

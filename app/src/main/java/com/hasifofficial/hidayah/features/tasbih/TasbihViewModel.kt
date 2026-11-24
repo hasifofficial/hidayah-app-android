@@ -20,7 +20,7 @@ data class TasbihPhrase(@StringRes val nameRes: Int, val arabic: String)
 enum class TasbihHaptic { TAP, SELECTION, SUCCESS }
 
 /**
- * The digital tasbih (iOS `TasbihViewModel`): 33 of each phrase, then the next, with a
+ * The digital tasbih: 33 of each phrase, then the next, with a
  * completion prompt after the third. App-wide, so the count survives leaving the screen.
  */
 class TasbihViewModel : ViewModel() {
@@ -117,6 +117,6 @@ class TasbihViewModel : ViewModel() {
     }
 }
 
-/** The app-wide [TasbihViewModel] (iOS keeps it in `RootView`). */
+/** The app-wide [TasbihViewModel]. */
 @Composable
 fun rememberTasbihViewModel(): TasbihViewModel = sharedViewModel { TasbihViewModel() }

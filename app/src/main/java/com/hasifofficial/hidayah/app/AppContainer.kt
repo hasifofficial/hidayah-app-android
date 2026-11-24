@@ -20,7 +20,7 @@ import java.io.File
 import java.time.DayOfWeek
 
 /**
- * The composition root (iOS `AppController`): builds services and shared state once per process.
+ * The composition root: builds services and shared state once per process.
  * Screens get it through [LocalAppContainer] and pass what they need to their ViewModels.
  */
 class AppContainer(val context: Context) {

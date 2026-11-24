@@ -75,7 +75,7 @@ import com.hasifofficial.hidayah.shared.ui.modifiers.rememberReduceMotion
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * Achievements (iOS `TrackerAchievementsView`): the level card (opens Levels), streak and
+ * Achievements: the level card (opens Levels), streak and
  * task stats, and the badge medals, each unlocked one shareable.
  */
 @Composable
@@ -293,7 +293,7 @@ private fun BadgeCard(badge: TrackerBadge, stats: TrackerStats, onShare: () -> U
 }
 
 /**
- * A glossy medal (iOS `BadgeMedalView`): gradient disc with a light rim and highlight, a
+ * A glossy medal: gradient disc with a light rim and highlight, a
  * shimmer sweep and springy entrance when unlocked, and a small lock when not.
  */
 @Composable

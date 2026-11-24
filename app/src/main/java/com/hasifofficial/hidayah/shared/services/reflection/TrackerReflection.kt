@@ -10,7 +10,7 @@ import kotlinx.coroutines.ensureActive
 import java.time.LocalDateTime
 import kotlin.coroutines.coroutineContext
 
-/** The tracker facts a reflection may mention (iOS `TrackerSnapshot`). */
+/** The tracker facts a reflection may mention. */
 data class TrackerSnapshot(
     val completed: Int,
     val total: Int,
@@ -57,8 +57,8 @@ interface TrackerReflectionGenerating {
 }
 
 /**
- * The only generator on Android: iOS uses Apple's on-device model, which has no Android
- * counterpart here. Home then shows its built-in summary sentence instead.
+ * The only generator: there is no on-device language model, so it always reports unavailable.
+ * Home then shows its built-in summary sentence instead.
  */
 object UnavailableReflectionGenerator : TrackerReflectionGenerating {
     class Unavailable : Exception()
@@ -105,7 +105,7 @@ object TrackerReflection {
 }
 
 /**
- * Holds the reflection shown on Home's tracker card (iOS `HomeReflectionModel`). Keep it in a
+ * Holds the reflection shown on Home's tracker card. Keep it in a
  * `sharedViewModel { HomeReflectionModel(TrackerReflection.makeDefault()) }` and call
  * [generate] from a `LaunchedEffect(snapshot)` so a newer snapshot cancels the old request.
  * With the Android default generator [message] stays null.

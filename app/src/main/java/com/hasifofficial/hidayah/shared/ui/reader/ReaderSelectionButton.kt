@@ -23,8 +23,8 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * A full-width button in a [ReaderHeaderCard], such as the reciter or translation picker
- * (iOS `ReaderSelectionButton`). Put two in a `Row` with `Modifier.weight(1f)` each.
+ * A full-width button in a [ReaderHeaderCard], such as the reciter or translation picker.
+ * Put two in a `Row` with `Modifier.weight(1f)` each.
  */
 @Composable
 fun ReaderSelectionButton(

@@ -61,7 +61,7 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.components.WidthClass
 
 /**
- * Owns tab and back-stack navigation (iOS `RootView`): a bottom bar on phones, a rail on
+ * Owns tab and back-stack navigation: a bottom bar on phones, a rail on
  * medium widths and a sidebar drawer on large tablets. Each tab has its own back stack.
  */
 @Composable
@@ -84,7 +84,7 @@ fun RootScreen() {
         LocalWidthClass provides widthClass,
         LocalActivityViewModelStoreOwner provides LocalViewModelStoreOwner.current,
     ) {
-        // iOS hides the tab bar while Qibla is on top of the current tab.
+        // Navigation is hidden while Qibla is on top of the current tab.
         val hidesNavigation = router.currentStack.lastOrNull() is AppRoute.Qibla
         val navigationState = rememberNavigationSuiteScaffoldState()
         LaunchedEffect(hidesNavigation) {
@@ -120,7 +120,7 @@ fun RootScreen() {
 
         if (router.settingsPresented) SettingsDialog()
 
-        // What's New shows once per release on launch, like iOS.
+        // What's New shows once per release on launch.
         LaunchedEffect(Unit) {
             if (WhatsNewRelease.current.isUnseen(container.storage)) router.whatsNewPresented = true
         }
@@ -237,7 +237,7 @@ private fun TabContent(tab: AppTab) {
     )
 }
 
-/** Settings, shown full screen over the app with its own back stack (the iOS settings sheet). */
+/** Settings, shown full screen over the app with its own back stack. */
 @Composable
 private fun SettingsDialog() {
     val container = LocalAppContainer.current

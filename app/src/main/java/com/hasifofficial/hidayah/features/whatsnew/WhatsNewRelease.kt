@@ -13,8 +13,8 @@ data class WhatsNewFeature(
 )
 
 /**
- * A release's What's New pages (iOS `WhatsNewRelease`). Shown once on launch until seen, and
- * from Settings at any time. The iOS widget and Apple Watch pages are left out on Android.
+ * A release's What's New pages. Shown once on launch until seen, and
+ * from Settings at any time.
  */
 data class WhatsNewRelease(
     /** Compared with what the reader last saw, so each release shows once. */

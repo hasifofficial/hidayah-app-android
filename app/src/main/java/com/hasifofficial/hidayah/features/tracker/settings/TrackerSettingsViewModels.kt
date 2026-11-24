@@ -8,7 +8,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Tracker Settings (iOS `TrackerSettingsView` state): the daily reset time. */
+/** Tracker Settings state: the daily reset time. */
 class TrackerSettingsViewModel(private val taskManager: TaskManager) : ViewModel() {
     val dayStartMinutes: Int get() = taskManager.dayStartMinutes
 
@@ -22,7 +22,7 @@ class TrackerSettingsViewModel(private val taskManager: TaskManager) : ViewModel
             .format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale))
 }
 
-/** Manage Categories (iOS `ManageCategoryContentView` state): the custom categories. */
+/** Manage Categories state: the custom categories. */
 class ManageCategoryViewModel(val taskManager: TaskManager) : ViewModel() {
     val categories: List<CustomCategory> get() = taskManager.customCategories
 

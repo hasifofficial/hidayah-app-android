@@ -12,11 +12,12 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * A feature's icon, tinted green (iOS `FeatureIcon`): a drawable when [assetIcon] is given
- * (such as the Tasbih bead icon, drawn 1.45x larger like iOS), otherwise the SF Symbol
+ * A feature's icon, tinted green: a drawable when [assetIcon] is given
+ * (such as the Tasbih bead icon, drawn 1.45x larger), otherwise the icon name
  * [systemName] through [SymbolIcon].
  *
- * @param size the iOS symbol point size; the Material icon is drawn slightly larger to match.
+ * @param size the nominal icon size; the Material icon is drawn slightly larger so it
+ *   reads at that size.
  */
 @Composable
 fun FeatureIcon(

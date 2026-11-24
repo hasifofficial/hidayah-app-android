@@ -39,7 +39,7 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * A category's tasks for today (iOS `TrackerCategoryCardView`): icon, name, "3 of 5
+ * A category's tasks for today: icon, name, "3 of 5
  * completed", a progress bar and the task rows. The pencil puts the card in edit mode, where
  * tapping a task calls [onEdit] instead of toggling it.
  */

@@ -12,7 +12,7 @@ val LocalActivityViewModelStoreOwner = staticCompositionLocalOf<ViewModelStoreOw
 
 /**
  * A ViewModel shared by every screen in the activity, for state that must survive leaving
- * and reopening a screen or switching tabs (the iOS app holds these in `RootView`).
+ * and reopening a screen or switching tabs.
  * Per-screen ViewModels use plain `viewModel { ... }`, which nav entries scope to the entry.
  */
 @Composable

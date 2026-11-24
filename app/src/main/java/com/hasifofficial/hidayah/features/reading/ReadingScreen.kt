@@ -25,7 +25,7 @@ import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * Landing page of the Reading tab (iOS `ReadingView`): one card per reading collection, each
+ * Landing page of the Reading tab: one card per reading collection, each
  * opening its own screen on the tab's back stack.
  */
 @OptIn(ExperimentalMaterial3Api::class)

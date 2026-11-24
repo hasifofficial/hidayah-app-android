@@ -29,11 +29,11 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * The green-tinted card at the top of a reading screen (iOS `ReaderHeaderCard`): an icon tile
+ * The green-tinted card at the top of a reading screen: an icon tile
  * (or an [illustration]), a small uppercase [label] and a bold [title], followed by [content]
  * (for example two [ReaderSelectionButton]s).
  *
- * Like iOS, the card carries its own outer padding (16dp sides and top) so it can sit
+ * The card carries its own outer padding (16dp sides and top) so it can sit
  * directly at the top of a list; pass [outerPadding] = `PaddingValues(0.dp)` to opt out.
  */
 @Composable

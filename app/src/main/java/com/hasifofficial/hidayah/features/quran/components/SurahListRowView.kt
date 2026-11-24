@@ -34,10 +34,10 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 
 /**
- * A surah row card (iOS `SurahListRowView`): a number badge (or an illustration), the English
+ * A surah row card: a number badge (or an illustration), the English
  * name and a subtitle, and the calligraphic Arabic name on the trailing side.
  *
- * Like iOS, the row carries its own outer padding (16dp sides, 4dp vertical), so rows can be
+ * The row carries its own outer padding (16dp sides, 4dp vertical), so rows can be
  * stacked directly in a `LazyColumn` or a grid.
  *
  * @param arabicTitle the Arabic name, read by TalkBack, and drawn in Kitab when there is no

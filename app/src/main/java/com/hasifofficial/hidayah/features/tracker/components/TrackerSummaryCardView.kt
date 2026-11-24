@@ -24,7 +24,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import java.time.LocalDate
 
 /**
- * Today's tracker summary (iOS `TrackerSummaryCardView`): a progress ring with the percentage,
+ * Today's tracker summary: a progress ring with the percentage,
  * today's Gregorian and Hijri dates, and streak / level / points tiles. Tapping the level tile
  * calls [onSelectLevel].
  */

@@ -24,8 +24,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 /**
- * Searches surahs, bookmarked ayahs and the current Al-Mathurat session by name
- * (iOS `SearchViewModel`). Shared app-wide so the keyword survives tab switches; get it
+ * Searches surahs, bookmarked ayahs and the current Al-Mathurat session by name.
+ * Shared app-wide so the keyword survives tab switches; get it
  * with [rememberSearchViewModel].
  */
 class SearchViewModel(
@@ -141,7 +141,7 @@ class SearchViewModel(
     }
 }
 
-/** The app-wide [SearchViewModel] (iOS keeps it in `RootView`). */
+/** The app-wide [SearchViewModel]. */
 @Composable
 fun rememberSearchViewModel(): SearchViewModel {
     val container = LocalAppContainer.current

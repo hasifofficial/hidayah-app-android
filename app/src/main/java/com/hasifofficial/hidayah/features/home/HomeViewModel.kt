@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 /**
  * Home's derived state (the date header, the tracker card summary and the reflection snapshot).
- * iOS keeps `today` as view state on `HomeView`; it lives here so the screen only lays out.
+ * `today` lives here rather than in the screen, so the screen only lays out.
  */
 class HomeViewModel(
     private val taskManager: TaskManager,
@@ -64,7 +64,7 @@ class HomeViewModel(
     fun trackerSummary(context: Context): String = HomeTrackerSummary.message(context, completedCount, totalCount)
 }
 
-/** The encouraging line under today's tracker count on Home (iOS `HomeTrackerSummary`). */
+/** The encouraging line under today's tracker count on Home. */
 object HomeTrackerSummary {
     fun message(context: Context, completed: Int, total: Int): String {
         val remaining = maxOf(total - completed, 0)
@@ -81,7 +81,7 @@ object HomeTrackerSummary {
     }
 }
 
-/** Today's date on the Gregorian and Hijri calendars for the Home header (iOS `HomeDateFormatter`). */
+/** Today's date on the Gregorian and Hijri calendars for the Home header. */
 object HomeDateFormatter {
     /** "Tuesday, 24 November 2026", in the user's locale. */
     fun gregorian(date: LocalDate, locale: Locale = Locale.getDefault()): String =

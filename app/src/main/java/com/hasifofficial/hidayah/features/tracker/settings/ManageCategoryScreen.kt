@@ -58,7 +58,7 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * Manage Categories (iOS `ManageCategoryView`), inside the Settings dialog: the custom
+ * Manage Categories, inside the Settings dialog: the custom
  * categories. Swipe a row to delete it (and its tasks, after confirming); tap to rename it or
  * change its icon; long-press for both.
  */

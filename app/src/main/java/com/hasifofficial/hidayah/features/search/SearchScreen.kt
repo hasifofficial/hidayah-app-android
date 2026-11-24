@@ -59,7 +59,7 @@ import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * The Search tab (iOS `SearchView` with `.searchable` in `RootView`): a large title with a
+ * The Search tab: a large title with a
  * pinned search field, then matching bookmarks, surahs and Al-Mathurat entries.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,7 +74,7 @@ fun SearchScreen(
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
 
-    // Plain background like iOS; only Home and Tasbih use the green gradient.
+    // Plain background; only Home and Tasbih use the green gradient.
     Box(Modifier.fillMaxSize().background(AppColors.current.appBackground)) {
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

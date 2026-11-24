@@ -88,7 +88,7 @@ private val readingWidth = 760.dp
 private enum class DetailSelection { RECITATION, TRANSLATION }
 
 /**
- * Every way into a surah lands here (iOS `SurahDetailScreen`); it shows the ayah list or the
+ * Every way into a surah lands here; it shows the ayah list or the
  * Mushaf pages, following the reading mode, and switches live when the mode changes.
  */
 @Composable
@@ -144,7 +144,7 @@ fun SurahDetailScreen(
     }
 }
 
-/** The ayah list (iOS `SurahDetailView`). */
+/** The ayah list. */
 @Composable
 private fun SurahListReader(
     viewModel: SurahDetailViewModel,
@@ -390,7 +390,7 @@ private fun DetailPlaceholder() {
     }
 }
 
-/** Opens the system share sheet with [text] (iOS `ShareLink`). */
+/** Opens the system share sheet with [text]. */
 private fun shareText(context: Context, text: String) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"

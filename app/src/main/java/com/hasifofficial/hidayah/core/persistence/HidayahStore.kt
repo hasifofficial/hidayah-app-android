@@ -30,7 +30,7 @@ data class TrackerStorageSnapshot(
 )
 
 /**
- * Owns persisted user data in a Room database (iOS `HidayahStore` with SwiftData): tracker
+ * Owns persisted user data in a Room database: tracker
  * tasks, custom categories, day records and bookmarks. Small preferences stay in [Storage].
  *
  * All database work runs in order on one background thread. Writes return straight away;

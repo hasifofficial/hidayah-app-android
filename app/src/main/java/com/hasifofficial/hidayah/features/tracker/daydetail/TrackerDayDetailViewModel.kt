@@ -17,7 +17,7 @@ data class TrackerDayGroup(val categoryID: String, val tasks: List<TrackerTaskSn
     val icon: String get() = tasks.firstOrNull()?.categoryIcon ?: "folder"
 }
 
-/** A saved day's progress (iOS `TrackerDayDetailViewModel`). */
+/** A saved day's progress. */
 class TrackerDayDetailViewModel(private val taskManager: TaskManager, val dayKey: String) : ViewModel() {
     val record: TrackerDayRecord? get() = taskManager.record(dayKey)
 

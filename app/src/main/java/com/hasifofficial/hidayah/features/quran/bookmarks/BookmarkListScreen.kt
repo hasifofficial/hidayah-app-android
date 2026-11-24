@@ -48,7 +48,7 @@ import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
-/** Saved ayahs (iOS `BookmarkListView`). Re-reads the bookmarks each time it is shown. */
+/** Saved ayahs. Re-reads the bookmarks each time it is shown. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookmarkListScreen(

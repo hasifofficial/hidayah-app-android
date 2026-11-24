@@ -7,7 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 
-/** Morning or evening session of Al-Mathurat (iOS `MathuratTime`). */
+/** Morning or evening session of Al-Mathurat. */
 enum class MathuratTime(val rawValue: String) {
     MORNING("morning"),
     EVENING("evening");
@@ -26,7 +26,7 @@ enum class MathuratTime(val rawValue: String) {
             EVENING -> R.string.mathurat_label_evening
         }
 
-    /** SF Symbol name, resolved through `SymbolIcon`. */
+    /** Icon name, resolved through `SymbolIcon`. */
     val icon: String
         get() = when (this) {
             MORNING -> "sunrise.fill"
@@ -57,7 +57,7 @@ enum class MathuratTime(val rawValue: String) {
     }
 }
 
-/** One dhikr, du'a or Quran passage of Al-Mathurat Sughra (iOS `MathuratEntry`). */
+/** One dhikr, du'a or Quran passage of Al-Mathurat Sughra. */
 data class MathuratEntry(
     /** The source's row id, stable across morning and evening. */
     val id: Int,

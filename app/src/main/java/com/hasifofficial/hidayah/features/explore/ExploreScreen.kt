@@ -23,7 +23,7 @@ import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
-/** The app's main features in one list, opened from Home (iOS `ExploreView`). */
+/** The app's main features in one list, opened from Home. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExploreScreen(

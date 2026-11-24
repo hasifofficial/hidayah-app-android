@@ -65,7 +65,7 @@ private inline fun <reified VM : ViewModel> sheetViewModel(noinline create: () -
 
 /**
  * The tracker form sheet: a full-height bottom sheet with a centred title and a Cancel
- * button (the iOS sheet's inline navigation bar), scrolling [content] kept to a readable width.
+ * button, scrolling [content] kept to a readable width.
  * [content] receives `close`, which animates the sheet away before [onDismiss].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,7 +120,7 @@ fun TrackerFormSheet(
     }
 }
 
-/** Add Task sheet (iOS `AddTaskView`). */
+/** Add Task sheet. */
 @Composable
 fun AddTaskSheet(taskManager: TaskManager, onDismiss: () -> Unit) {
     val viewModel = sheetViewModel { AddTaskViewModel(taskManager) }
@@ -156,7 +156,7 @@ fun AddTaskSheet(taskManager: TaskManager, onDismiss: () -> Unit) {
 }
 
 /**
- * Add Category sheet (iOS `AddCategoryView`). With [editing], the same form edits that custom
+ * Add Category sheet. With [editing], the same form edits that custom
  * category's name and icon.
  */
 @Composable
@@ -207,7 +207,7 @@ fun AddCategorySheet(taskManager: TaskManager, onDismiss: () -> Unit, editing: C
     }
 }
 
-/** Edit Task sheet (iOS `EditTaskView`): rename, move to another category or delete. */
+/** Edit Task sheet: rename, move to another category or delete. */
 @Composable
 fun EditTaskSheet(taskManager: TaskManager, task: TaskDetails, onDismiss: () -> Unit) {
     val viewModel = sheetViewModel { EditTaskViewModel(taskManager, task) }

@@ -14,10 +14,10 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.persistence.Storage
 
-/** How the Quran is read: as a list of ayahs, or as Mushaf pages (iOS `QuranReadingMode`). */
+/** How the Quran is read: as a list of ayahs, or as Mushaf pages. */
 /**
  * The reading preferences shared by the Quran list reader, the Mushaf and Al-Mathurat
- * (iOS `@AppStorage` keys used by `ReadingSettingsView`), backed by [Storage].
+ * (the settings `ReadingSettingsView` edits), backed by [Storage].
  *
  * Every property is Compose state: read it in composition and the screen recomposes when it
  * changes. Assigning a property saves it straight away. Get the one shared instance with
@@ -73,7 +73,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
             storage.putBoolean(Storage.Key.mushafScrollsVertically, value)
         }
 
-    /** Restores every reading preference to its default, like the iOS Reset button. */
+    /** Restores every reading preference to its default (the Reset button). */
     fun reset() {
         arabicFontSize = DEFAULT_ARABIC_FONT_SIZE
         showTranslation = true

@@ -46,7 +46,7 @@ sealed interface SettingsRoute {
 }
 
 /**
- * Owns tab selection, one back stack per tab, and sheet state (iOS `AppRouter`).
+ * Owns tab selection, one back stack per tab, and sheet state.
  * Each tab keeps its own stack, so switching tabs returns to where the user was.
  */
 class AppRouter {

@@ -70,7 +70,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.launch
 
 /**
- * The tracker calendar (iOS `TrackerCalendarView`): a month card with active / perfect / task
+ * The tracker calendar: a month card with active / perfect / task
  * counts, a grid of days shaded by progress, and a month picker. Past days open their detail.
  */
 @Composable
@@ -333,7 +333,7 @@ private fun LegendItem(color: Color, title: String) {
 }
 
 /**
- * Choose Month sheet (iOS wheel pickers): step through years and tap a month, then Go.
+ * Choose Month sheet: step through years and tap a month, then Go.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

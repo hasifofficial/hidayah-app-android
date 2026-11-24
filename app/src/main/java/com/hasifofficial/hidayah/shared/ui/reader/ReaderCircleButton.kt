@@ -23,9 +23,9 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
  * The round 40dp action button on a reader row: green on grey, or white on green while
- * [isActive] (iOS `ReaderCircleButton(icon:isActive:accessibilityLabel:action:)`).
+ * [isActive].
  *
- * @param icon an SF Symbol name, resolved through [SymbolIcon].
+ * @param icon an icon name, resolved through [SymbolIcon].
  */
 @Composable
 fun ReaderCircleButton(

@@ -53,7 +53,7 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * One task in a category card (iOS `TrackerTaskRowView`). Tapping toggles it, or opens the
+ * One task in a category card. Tapping toggles it, or opens the
  * editor while the card is in edit mode. Swipe left to delete; long-press for Edit / Delete.
  */
 @OptIn(ExperimentalFoundationApi::class)

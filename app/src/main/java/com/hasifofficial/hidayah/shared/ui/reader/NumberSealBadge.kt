@@ -22,9 +22,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The green seal with a white number that starts each reader row (iOS `NumberSealBadge`).
+ * The green seal with a white number that starts each reader row.
  *
- * @param size the seal's diameter; iOS uses 32 in readers and 30 in the reading-settings preview.
+ * @param size the seal's diameter: 32dp in readers, 30dp in the reading-settings preview.
  */
 @Composable
 fun NumberSealBadge(
@@ -46,7 +46,7 @@ fun NumberSealBadge(
     }
 }
 
-/** A scalloped seal (like SF Symbol `seal.fill`): 12 soft points around a circle. */
+/** A scalloped seal: 12 soft points around a circle. */
 private fun sealPath(radius: Float, center: Offset): Path {
     val points = 12
     val outer = radius

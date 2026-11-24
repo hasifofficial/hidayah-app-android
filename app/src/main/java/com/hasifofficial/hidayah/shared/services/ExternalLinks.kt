@@ -7,7 +7,7 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.hasifofficial.hidayah.R
 
-/** Links and addresses the app opens (iOS `Constants`). */
+/** Links and addresses the app opens. */
 object AppLinks {
     const val FEEDBACK_EMAIL = "mohammadhasifafiq@gmail.com"
     const val WEBSITE_URL = "https://www.hasifofficial.com"
@@ -16,7 +16,7 @@ object AppLinks {
 }
 
 /**
- * Opens [url] in the user's browser (replaces the iOS in-app `SafariView`).
+ * Opens [url] in the user's browser.
  * Shows a short toast and returns false when no app can open it.
  */
 fun openUrl(context: Context, url: String): Boolean {
@@ -31,7 +31,7 @@ fun openUrl(context: Context, url: String): Boolean {
 }
 
 /**
- * Opens an email app with a new message to [recipient] (replaces the iOS `MailView`).
+ * Opens an email app with a new message to [recipient].
  * Uses `ACTION_SENDTO` with a `mailto:` URI so only email apps answer. Shows a short toast
  * and returns false when no email app is set up.
  */

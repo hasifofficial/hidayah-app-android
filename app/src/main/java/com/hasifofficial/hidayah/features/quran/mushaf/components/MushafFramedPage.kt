@@ -97,7 +97,7 @@ object MushafPageMetrics {
 /** Which physical side of the page faces the binding in a spread. */
 enum class MushafSpine { NONE, LEFT, RIGHT }
 
-/** The colours the open book is drawn in (iOS tertiarySystemBackground / systemGroupedBackground). */
+/** The colours the open book is drawn in: the page and the desk it lies on. */
 object MushafPaper {
     /** White paper in light mode; in dark mode a lifted grey, so the spine shadow still shows. */
     val paper: Color @Composable get() = if (AppColors.current.isDark) Color(0xFF2C2C2E) else Color.White

@@ -55,7 +55,7 @@ import com.hasifofficial.hidayah.shared.ui.forms.SelectionSheet
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * Tracker Settings (iOS `TrackerSettingsView`), inside the full-screen Settings dialog: the
+ * Tracker Settings, inside the full-screen Settings dialog: the
  * daily reset time, Manage Categories, and the two reset actions behind confirmations.
  */
 @Composable

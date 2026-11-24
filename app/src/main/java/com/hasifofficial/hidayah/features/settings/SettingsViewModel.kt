@@ -16,14 +16,14 @@ import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** The two pickers Settings opens (iOS `SettingsSelection`). */
+/** The two pickers Settings opens. */
 enum class SettingsSelection(@StringRes val titleRes: Int) {
     RECITATION(R.string.surah_recitation_drawer_title),
     TRANSLATION(R.string.surah_translation_drawer_title),
 }
 
 /**
- * Settings state and actions (iOS `SettingsViewModel`).
+ * Settings state and actions.
  *
  * @param languageName maps an ISO language code to a display name (see `QuranEditions.languageName`).
  * @param scheduleKahfReminder reschedules (or cancels) the Friday Al-Kahf reminder from storage.

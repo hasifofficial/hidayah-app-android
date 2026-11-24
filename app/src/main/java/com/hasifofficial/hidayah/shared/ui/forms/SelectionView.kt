@@ -40,14 +40,14 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.launch
 
 /**
- * One choice in a [SelectionView] (iOS `ItemSelector`). [value] identifies it (and is compared
+ * One choice in a [SelectionView]. [value] identifies it (and is compared
  * with the selected value); [item] carries the model behind it, such as an `EditionResponse`.
  */
 data class ItemSelector<out T>(val title: String, val value: String, val item: T? = null)
 
 /**
  * A list of choices with a radio dot on the selected one, under a title bar with a close
- * button (iOS `SelectionView`). Usually shown through [SelectionSheet]; use this directly to
+ * button. Usually shown through [SelectionSheet]; use this directly to
  * embed the list in your own container.
  */
 @Composable
@@ -111,7 +111,7 @@ fun <T> SelectionView(
 
 /**
  * [SelectionView] in a full-height bottom sheet. Choosing an item calls [onSelect] and then
- * [onDismiss], like iOS. Show it while some state is non-null and clear that in [onDismiss].
+ * [onDismiss]. Show it while some state is non-null and clear that in [onDismiss].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

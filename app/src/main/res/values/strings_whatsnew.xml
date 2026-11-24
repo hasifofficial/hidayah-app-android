@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android wording for What's New pages: a welcome page, and text that named iPhone or iPad on iOS. -->
+<!-- What's New wording specific to this app: a welcome page and device-neutral feature text. -->
 <resources>
     <string name="whats_new_android_title">Hidayah Is Now on Android</string>
     <string name="whats_new_android_body">The wait is over! Hidayah is now live on Android. Read the Quran, keep up your daily dhikr and build your Istiqamah, right on your phone and tablet.</string>

@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.hasifofficial.hidayah.R
 
-/** The iOS asset catalog colours. Use `AppColors.current` in composables. */
+/** The app's colour palette. Use `AppColors.current` in composables. */
 @Immutable
 data class AppColorPalette(
     val lightGreen: Color,
@@ -59,7 +59,7 @@ object AppColors {
         @Composable get() = LocalAppColors.current
 }
 
-/** Fonts bundled from the iOS app. */
+/** Fonts bundled with the app. */
 object AppFonts {
     val amiri = FontFamily(Font(R.font.amiri_regular), Font(R.font.amiri_bold, FontWeight.Bold))
     val kitab = FontFamily(Font(R.font.kitab_regular), Font(R.font.kitab_bold, FontWeight.Bold))

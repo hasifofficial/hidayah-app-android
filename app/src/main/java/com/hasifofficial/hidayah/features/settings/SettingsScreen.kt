@@ -54,7 +54,7 @@ import com.hasifofficial.hidayah.shared.ui.forms.SelectionSheet
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * Settings (iOS `SettingsView` inside the settings sheet's `NavigationStack`). Shown full
+ * Settings, with its own back stack. Shown full
  * screen in a Dialog by `RootScreen`, so it draws its own opaque background and insets.
  * Android leaves out the widget guide, What's New and App Store rows.
  */

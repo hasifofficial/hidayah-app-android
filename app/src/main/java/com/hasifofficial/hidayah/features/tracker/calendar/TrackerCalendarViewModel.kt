@@ -21,7 +21,7 @@ data class TrackerCalendarDay(val dayKey: String, val date: LocalDate, val recor
     val dayNumber: Int get() = date.dayOfMonth
 }
 
-/** The tracker month calendar (iOS `TrackerCalendarViewModel`). */
+/** The tracker month calendar. */
 class TrackerCalendarViewModel(private val taskManager: TaskManager) : ViewModel() {
     var displayedMonth by mutableStateOf(YearMonth.now())
 
@@ -79,6 +79,6 @@ class TrackerCalendarViewModel(private val taskManager: TaskManager) : ViewModel
     val monthNames: List<String>
         get() = java.time.Month.entries.map { it.getDisplayName(TextStyle.FULL_STANDALONE, locale) }
 
-    /** The years the month picker offers (iOS: 20 back, 10 ahead). */
+    /** The years the month picker offers: 20 back, 10 ahead. */
     val yearRange: IntRange get() = LocalDate.now().year.let { (it - 20)..(it + 10) }
 }

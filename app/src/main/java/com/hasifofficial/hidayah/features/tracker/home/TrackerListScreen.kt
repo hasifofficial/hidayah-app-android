@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * The Tracker tab (iOS `TrackerListView`): today's summary, then a card per category with
+ * The Tracker tab: today's summary, then a card per category with
  * tasks to tick off. The + button adds a task or a category; calendar, achievements and
  * settings are in the bar. Category cards flow into columns on wide screens.
  */
@@ -104,7 +104,7 @@ fun TrackerListScreen(
         }
     }
 
-    // A tab root, so a large title like the other tabs (iOS default for a stack's root).
+    // A tab root, so a large title like the other tabs.
     val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(topBarBehavior.nestedScrollConnection),
@@ -219,7 +219,7 @@ fun TrackerListScreen(
     }
 }
 
-/** The green + button with its Add Task / Add Category menu (iOS floating `Menu`). */
+/** The green + button with its Add Task / Add Category menu. */
 @Composable
 private fun AddMenuButton(onAddTask: () -> Unit, onAddCategory: () -> Unit) {
     val colors = AppColors.current

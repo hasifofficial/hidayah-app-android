@@ -54,7 +54,7 @@ import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * The Levels screen (iOS `TrackerLevelsView`): the current level with progress to the next,
+ * The Levels screen: the current level with progress to the next,
  * how points are earned, and a timeline of all ten levels in their colours.
  */
 @Composable

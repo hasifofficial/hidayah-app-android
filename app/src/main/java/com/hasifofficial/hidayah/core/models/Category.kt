@@ -31,7 +31,7 @@ enum class DefaultCategory(val rawValue: String, @StringRes val displayNameRes: 
 data class CustomCategory(
     val id: UUID = UUID.randomUUID(),
     val name: String,
-    /** An SF Symbol-style name, mapped to a Material icon by `SymbolIcon`. */
+    /** An icon name (SF Symbol-style), mapped to a Material icon by `SymbolIcon`. */
     val icon: String = "folder",
 )
 
