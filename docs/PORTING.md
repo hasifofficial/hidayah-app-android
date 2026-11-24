@@ -9,7 +9,7 @@ no watch app, no Firebase.
 ```
 app/src/main/java/com/hasifofficial/hidayah/
   app/        AppContainer (composition root), navigation/ (AppRouter, AppRoute, DeeplinkManager), root/RootScreen
-  core/       models, networking, persistence (Storage = SharedPreferences, HidayahStore = JSON files), tracker, notifications
+  core/       models, networking, persistence (Storage = SharedPreferences, HidayahStore = Room database), tracker, notifications
   features/   one package per iOS feature folder (home, explore, quran.list, quran.detail, quran.mushaf, ...)
   shared/     ui/theme (HidayahTheme, AppColors, AppFonts), ui/components, services (AppHaptics)
 ```
@@ -49,6 +49,7 @@ Feature-only components go in `features/<feature>/components/`. Cross-feature UI
 | `.sheet` | `ModalBottomSheet` (or a `Dialog` for full screens) |
 | `.alert` / `confirmationDialog` | `AlertDialog` |
 | `List` | `LazyColumn` |
+| SwiftData via `HidayahStore` | `container.store` — a Room database (`core/persistence/database/`); same API as iOS |
 | `UserDefaults` via `Storage` | `container.storage` (`Storage.Key` mirrors iOS `StorageKey`) |
 | `AppHaptics.tap()` | `AppHaptics.tap(LocalView.current)` |
 | `horizontalSizeClass == .regular` | `isWideLayout` / `gridColumns` / `ContentWidth { }` (shared/ui/components/Layout.kt) |
@@ -59,6 +60,30 @@ Feature-only components go in `features/<feature>/components/`. Cross-feature UI
 Every screen must work from 360dp phones to 1280dp tablets in both orientations: constrain reading
 text with `ContentWidth`, use multi-column grids (`gridColumns`) for card lists on wide screens,
 and never assume a fixed screen size. Support light and dark theme.
+
+## Persistence
+
+- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data: tracker tasks,
+  custom categories, day records and bookmarks, in tables matching the iOS SwiftData models.
+  Day records keep their counts in columns and the full task list as JSON, so startup loads
+  only the counts and a day's tasks load when it is opened.
+- **SharedPreferences** (`Storage`) holds small preferences and flags, like iOS `UserDefaults`.
+- `HidayahStore` runs all database work in order on one background thread; reads wait for it,
+  writes are queued, and the database is never touched on the main thread.
+- User data is never silently replaced: if the database cannot open, the store runs in memory,
+  the user is told, and the file on disk is left alone.
+- The first builds kept data in `files/store/tracker.json` and `bookmarks.json`. They are
+  imported into an empty database once and kept as `*.imported` backups.
+
+### Changing the schema
+
+Every schema version is exported to `app/schemas/` and committed. Before changing an entity:
+
+1. Bump `HidayahDatabase.VERSION`.
+2. Build, so Room exports the new schema JSON; commit it.
+3. Add a `Migration` (or `AutoMigration`) from the previous version to the database builder.
+
+Changing an entity without a new version makes existing databases fail to open.
 
 ## Building
 
