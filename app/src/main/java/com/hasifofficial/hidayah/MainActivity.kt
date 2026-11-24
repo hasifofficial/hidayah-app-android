@@ -27,7 +27,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        if (savedInstanceState == null) handleIntent(intent)
+        // Not only on a fresh start: when Android restores the app (after an update, or after it
+        // was killed in the background and a notification is tapped) the link must still open.
+        handleIntent(intent)
         if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
 
         setContent {
@@ -41,6 +43,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleIntent(intent)
     }
 
@@ -49,7 +52,14 @@ class MainActivity : ComponentActivity() {
         container.taskManager.refreshForCurrentDay()
     }
 
+    /** Opens the intent's deep link once; the mark stops a rotation from opening it again. */
     private fun handleIntent(intent: Intent?) {
-        intent?.data?.let { container.deeplinkManager.handleDeepLink(it) }
+        if (intent == null || intent.getBooleanExtra(EXTRA_DEEPLINK_HANDLED, false)) return
+        intent.data?.let { container.deeplinkManager.handleDeepLink(it) }
+        intent.putExtra(EXTRA_DEEPLINK_HANDLED, true)
+    }
+
+    private companion object {
+        const val EXTRA_DEEPLINK_HANDLED = "com.hasifofficial.hidayah.DEEPLINK_HANDLED"
     }
 }
