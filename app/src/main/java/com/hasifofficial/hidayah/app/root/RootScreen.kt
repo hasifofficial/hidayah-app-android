@@ -105,6 +105,12 @@ fun RootScreen() {
                         },
                         label = { Text(stringResource(tab.titleRes)) },
                         navigationSuiteType = layoutType,
+                        // Inset the sidebar items so the selection highlight doesn't touch the edges.
+                        modifier = if (layoutType == NavigationSuiteType.NavigationDrawer) {
+                            Modifier.padding(horizontal = 12.dp)
+                        } else {
+                            Modifier
+                        },
                     )
                 }
             },
