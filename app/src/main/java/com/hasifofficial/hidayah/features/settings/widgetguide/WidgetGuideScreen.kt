@@ -1,0 +1,249 @@
+package com.hasifofficial.hidayah.features.settings.widgetguide
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.widget.FrameLayout
+import android.widget.RemoteViews
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
+import androidx.glance.appwidget.GlanceRemoteViews
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.shared.ui.components.SettingsSectionHeader
+import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.theme.AppColors
+import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahCatalog
+import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahWidgetContent
+import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetContent
+import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetState
+
+/**
+ * Settings › Widget Guide: a live preview of each widget, a button that asks the launcher
+ * to add it, and the manual steps for launchers that can't.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WidgetGuideScreen(onBack: () -> Unit) {
+    val container = LocalAppContainer.current
+    val viewModel = viewModel { WidgetGuideViewModel(container.taskManager) }
+    val colors = AppColors.current
+    val context = LocalContext.current
+    val widgetManager = remember { AppWidgetManager.getInstance(context) }
+    val canPin = remember { widgetManager.isRequestPinAppWidgetSupported }
+
+    Scaffold(
+        containerColor = colors.sheetBackground,
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(R.string.setting_widgets_action_title), fontWeight = FontWeight.SemiBold) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(SymbolIcon.vector("chevron.backward"), contentDescription = stringResource(R.string.common_back))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = colors.sheetBackground,
+                    scrolledContainerColor = colors.sheetBackground,
+                ),
+            )
+        },
+    ) { padding ->
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(bottom = 24.dp),
+            ) {
+                SettingsSectionHeader(stringResource(R.string.widget_guide_select_title), topPadding = 16.dp)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    WidgetGuideKind.entries.forEachIndexed { index, kind ->
+                        SegmentedButton(
+                            selected = viewModel.selected == kind,
+                            onClick = { viewModel.select(kind) },
+                            shape = SegmentedButtonDefaults.itemShape(index, WidgetGuideKind.entries.size),
+                            colors = SegmentedButtonDefaults.colors(activeContainerColor = colors.lightGreen.copy(alpha = 0.18f)),
+                        ) {
+                            Text(stringResource(kind.titleRes), maxLines = 1)
+                        }
+                    }
+                }
+
+                SettingsSectionHeader(stringResource(R.string.widget_guide_preview))
+                Text(
+                    stringResource(viewModel.selected.bodyRes),
+                    fontSize = 14.sp,
+                    color = colors.textGray,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                WidgetPreview(
+                    kind = viewModel.selected,
+                    trackerState = viewModel.trackerState,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                )
+
+                if (canPin) {
+                    Button(
+                        onClick = { widgetManager.requestPinAppWidget(ComponentName(context, viewModel.selected.receiver), null, null) },
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.lightGreen),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp),
+                    ) {
+                        Icon(SymbolIcon.vector("plus"), contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.widget_guide_add_button), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+                    }
+                } else {
+                    Note(stringResource(R.string.widget_guide_add_unsupported))
+                }
+
+                SettingsSectionHeader(stringResource(R.string.widget_guide_add_title))
+                Steps(
+                    R.string.widget_guide_add_step_1, R.string.widget_guide_add_step_2,
+                    R.string.widget_guide_add_step_3, R.string.widget_guide_add_step_4,
+                )
+
+                if (viewModel.selected == WidgetGuideKind.QUICK_SURAHS) {
+                    SettingsSectionHeader(stringResource(R.string.widget_guide_configure_title))
+                    Note(stringResource(R.string.widget_guide_configure_body))
+                    Steps(
+                        R.string.widget_guide_configure_step_1, R.string.widget_guide_configure_step_2,
+                        R.string.widget_guide_configure_step_3,
+                    )
+                }
+
+                Note(stringResource(R.string.widget_guide_footer), Modifier.padding(top = 16.dp))
+            }
+        }
+    }
+}
+
+/**
+ * The real widget, drawn by the same Glance code the home screen uses, at a typical 4x2 size
+ * (narrower on small phones). Not tappable.
+ */
+@OptIn(ExperimentalGlanceRemoteViewsApi::class)
+@Composable
+private fun WidgetPreview(kind: WidgetGuideKind, trackerState: TrackerWidgetState, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val size = DpSize(min(maxWidth, 340.dp), 170.dp)
+        var remoteViews by remember { mutableStateOf<RemoteViews?>(null) }
+        LaunchedEffect(kind, trackerState, size) {
+            remoteViews = GlanceRemoteViews().compose(context, size) {
+                when (kind) {
+                    WidgetGuideKind.TRACKER -> TrackerWidgetContent(trackerState, interactive = false)
+                    WidgetGuideKind.QUICK_SURAHS -> QuickSurahWidgetContent(QuickSurahCatalog.defaultNumbers, interactive = false)
+                }
+            }.remoteViews
+        }
+        val shape = RoundedCornerShape(16.dp)
+        val outline = AppColors.current.lightGreen.copy(alpha = 0.18f)
+        // Outlined, since the widget's white background would otherwise melt into the white sheet.
+        Box(Modifier.size(size).clip(shape).border(1.dp, outline, shape)) {
+            remoteViews?.let { views ->
+                AndroidView(
+                    factory = { FrameLayout(it) },
+                    update = { frame ->
+                        frame.removeAllViews()
+                        frame.addView(views.apply(frame.context, frame))
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Steps(vararg steps: Int) {
+    val colors = AppColors.current
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        steps.forEachIndexed { index, step ->
+            Row(verticalAlignment = Alignment.Top) {
+                Box(
+                    Modifier.size(24.dp).clip(CircleShape).background(colors.lightGreen.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("${index + 1}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.lightGreen)
+                }
+                Text(
+                    stringResource(step),
+                    fontSize = 14.sp,
+                    color = colors.title,
+                    modifier = Modifier.padding(start = 12.dp, top = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Note(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        fontSize = 13.sp,
+        color = AppColors.current.textGray,
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}

@@ -43,6 +43,7 @@ sealed interface SettingsRoute {
     data object HomeShortcuts : SettingsRoute
     data object TrackerSettings : SettingsRoute
     data object ManageCategories : SettingsRoute
+    data object WidgetGuide : SettingsRoute
 }
 
 /**

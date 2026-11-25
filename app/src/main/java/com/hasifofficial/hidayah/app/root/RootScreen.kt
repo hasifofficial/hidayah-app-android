@@ -45,6 +45,7 @@ import com.hasifofficial.hidayah.features.reading.ReadingScreen
 import com.hasifofficial.hidayah.features.search.SearchScreen
 import com.hasifofficial.hidayah.features.settings.SettingsScreen
 import com.hasifofficial.hidayah.features.settings.homeshortcuts.HomeShortcutsScreen
+import com.hasifofficial.hidayah.features.settings.widgetguide.WidgetGuideScreen
 import com.hasifofficial.hidayah.features.tasbih.TasbihScreen
 import com.hasifofficial.hidayah.features.whatsnew.WhatsNewRelease
 import com.hasifofficial.hidayah.features.tracker.achievements.TrackerAchievementsScreen
@@ -266,6 +267,7 @@ private fun SettingsDialog() {
                     SettingsScreen(
                         onOpenTrackerSettings = { router.pushSettings(SettingsRoute.TrackerSettings) },
                         onOpenHomeShortcuts = { router.pushSettings(SettingsRoute.HomeShortcuts) },
+                        onOpenWidgetGuide = { router.pushSettings(SettingsRoute.WidgetGuide) },
                         onClose = { router.settingsPresented = false },
                     )
                 }
@@ -279,6 +281,7 @@ private fun SettingsDialog() {
                     )
                 }
                 entry<SettingsRoute.ManageCategories> { ManageCategoryScreen(onBack = { router.popSettings() }) }
+                entry<SettingsRoute.WidgetGuide> { WidgetGuideScreen(onBack = { router.popSettings() }) }
             },
         )
     }

@@ -56,12 +56,12 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 /**
  * Settings, with its own back stack. Shown full
  * screen in a Dialog by `RootScreen`, so it draws its own opaque background and insets.
- * Android leaves out the widget guide, What's New and App Store rows.
+ * Android leaves out the App Store row.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onClose: () -> Unit,
+    onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onOpenWidgetGuide: () -> Unit, onClose: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
@@ -174,6 +174,15 @@ fun SettingsScreen(
                         icon = "checklist.checked",
                         title = stringResource(R.string.setting_tracker_title),
                         onClick = onOpenTrackerSettings,
+                    )
+                }
+
+                item { SettingsSectionHeader(stringResource(R.string.setting_widgets_section_title)) }
+                item {
+                    SettingsActionRow(
+                        icon = "square.grid.2x2",
+                        title = stringResource(R.string.setting_widgets_action_title),
+                        onClick = onOpenWidgetGuide,
                     )
                 }
 
