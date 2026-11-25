@@ -171,7 +171,11 @@ private fun CountingContent(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onIncrement),
         contentAlignment = Alignment.Center,
     ) {
+        // Short space: smaller count and beads. Side by side only when the space is also wider
+        // than tall (a phone in landscape). A short portrait space, e.g. a phone with a large
+        // display size or font size setting, keeps the stacked layout.
         val compact = maxHeight < CompactHeight
+        val sideBySide = compact && maxWidth > maxHeight
         if (viewModel.isFreeCount) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 24.dp),
@@ -183,8 +187,8 @@ private fun CountingContent(
                 TapInstruction()
                 Spacer(Modifier.height(12.dp))
             }
-        } else if (compact) {
-            // Short screens (phones in landscape): phrase on the left, count and beads on the right.
+        } else if (sideBySide) {
+            // Phones in landscape: phrase on the left, count and beads on the right.
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
@@ -210,9 +214,9 @@ private fun CountingContent(
                 Dhikr(viewModel, Modifier.padding(horizontal = 24.dp))
                 PhrasePicker(viewModel, onSelectPhrase, Modifier.padding(top = 10.dp))
                 Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
-                CountView(viewModel, pulse, onIncrement, compact = false)
+                CountView(viewModel, pulse, onIncrement, compact)
                 Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
-                Beads(viewModel, Modifier.height(92.dp))
+                Beads(viewModel, Modifier.height(if (compact) 72.dp else 92.dp))
                 TapInstruction(Modifier.padding(top = 2.dp))
                 Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
             }
@@ -358,14 +362,14 @@ private fun CountView(viewModel: TasbihViewModel, pulse: Boolean, onIncrement: (
 private fun Controls(viewModel: TasbihViewModel, view: View, modifier: Modifier = Modifier) {
     val colors = AppColors.current
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CapsuleButton(
             onClick = { play(view, viewModel.decrement()) },
             enabled = viewModel.canDecrement,
-            modifier = Modifier.width(58.dp),
+            modifier = Modifier.width(52.dp),
         ) {
             Text(
                 "-1",
@@ -387,16 +391,17 @@ private fun Controls(viewModel: TasbihViewModel, view: View, modifier: Modifier 
         ) {
             Icon(SymbolIcon.vector("infinity"), contentDescription = null, tint = freeContent, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(5.dp))
-            Text(stringResource(R.string.tasbih_free_count), fontSize = 11.sp, fontWeight = FontWeight.Medium, color = freeContent)
+            // One line each: on narrow or zoomed-in screens a label ends in "…" rather than wrapping.
+            Text(stringResource(R.string.tasbih_free_count), fontSize = 11.sp, fontWeight = FontWeight.Medium, color = freeContent, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
 
         CapsuleButton(
             onClick = { play(view, viewModel.resetCurrent()) },
-            horizontalPadding = 18.dp,
+            horizontalPadding = 14.dp,
         ) {
             Icon(SymbolIcon.vector("arrow.counterclockwise"), contentDescription = null, tint = colors.title, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(7.dp))
-            Text(stringResource(R.string.tasbih_reset), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.title)
+            Text(stringResource(R.string.tasbih_reset), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
