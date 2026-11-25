@@ -2,6 +2,12 @@ package com.hasifofficial.hidayah.features.quran.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
+import com.hasifofficial.hidayah.shared.ui.components.horizontalBleed
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 
@@ -130,6 +137,34 @@ fun QuickAccessSurahCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+/**
+ * The Quick Access cards in a sideways-scrolling row, sharing the tallest card's height.
+ * @param bleed space beside the centred column on tablets; the row scrolls into it rather
+ *   than being cut off at the column's edge.
+ */
+@Composable
+fun QuickAccessSurahRow(
+    surahs: List<SurahListResponse>,
+    onSelect: (SurahListResponse) -> Unit,
+    horizontalInset: Dp,
+    modifier: Modifier = Modifier,
+    bleed: Dp = 0.dp,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .horizontalBleed(bleed)
+            .horizontalScroll(rememberScrollState())
+            .height(IntrinsicSize.Max)
+            .padding(horizontal = horizontalInset + bleed),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        surahs.forEach { surah ->
+            QuickAccessSurahCard(surah = surah, onClick = { onSelect(surah) }, modifier = Modifier.fillMaxHeight())
         }
     }
 }

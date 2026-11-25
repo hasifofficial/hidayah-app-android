@@ -1,6 +1,8 @@
 package com.hasifofficial.hidayah.features.quran.list
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,12 +19,10 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
-import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahCard
+import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahRow
 import com.hasifofficial.hidayah.features.quran.components.QuranEmptyState
 import com.hasifofficial.hidayah.features.quran.components.QuranListLoadingState
 import com.hasifofficial.hidayah.features.quran.components.SurahListRowView
@@ -51,6 +51,7 @@ import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.components.columnSideSpace
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -125,42 +126,44 @@ fun SurahListScreen(
 @Composable
 private fun SurahGrid(viewModel: SurahListViewModel, onSelect: (SurahListResponse, Int) -> Unit) {
     val surahs = viewModel.surahs
-    // Rows carry their own 16dp side padding, so the grid itself adds none.
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(1),
-        modifier = Modifier
-            .fillMaxSize()
-            // One centred column on every screen size, like the other lists.
-            .wrapContentWidth(Alignment.CenterHorizontally)
-            .widthIn(max = 760.dp),
-        contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
-    ) {
-        val quick = viewModel.quickAccessSurahs
-        if (quick.isNotEmpty()) {
-            item(key = "quick", span = { GridItemSpan(maxLineSpan) }) {
-                QuickAccessSection(
-                    surahs = quick,
-                    onSelect = { onSelect(it, 0) },
-                    horizontalInset = 16.dp,
-                    modifier = Modifier.loadAnimation().padding(bottom = 10.dp),
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // One centred column on every screen size, like the other lists. The grid itself spans the
+        // screen and centres the column with side padding, so Quick Access can scroll into that space.
+        // Rows carry their own 16dp side padding on top.
+        val side = columnSideSpace(maxWidth)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(1),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = side, end = side, top = 8.dp, bottom = 32.dp),
+        ) {
+            val quick = viewModel.quickAccessSurahs
+            if (quick.isNotEmpty()) {
+                item(key = "quick", span = { GridItemSpan(maxLineSpan) }) {
+                    QuickAccessSection(
+                        surahs = quick,
+                        onSelect = { onSelect(it, 0) },
+                        horizontalInset = 16.dp,
+                        bleed = side,
+                        modifier = Modifier.loadAnimation().padding(bottom = 10.dp),
+                    )
+                }
+            }
+            item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
+                ListHeader(
+                    count = surahs.size,
+                    modifier = Modifier
+                        .loadAnimation(delayMillis = 50)
+                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp),
                 )
             }
-        }
-        item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
-            ListHeader(
-                count = surahs.size,
-                modifier = Modifier
-                    .loadAnimation(delayMillis = 50)
-                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp),
-            )
-        }
-        itemsIndexed(surahs, key = { index, surah -> surah.number ?: -index - 1 }) { index, surah ->
-            SurahListRowView(
-                surah = surah,
-                fallbackNumber = index + 1,
-                onClick = { onSelect(surah, index + 1) },
-                modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp),
-            )
+            itemsIndexed(surahs, key = { index, surah -> surah.number ?: -index - 1 }) { index, surah ->
+                SurahListRowView(
+                    surah = surah,
+                    fallbackNumber = index + 1,
+                    onClick = { onSelect(surah, index + 1) },
+                    modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp),
+                )
+            }
         }
     }
 }
@@ -169,7 +172,8 @@ private fun SurahGrid(viewModel: SurahListViewModel, onSelect: (SurahListRespons
 private fun QuickAccessSection(
     surahs: List<SurahListResponse>,
     onSelect: (SurahListResponse) -> Unit,
-    horizontalInset: androidx.compose.ui.unit.Dp,
+    horizontalInset: Dp,
+    bleed: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = AppColors.current
@@ -181,14 +185,7 @@ private fun QuickAccessSection(
             color = colors.title,
             modifier = Modifier.padding(horizontal = horizontalInset).semantics { heading() },
         )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = horizontalInset),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(surahs, key = { it.number ?: 0 }) { surah ->
-                QuickAccessSurahCard(surah = surah, onClick = { onSelect(surah) })
-            }
-        }
+        QuickAccessSurahRow(surahs = surahs, onSelect = onSelect, horizontalInset = horizontalInset, bleed = bleed)
     }
 }
 

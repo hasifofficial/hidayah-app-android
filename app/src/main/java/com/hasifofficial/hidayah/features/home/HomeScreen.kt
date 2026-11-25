@@ -58,6 +58,7 @@ import com.hasifofficial.hidayah.features.home.components.HomeTrackerCard
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkedSurah
 import com.hasifofficial.hidayah.features.quran.bookmarks.rememberBookmarkListViewModel
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahCard
+import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahRow
 import com.hasifofficial.hidayah.features.quran.list.rememberSurahListViewModel
 import com.hasifofficial.hidayah.shared.services.reflection.HomeReflectionModel
 import com.hasifofficial.hidayah.shared.services.reflection.TrackerReflection
@@ -65,6 +66,9 @@ import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
+import com.hasifofficial.hidayah.shared.ui.components.horizontalBleed
+import com.hasifofficial.hidayah.shared.ui.components.columnSideSpace
+import com.hasifofficial.hidayah.shared.ui.components.ContentMaxWidth
 import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
@@ -145,56 +149,65 @@ fun HomeScreen(
                 }
             },
         ) { padding ->
-            Column(
+            BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
                     .padding(padding)
                     .consumeWindowInsets(padding)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .verticalScroll(rememberScrollState())
-                    // One column on every screen size; on tablets it is centred and kept to a readable width.
-                    .wrapContentWidth(Alignment.CenterHorizontally)
-                    .widthIn(max = 760.dp)
-                    .padding(top = 4.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             ) {
-                DateHeader(
-                    showsGreeting = showsLogo,
-                    gregorian = viewModel.gregorianDate,
-                    hijri = stringResource(R.string.home_hijri_date_format, viewModel.hijriDate),
-                    modifier = Modifier.padding(bottom = 10.dp).loadAnimation(),
-                )
+                // Card rows scroll into the space beside the column rather than stopping at its edge.
+                val bleed = columnSideSpace(maxWidth)
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        // One column on every screen size; on tablets it is centred and kept to a readable width.
+                        .wrapContentWidth(Alignment.CenterHorizontally)
+                        .widthIn(max = ContentMaxWidth)
+                        .padding(top = 4.dp, bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    DateHeader(
+                        showsGreeting = showsLogo,
+                        gregorian = viewModel.gregorianDate,
+                        hijri = stringResource(R.string.home_hijri_date_format, viewModel.hijriDate),
+                        modifier = Modifier.padding(bottom = 10.dp).loadAnimation(),
+                    )
 
-                HomeShortcutRow(
-                    features = shortcuts,
-                    onOpen = onOpenFeature,
-                    onOpenAll = onOpenExplore,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 10.dp)
-                        .loadAnimation(delayMillis = 40),
-                )
+                    HomeShortcutRow(
+                        features = shortcuts,
+                        onOpen = onOpenFeature,
+                        onOpenAll = onOpenExplore,
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 10.dp)
+                            .loadAnimation(delayMillis = 40),
+                    )
 
-                val todaySection = @Composable { modifier: Modifier ->
-                    TodaySection(viewModel, reflectionModel.message, onOpenTracker, modifier)
-                }
-                val quickAccess = @Composable { modifier: Modifier ->
-                    QuickAccessSection(
-                        surahs = quranViewModel.quickAccessSurahs,
-                        onSelect = { onSelectSurah(it.number ?: 0, it.englishName, null) },
-                        modifier = modifier,
+                    val todaySection = @Composable { modifier: Modifier ->
+                        TodaySection(viewModel, reflectionModel.message, onOpenTracker, modifier)
+                    }
+                    val quickAccess = @Composable { modifier: Modifier ->
+                        QuickAccessSection(
+                            surahs = quranViewModel.quickAccessSurahs,
+                            onSelect = { onSelectSurah(it.number ?: 0, it.englishName, null) },
+                            bleed = bleed,
+                            modifier = modifier,
+                        )
+                    }
+
+                    todaySection(Modifier.loadAnimation(delayMillis = 80))
+                    quickAccess(Modifier.loadAnimation(delayMillis = 120))
+
+                    BookmarksSection(
+                        bookmarks = bookmarkViewModel.bookmarks,
+                        onOpenBookmarks = onOpenBookmarks,
+                        onSelect = { onSelectSurah(it.bookmark.surahNumber, it.surah.englishName, it.bookmark.numberInSurah) },
+                        bleed = bleed,
+                        modifier = Modifier.loadAnimation(delayMillis = 160),
                     )
                 }
-
-                todaySection(Modifier.loadAnimation(delayMillis = 80))
-                quickAccess(Modifier.loadAnimation(delayMillis = 120))
-
-                BookmarksSection(
-                    bookmarks = bookmarkViewModel.bookmarks,
-                    onOpenBookmarks = onOpenBookmarks,
-                    onSelect = { onSelectSurah(it.bookmark.surahNumber, it.surah.englishName, it.bookmark.numberInSurah) },
-                    modifier = Modifier.loadAnimation(delayMillis = 160),
-                )
             }
         }
     }
@@ -249,16 +262,13 @@ private fun TodaySection(
 private fun QuickAccessSection(
     surahs: List<SurahListResponse>,
     onSelect: (SurahListResponse) -> Unit,
+    bleed: Dp,
     modifier: Modifier = Modifier,
 ) {
     if (surahs.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HomeSectionHeader(stringResource(R.string.surah_list_quick_access_title))
-        SidewaysRow {
-            surahs.forEach { surah ->
-                QuickAccessSurahCard(surah = surah, onClick = { onSelect(surah) }, modifier = Modifier.fillMaxHeight())
-            }
-        }
+        QuickAccessSurahRow(surahs = surahs, onSelect = onSelect, horizontalInset = RowInset, bleed = bleed)
     }
 }
 
@@ -267,6 +277,7 @@ private fun BookmarksSection(
     bookmarks: List<BookmarkedSurah>,
     onOpenBookmarks: () -> Unit,
     onSelect: (BookmarkedSurah) -> Unit,
+    bleed: Dp,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -289,7 +300,7 @@ private fun BookmarksSection(
         }
         when {
             bookmarks.isEmpty() -> HomeBookmarksEmptyState()
-            else -> SidewaysRow {
+            else -> SidewaysRow(bleed) {
                 shown.forEach { card(it, Modifier.fillMaxHeight(), 142.dp) }
                 if (hasMore) HomeSeeMoreCard(onClick = onOpenBookmarks, modifier = Modifier.width(110.dp))
             }
@@ -297,15 +308,19 @@ private fun BookmarksSection(
     }
 }
 
-/** A sideways-scrolling row whose cards share the tallest card's height. */
+/**
+ * A sideways-scrolling row whose cards share the tallest card's height. On tablets it scrolls
+ * into the [bleed] space beside the column instead of being cut off at the column's edge.
+ */
 @Composable
-private fun SidewaysRow(content: @Composable () -> Unit) {
+private fun SidewaysRow(bleed: Dp, content: @Composable () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
+            .horizontalBleed(bleed)
             .horizontalScroll(rememberScrollState())
             .height(IntrinsicSize.Max)
-            .padding(horizontal = RowInset),
+            .padding(horizontal = RowInset + bleed),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         content()
