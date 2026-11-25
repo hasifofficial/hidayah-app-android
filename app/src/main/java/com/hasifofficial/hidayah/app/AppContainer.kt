@@ -16,6 +16,7 @@ import com.hasifofficial.hidayah.core.persistence.HidayahStore
 import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.core.tracker.TrackerNotificationScheduler
+import com.hasifofficial.hidayah.widget.WidgetRefresher
 import java.io.File
 import java.time.DayOfWeek
 
@@ -29,6 +30,7 @@ class AppContainer(val context: Context) {
     val notificationCenter: NotificationScheduling = AndroidNotificationScheduler(context)
     val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)
     val taskManager = TaskManager(store, trackerScheduler, storage)
+    val widgetRefresher = WidgetRefresher(context, dayStartMinutes = { taskManager.dayStartMinutes })
 
     val apiClient = ApiClient()
     val surahService = SurahService(apiClient)
@@ -38,6 +40,7 @@ class AppContainer(val context: Context) {
     val deeplinkManager = DeeplinkManager(router)
 
     init {
+        taskManager.onDataSaved = widgetRefresher::trackerChanged
         if (store.loadError != null) {
             router.errorMessage = context.getString(R.string.common_error_storage_unavailable)
         }

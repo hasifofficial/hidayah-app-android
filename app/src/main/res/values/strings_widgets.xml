@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widgets and the Widget Guide in Settings. -->
+<resources>
+    <!-- Istiqamah Tracker widget -->
+    <string name="widget_configuration_title">Istiqamah Tracker</string>
+    <string name="widget_configuration_description">View your daily progress and upcoming tasks.</string>
+    <string name="widget_upcoming_title">Upcoming</string>
+    <string name="widget_complete_title">All tasks complete</string>
+    <string name="widget_no_upcoming_title">No upcoming tasks</string>
+    <string name="widget_no_tasks_title">No tasks yet</string>
+    <string name="widget_remaining_format">+%d more</string>
+    <string name="widget_add_tasks_hint">Add tasks in the app</string>
+    <string name="widget_completion_1">Alhamdulillah, every task is complete today.</string>
+    <string name="widget_completion_2">MashaAllah! A full day of istiqamah.</string>
+    <string name="widget_completion_3">Excellent! May Allah accept your efforts.</string>
+    <string name="widget_completion_4">SubhanAllah, you finished everything today.</string>
+    <string name="widget_completion_5">Well done — keep striving for istiqamah.</string>
+    <string name="widget_tasks_count_format">%1$d/%2$d tasks</string>
+    <string name="widget_toggle_task_accessibility">Mark %s as complete</string>
+
+    <!-- Quick Surahs widget -->
+    <string name="widget_quick_access_title">Quick Access</string>
+    <string name="widget_quick_access_display_name">Quick Surahs</string>
+    <string name="widget_quick_access_description">Open a frequently read surah.</string>
+    <string name="widget_quick_access_configuration_description">Choose up to three surahs.</string>
+    <string name="widget_quick_access_configure_title">Choose Surahs</string>
+    <string name="widget_quick_access_selected_format">%1$d of %2$d selected</string>
+    <string name="widget_quick_access_search_placeholder">Search surah</string>
+    <string name="widget_quick_access_save">Save</string>
+    <string name="widget_quick_access_selected_title">In Your Widget</string>
+
+    <!-- Widget Guide -->
+    <string name="setting_widgets_section_title">Widgets</string>
+    <string name="setting_widgets_action_title">Widget Guide</string>
+    <string name="widget_guide_tracker_title">Istiqamah Tracker</string>
+    <string name="widget_guide_tracker_body">Track daily progress and tick off upcoming tasks. Resize it to see your task list.</string>
+    <string name="widget_guide_quick_title">Quick Surahs</string>
+    <string name="widget_guide_quick_body">Open your chosen surahs instantly.</string>
+    <string name="widget_guide_add_button">Add to Home Screen</string>
+    <string name="widget_guide_add_unsupported">Your home screen doesn\'t support adding widgets from apps. Follow the steps below instead.</string>
+    <string name="widget_guide_add_title">How to Add a Widget</string>
+    <string name="widget_guide_add_step_1">Touch and hold an empty area of your Home screen.</string>
+    <string name="widget_guide_add_step_2">Tap Widgets.</string>
+    <string name="widget_guide_add_step_3">Find Hidayah and choose Istiqamah Tracker or Quick Surahs.</string>
+    <string name="widget_guide_add_step_4">Drag the widget to where you want it, then let go.</string>
+    <string name="widget_guide_configure_title">Customise Quick Surahs</string>
+    <string name="widget_guide_configure_body">After adding Quick Surahs, choose which surahs appear in it.</string>
+    <string name="widget_guide_configure_step_1">Touch and hold the Quick Surahs widget.</string>
+    <string name="widget_guide_configure_step_2">Tap Settings or Customise, depending on your phone.</string>
+    <string name="widget_guide_configure_step_3">Choose up to three surahs, then tap Save.</string>
+    <string name="widget_guide_footer">Widgets update automatically as your tracker progress changes.</string>
+    <string name="widget_guide_select_title">Choose a widget</string>
+    <string name="widget_guide_preview">Preview</string>
+</resources>

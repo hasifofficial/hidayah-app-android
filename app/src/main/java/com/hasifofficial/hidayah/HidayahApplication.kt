@@ -12,6 +12,7 @@ class HidayahApplication : Application(), NotificationResync {
         super.onCreate()
         container = AppContainer(this)
         container.syncNotifications()
+        container.widgetRefresher.publishPreviewsIfNeeded()
     }
 
     override fun resyncNotifications() = container.syncNotifications()

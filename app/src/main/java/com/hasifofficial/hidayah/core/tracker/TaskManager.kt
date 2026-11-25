@@ -46,6 +46,9 @@ class TaskManager(
     var dayStartMinutes by mutableStateOf(loadDayStartMinutes())
         private set
 
+    /** Called after every save, so things outside the app's screens (the widgets) can refresh. */
+    var onDataSaved: (() -> Unit)? = null
+
     private val historyEngine = TrackerHistoryEngine()
     private val handler = Handler(Looper.getMainLooper())
     private val dayStartRunnable = Runnable { refreshForCurrentDay() }
@@ -168,6 +171,7 @@ class TaskManager(
         store.saveActiveState(activeDayKey, startDayKey)
         val record = todayRecord
         if (record != null) store.saveDay(record) else activeDayKey?.let { store.deleteDay(it) }
+        onDataSaved?.invoke()
     }
 
     fun addCustomCategory(name: String, icon: String = "folder") {

@@ -75,6 +75,8 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
 
+    implementation(libs.glance.appwidget)
+
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
 }

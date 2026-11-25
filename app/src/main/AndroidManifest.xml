@@ -46,5 +46,41 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- Home screen widgets (Jetpack Glance). -->
+        <receiver
+            android:name=".widget.tracker.TrackerWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_configuration_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tracker_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.quicksurah.QuickSurahWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_quick_access_display_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_surah_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".widget.quicksurah.QuickSurahConfigureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Hidayah">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

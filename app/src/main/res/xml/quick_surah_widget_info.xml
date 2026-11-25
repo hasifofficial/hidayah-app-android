@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick Surahs: 4x2, with up to three surahs chosen per widget. Choosing is optional when adding
+     (the defaults show), and can be changed later from the widget's Customise option. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_quick_access_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewImage="@drawable/widget_preview_quick_surahs"
+    android:configure="com.hasifofficial.hidayah.widget.quicksurah.QuickSurahConfigureActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />
