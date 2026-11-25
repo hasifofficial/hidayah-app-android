@@ -44,7 +44,6 @@ import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -66,9 +65,10 @@ fun TrackerDayDetailScreen(
         containerColor = AppColors.current.appBackground,
         topBar = { AppTopBar(title = stringResource(R.string.tracker_day_detail_title), onBack = onBack) },
     ) { padding ->
-        ContentWidth(maxWidth = 1200.dp, modifier = Modifier.fillMaxSize()) {
+        // One vertical list on every screen size; on tablets it is centred and kept to a readable width.
+        ContentWidth(maxWidth = 760.dp, modifier = Modifier.fillMaxSize()) {
             LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Fixed(gridColumns),
+                columns = StaggeredGridCells.Fixed(1),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,

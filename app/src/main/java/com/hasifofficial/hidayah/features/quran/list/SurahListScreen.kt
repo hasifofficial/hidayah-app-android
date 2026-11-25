@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
@@ -49,7 +51,6 @@ import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -123,12 +124,15 @@ fun SurahListScreen(
 
 @Composable
 private fun SurahGrid(viewModel: SurahListViewModel, onSelect: (SurahListResponse, Int) -> Unit) {
-    val columns = gridColumns
     val surahs = viewModel.surahs
     // Rows carry their own 16dp side padding, so the grid itself adds none.
     LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
-        modifier = Modifier.fillMaxSize(),
+        columns = GridCells.Fixed(1),
+        modifier = Modifier
+            .fillMaxSize()
+            // One centred column on every screen size, like the other lists.
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 760.dp),
         contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
     ) {
         val quick = viewModel.quickAccessSurahs

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -44,7 +46,6 @@ import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
-import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -109,8 +110,12 @@ private fun BookmarkGrid(
     onSelect: (surahNumber: Int, title: String?, ayah: Int) -> Unit,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(gridColumns),
-        modifier = Modifier.fillMaxSize(),
+        columns = GridCells.Fixed(1),
+        modifier = Modifier
+            .fillMaxSize()
+            // One centred column on every screen size, like the other lists.
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 760.dp),
         contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
     ) {
         item(key = "summary", span = { GridItemSpan(maxLineSpan) }) {

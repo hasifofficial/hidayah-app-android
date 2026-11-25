@@ -20,14 +20,6 @@ val LocalWidthClass = staticCompositionLocalOf { WidthClass.COMPACT }
 val isWideLayout: Boolean
     @Composable get() = LocalWidthClass.current != WidthClass.COMPACT
 
-/** How many columns a card grid should use for the current width. */
-val gridColumns: Int
-    @Composable get() = when (LocalWidthClass.current) {
-        WidthClass.COMPACT -> 1
-        WidthClass.MEDIUM -> 2
-        WidthClass.EXPANDED -> 3
-    }
-
 /** Keeps reading-width content from stretching across a tablet screen. */
 @Composable
 fun ContentWidth(maxWidth: Dp = 760.dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {

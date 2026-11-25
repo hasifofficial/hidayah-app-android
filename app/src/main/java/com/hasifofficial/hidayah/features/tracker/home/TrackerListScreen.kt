@@ -63,7 +63,6 @@ import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.launch
@@ -135,9 +134,10 @@ fun TrackerListScreen(
     ) { padding ->
         val sections = viewModel.sections
         // Clip below the bar: it is transparent, so content must not scroll under the title.
-        ContentWidth(maxWidth = 1200.dp, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+        // One vertical list on every screen size; on tablets it is centred and kept to a readable width.
+        ContentWidth(maxWidth = 760.dp, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
             LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Fixed(gridColumns),
+                columns = StaggeredGridCells.Fixed(1),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,

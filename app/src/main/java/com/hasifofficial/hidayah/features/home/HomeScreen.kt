@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -63,7 +65,6 @@ import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
-import com.hasifofficial.hidayah.shared.ui.components.isWideLayout
 import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
@@ -99,7 +100,6 @@ fun HomeScreen(
     val reflectionModel = sharedViewModel { HomeReflectionModel(TrackerReflection.makeDefault()) }
     val viewModel = viewModel { HomeViewModel(container.taskManager) }
     val shortcuts by rememberHomeShortcuts(container.storage)
-    val wide = isWideLayout
 
     LaunchedEffect(Unit) {
         quranViewModel.loadIfNeeded()
@@ -152,6 +152,9 @@ fun HomeScreen(
                     .consumeWindowInsets(padding)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                     .verticalScroll(rememberScrollState())
+                    // One column on every screen size; on tablets it is centred and kept to a readable width.
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .widthIn(max = 760.dp)
                     .padding(top = 4.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -183,19 +186,11 @@ fun HomeScreen(
                     )
                 }
 
-                if (wide) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                        todaySection(Modifier.weight(1f).loadAnimation(delayMillis = 80))
-                        quickAccess(Modifier.weight(1f).loadAnimation(delayMillis = 120))
-                    }
-                } else {
-                    todaySection(Modifier.loadAnimation(delayMillis = 80))
-                    quickAccess(Modifier.loadAnimation(delayMillis = 120))
-                }
+                todaySection(Modifier.loadAnimation(delayMillis = 80))
+                quickAccess(Modifier.loadAnimation(delayMillis = 120))
 
                 BookmarksSection(
                     bookmarks = bookmarkViewModel.bookmarks,
-                    wide = wide,
                     onOpenBookmarks = onOpenBookmarks,
                     onSelect = { onSelectSurah(it.bookmark.surahNumber, it.surah.englishName, it.bookmark.numberInSurah) },
                     modifier = Modifier.loadAnimation(delayMillis = 160),
@@ -270,7 +265,6 @@ private fun QuickAccessSection(
 @Composable
 private fun BookmarksSection(
     bookmarks: List<BookmarkedSurah>,
-    wide: Boolean,
     onOpenBookmarks: () -> Unit,
     onSelect: (BookmarkedSurah) -> Unit,
     modifier: Modifier = Modifier,
@@ -295,13 +289,6 @@ private fun BookmarksSection(
         }
         when {
             bookmarks.isEmpty() -> HomeBookmarksEmptyState()
-            wide -> BookmarkGrid(shown.size + if (hasMore) 1 else 0) { index, cellModifier ->
-                if (index < shown.size) {
-                    card(shown[index], cellModifier, Dp.Unspecified)
-                } else {
-                    HomeSeeMoreCard(onClick = onOpenBookmarks, modifier = cellModifier)
-                }
-            }
             else -> SidewaysRow {
                 shown.forEach { card(it, Modifier.fillMaxHeight(), 142.dp) }
                 if (hasMore) HomeSeeMoreCard(onClick = onOpenBookmarks, modifier = Modifier.width(110.dp))
@@ -325,18 +312,3 @@ private fun SidewaysRow(content: @Composable () -> Unit) {
     }
 }
 
-/** Lays [count] cells out in rows of equal-width, equal-height cards that fill the width. */
-@Composable
-private fun BookmarkGrid(count: Int, cell: @Composable (index: Int, modifier: Modifier) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = RowInset)) {
-        val columns = (maxWidth / 180.dp).toInt().coerceIn(2, 6)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            (0 until count).chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { index -> cell(index, Modifier.weight(1f).fillMaxHeight()) }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-}

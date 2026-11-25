@@ -11,6 +11,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -20,7 +23,6 @@ import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.shared.ui.cards.FeatureCard
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
-import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -46,10 +48,10 @@ fun ReadingScreen(
             )
         },
     ) { padding ->
-        // Two cards: at most two columns, so neither card sits alone in a three-column row.
+        // One card per row on every screen size; on tablets centred and kept to a readable width.
         LazyVerticalGrid(
-            columns = GridCells.Fixed(minOf(gridColumns, 2)),
-            modifier = Modifier.fillMaxSize().padding(padding),
+            columns = GridCells.Fixed(1),
+            modifier = Modifier.fillMaxSize().padding(padding).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 760.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

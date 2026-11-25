@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -33,6 +34,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -55,7 +57,6 @@ import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.components.gridColumns
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
@@ -92,6 +93,10 @@ fun SearchScreen(
                         onQueryChange = viewModel::updateKeyword,
                         modifier = Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                            // Same centred 760dp column as the results (and the other tablet screens).
+                            .fillMaxWidth()
+                            .wrapContentWidth(Alignment.CenterHorizontally)
+                            .widthIn(max = 760.dp)
                             .padding(horizontal = 16.dp)
                             .padding(bottom = 8.dp),
                     )
@@ -103,6 +108,8 @@ fun SearchScreen(
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = 760.dp)
             when {
                 viewModel.isLoading && viewModel.surahList.isEmpty() -> QuranListLoadingState(contentModifier)
                 viewModel.isKeywordEmpty || viewModel.hasNoResults -> QuranEmptyState(
@@ -132,9 +139,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
         TextField(
             value = query,
             onValueChange = onQueryChange,
-            // Leading-aligned under the large title, and kept to a readable width on tablets.
             modifier = Modifier
-                .widthIn(max = 720.dp)
                 .fillMaxWidth()
                 .border(1.dp, colors.lightGreen.copy(alpha = 0.12f), SearchBarDefaults.inputFieldShape),
             placeholder = { Text(stringResource(R.string.search_textfield_placeholder), maxLines = 1) },
@@ -176,8 +181,9 @@ private fun SearchResults(
 ) {
     val context = LocalContext.current
     // Rows carry their own 16dp side padding, so the grid adds none.
+    // One column on every screen size, like the other lists.
     LazyVerticalGrid(
-        columns = GridCells.Fixed(gridColumns),
+        columns = GridCells.Fixed(1),
         modifier = modifier,
         contentPadding = PaddingValues(top = 4.dp, bottom = 32.dp),
     ) {
