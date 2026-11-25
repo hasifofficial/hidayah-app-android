@@ -34,6 +34,7 @@ data class WhatsNewRelease(
                 WhatsNewFeature(R.drawable.whats_new_mathurat, R.string.whats_new_mathurat_title, R.string.whats_new_mathurat_body),
                 WhatsNewFeature(R.drawable.whats_new_tasbih, R.string.whats_new_tasbih_title, R.string.whats_new_tasbih_body),
                 WhatsNewFeature(R.drawable.whats_new_tracker, R.string.whats_new_tracker_title, R.string.whats_new_tracker_body),
+                WhatsNewFeature(R.drawable.whats_new_widgets, R.string.whats_new_widgets_title, R.string.whats_new_widgets_body),
                 WhatsNewFeature(R.drawable.whats_new_qibla, R.string.whats_new_qibla_title, R.string.whats_new_qibla_body),
             ),
         )

@@ -1,7 +1,8 @@
 # hidayah-app-android
 
 Android app for Hidayah (Quran reader, Mushaf, bookmarks, Al-Mathurat, Tasbih, Qibla and the
-Istiqamah tracker), for phones and tablets.
+Istiqamah tracker), for phones and tablets, with Istiqamah Tracker and Quick Surahs home screen
+widgets.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is organised.
 
@@ -13,6 +14,7 @@ Dependencies are managed with Gradle; versions are pinned in `gradle/libs.versio
 - Navigation 3
 - AndroidX Lifecycle (ViewModel)
 - Room, with KSP
+- Jetpack Glance (home screen widgets)
 - kotlinx.serialization
 - AndroidX Core SplashScreen
 

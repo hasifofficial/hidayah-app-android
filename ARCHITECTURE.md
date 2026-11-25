@@ -18,6 +18,7 @@ app/src/main/java/com/hasifofficial/hidayah/
   core/       Models, networking, persistence, tracker domain, notifications, content loaders
   features/   Feature screens, view models and feature components
   shared/     Theme, cross-feature UI, services
+  widget/     Home screen widgets (Jetpack Glance) and the Quick Surahs picker
   HidayahApplication.kt, MainActivity.kt
 
 app/src/main/res/      Strings, fonts, illustrations, launcher icon, themes
@@ -29,11 +30,13 @@ Dependency direction:
 
 ```text
 app ──► features ──► core
- │          │
+ │          │   ▲
+ │          │   └── widget
  └──────────┴────► shared
 ```
 
-`core` must not import `features`. `shared` must not depend on a specific feature.
+`core` must not import `features` or `widget`. `shared` must not depend on a specific feature.
+`widget` uses `core` and the app's container; only the Widget Guide in `features/settings` imports `widget`, to draw live previews.
 
 ## App
 
@@ -45,7 +48,7 @@ app/
 ```
 
 - `HidayahApplication` creates one `AppContainer` per process and restores notification schedules.
-- `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `SurahService`, `SurahCatalog`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
+- `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
 - `MainActivity` hosts Compose, installs the splash screen, asks for notification permission and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
 - `RootScreen` owns adaptive navigation with `NavigationSuiteScaffold`:
   - bottom bar under 600dp wide
@@ -173,6 +176,28 @@ Changing an entity without a new version makes existing databases fail to open.
 
 The first builds kept the tracker and bookmarks in `files/store/tracker.json` and `bookmarks.json`. On first open they are imported into an empty database (`LegacyJsonImport`) and renamed to `*.imported` as backups. A file that cannot be read is left in place.
 
+## Widgets
+
+```
+widget/
+  WidgetRefresher.kt   Redraws widgets after tracker saves; day-start alarm; picker previews
+  shared/              WidgetStyle: colours, deep-link actions, progress ring and calligraphy bitmaps
+  tracker/             TrackerWidget, its receiver, TrackerWidgetState, ToggleTaskAction
+  quicksurah/          QuickSurahWidget, QuickSurahCatalog, the configure activity and its view model
+```
+
+- Widgets are built with Jetpack Glance. Each has a `GlanceAppWidget`, a `GlanceAppWidgetReceiver` declared in the manifest, and an `appwidget-provider` file in `res/xml`.
+- **Istiqamah Tracker** (2x2, resizable). Narrow sizes show the progress ring. From 240dp wide it adds the tasks still to do, as many as fit the height. Tapping a task runs `ToggleTaskAction`, which marks it complete. Tapping elsewhere opens the Tracker tab.
+- **Quick Surahs** (4x2). It shows up to three surahs, each opening in the reader. The choice is kept per widget in Glance state. `QuickSurahConfigureActivity` changes it, and the launcher opens that activity from the widget's Settings or Customise option. Choosing is optional when adding the widget. `QuickSurahCatalog` bundles every surah's names, so the widget works offline.
+- Widgets run in the app's process, so they read and write the same `TaskManager` as the app: no shared files or snapshots. Glance callbacks run off the main thread, so they switch to `Dispatchers.Main` before touching `TaskManager`.
+- `TaskManager.onDataSaved` tells `WidgetRefresher` about every save, from the app or a widget. Bursts of saves cause one redraw.
+- The app only moves to a new tracker day when asked. `TrackerWidget` asks before drawing. `WidgetRefresher` also sets an inexact alarm for within 10 minutes of the next day start, so the widget resets even when the app isn't running.
+- Glance can't use custom fonts or draw arcs. `WidgetStyle` draws the progress ring and the surah-name calligraphy into bitmaps, and the widget tints them.
+- Picker previews:
+  - Android 15+: generated from the widget code (`providePreview`). `WidgetRefresher` republishes them at launch when Android has none, for example after an update. The system rate-limits this.
+  - Older versions: the static `widget_preview_*` images in `drawable-nodpi`.
+- The Widget Guide (Settings › Widgets) draws the real widgets with `GlanceRemoteViews`, using the user's data. It can ask the launcher to add one (`requestPinAppWidget`).
+
 ## Bundled content
 
 - `assets/mathurat/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both.
@@ -182,7 +207,7 @@ The first builds kept the tracker and bookmarks in `files/store/tracker.json` an
 ## Localization
 
 - UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `whats_new_`).
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `whats_new_`, `widget_`).
 - Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
 - Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
 - Arabic Quran/dhikr content, user-created names and numeric values are data, not UI chrome.
@@ -191,6 +216,7 @@ The first builds kept the tracker and bookmarks in `files/store/tracker.json` an
 ## Threading
 
 - UI state, the tracker domain and navigation are main-thread only: `TaskManager`, `AppRouter`, `SurahCatalog` and every view model's state.
+- Widget callbacks (`provideGlance`, `ActionCallback`) run on background threads and switch to `Dispatchers.Main` for `TaskManager`.
 - Networking and content loading run on `Dispatchers.IO` inside `suspend` functions or `withContext`.
 - Database work runs on `HidayahStore`'s single background thread (see Persistence).
 - Sensor callbacks are registered and unregistered with the screen's lifecycle.
