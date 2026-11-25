@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -109,6 +110,9 @@ fun TasbihScreen(
                 AppTopBar(
                     title = stringResource(R.string.tasbih_tab_title),
                     onBack = onBack,
+                    // Large title like the other feature screens, except on short screens (phones in
+                    // landscape, or a large display size): Tasbih doesn't scroll, so a large title would squeeze the counter.
+                    large = LocalConfiguration.current.screenHeightDp >= 720,
                     actions = { SettingsButton(onOpenSettings) },
                 )
             },
