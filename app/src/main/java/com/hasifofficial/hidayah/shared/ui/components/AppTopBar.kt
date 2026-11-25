@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.hasifofficial.hidayah.R
 
 /**
@@ -43,6 +44,10 @@ fun AppTopBar(
             title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) },
             navigationIcon = nav,
             actions = actions,
+            // Material's default (152dp) leaves an empty band between the icon row and the
+            // title. 128dp is the icon row (64) + title line (36) + its bottom padding (28),
+            // so the title sits right under the icons.
+            expandedHeight = 128.dp,
             colors = colors,
             scrollBehavior = scrollBehavior,
         )
