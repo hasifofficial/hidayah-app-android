@@ -13,6 +13,8 @@ class HidayahApplication : Application(), NotificationResync {
         container = AppContainer(this)
         container.syncNotifications()
         container.widgetRefresher.publishPreviewsIfNeeded()
+        // Redraw placed Tracker widgets, e.g. ones still showing an older version's layout.
+        container.widgetRefresher.trackerChanged()
     }
 
     override fun resyncNotifications() = container.syncNotifications()

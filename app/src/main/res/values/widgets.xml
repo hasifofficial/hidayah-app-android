@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="widget_surface">#FFFFFFFF</color>
+    <color name="widget_title">#FF000000</color>
+    <color name="widget_text_gray">#FF8A8A8C</color>
+    <color name="widget_green">#FF47B881</color>
     <dimen name="widget_corner_radius">16dp</dimen>
 </resources>

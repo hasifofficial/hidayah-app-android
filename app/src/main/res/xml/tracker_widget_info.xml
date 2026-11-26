@@ -2,7 +2,7 @@
 <!-- Istiqamah Tracker: 2x2 shows the progress ring; widen it to 4x2 for the task list. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_configuration_description"
-    android:initialLayout="@layout/glance_default_loading_layout"
+    android:initialLayout="@layout/widget_tracker_small"
     android:previewImage="@drawable/widget_preview_tracker"
     android:minWidth="110dp"
     android:minHeight="110dp"

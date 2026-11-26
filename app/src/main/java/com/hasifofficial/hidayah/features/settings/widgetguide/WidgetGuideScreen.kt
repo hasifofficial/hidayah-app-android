@@ -67,7 +67,7 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahCatalog
 import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahWidgetContent
-import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetContent
+import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetRenderer
 import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetState
 
 /**
@@ -179,7 +179,7 @@ fun WidgetGuideScreen(onBack: () -> Unit) {
 }
 
 /**
- * The real widget, drawn by the same Glance code the home screen uses, at a typical 4x2 size
+ * The real widget, drawn by the same code the home screen uses, at a typical 4x2 size
  * (narrower on small phones). Not tappable.
  */
 @OptIn(ExperimentalGlanceRemoteViewsApi::class)
@@ -190,12 +190,13 @@ private fun WidgetPreview(kind: WidgetGuideKind, trackerState: TrackerWidgetStat
         val size = DpSize(min(maxWidth, 340.dp), 170.dp)
         var remoteViews by remember { mutableStateOf<RemoteViews?>(null) }
         LaunchedEffect(kind, trackerState, size) {
-            remoteViews = GlanceRemoteViews().compose(context, size) {
-                when (kind) {
-                    WidgetGuideKind.TRACKER -> TrackerWidgetContent(trackerState, interactive = false)
-                    WidgetGuideKind.QUICK_SURAHS -> QuickSurahWidgetContent(QuickSurahCatalog.defaultNumbers, interactive = false)
-                }
-            }.remoteViews
+            remoteViews = when (kind) {
+                WidgetGuideKind.TRACKER ->
+                    TrackerWidgetRenderer.layout(context, trackerState, size.width.value, size.height.value, interactive = false)
+                WidgetGuideKind.QUICK_SURAHS -> GlanceRemoteViews().compose(context, size) {
+                    QuickSurahWidgetContent(QuickSurahCatalog.defaultNumbers, interactive = false)
+                }.remoteViews
+            }
         }
         val shape = RoundedCornerShape(16.dp)
         val outline = AppColors.current.lightGreen.copy(alpha = 0.18f)
