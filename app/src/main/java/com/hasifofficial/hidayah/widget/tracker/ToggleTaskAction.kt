@@ -23,7 +23,9 @@ class ToggleTaskAction : ActionCallback {
             // double tap must not undo the first one. A tap from before the day reset is ignored.
             taskManager.setTaskCompletion(taskId, isCompleted = true, dayKey = dayKey)
         }
-        TrackerWidget().update(context, glanceId)
+        // Redraw before returning: once this tap's broadcast ends, Android may freeze the app,
+        // so a redraw left for later (or queued as a background job) might never happen.
+        container.widgetRefresher.redrawTracker()
     }
 
     companion object {
