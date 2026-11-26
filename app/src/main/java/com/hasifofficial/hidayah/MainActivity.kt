@@ -2,6 +2,7 @@ package com.hasifofficial.hidayah
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.app.root.RootScreen
@@ -30,7 +32,12 @@ class MainActivity : ComponentActivity() {
         // Not only on a fresh start: when Android restores the app (after an update, or after it
         // was killed in the background and a notification is tapped) the link must still open.
         handleIntent(intent)
-        if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        // Only on a fresh start, and only when still needed. Folding, unfolding and rotating
+        // recreate the activity; asking then put Android's permission screen over the app on
+        // every fold, and on foldables it could be left on top and swallow taps.
+        if (savedInstanceState == null && needsNotificationPermission()) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
 
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
@@ -51,6 +58,10 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         container.taskManager.refreshForCurrentDay()
     }
+
+    private fun needsNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 
     /** Opens the intent's deep link once; the mark stops a rotation from opening it again. */
     private fun handleIntent(intent: Intent?) {
