@@ -49,7 +49,7 @@ app/
 
 - `HidayahApplication` creates one `AppContainer` per process and restores notification schedules.
 - `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
-- `MainActivity` hosts Compose, installs the splash screen, asks for notification permission and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
+- `MainActivity` hosts Compose, installs the splash screen, asks for notification permission (only on a fresh start and only while not granted, never when a fold, unfold or rotation recreates it) and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
 - `RootScreen` owns adaptive navigation with `NavigationSuiteScaffold`:
   - bottom bar under 600dp wide
   - navigation rail from 600dp
@@ -139,10 +139,11 @@ Naming rule: name components by responsibility, not by the first screen that use
 `RootScreen` provides `LocalWidthClass` (`COMPACT` < 600dp ≤ `MEDIUM` < 840dp ≤ `EXPANDED`). Screens use the helpers in `shared/ui/components/Layout.kt`:
 
 - `isWideLayout` for two-column layouts
-- `gridColumns` (1, 2 or 3) for card grids
 - `ContentWidth { }` to keep reading text from stretching across a tablet
+- `ContentMaxWidth` (760dp): lists and Home are one column on every screen, centred on tablets at this width
+- `columnSideSpace(width)` and `Modifier.horizontalBleed(space)`: let a sideways-scrolling card row (Quick Access, Bookmarks) run past the centred column to the screen edges instead of being cut off at it, with its first card still lined up with the column
 
-Every screen must work from 360dp phones to large tablets, in portrait and landscape.
+Every screen must work from 360dp phones to large tablets, in portrait and landscape, and on foldables when folded and unfolded (unfolding recreates the activity).
 
 ## Persistence
 
@@ -187,10 +188,11 @@ widget/
 ```
 
 - Widgets are built with Jetpack Glance. Each has a `GlanceAppWidget`, a `GlanceAppWidgetReceiver` declared in the manifest, and an `appwidget-provider` file in `res/xml`.
-- **Istiqamah Tracker** (2x2, resizable). Narrow sizes show the progress ring. From 240dp wide it adds the tasks still to do, as many as fit the height. Tapping a task runs `ToggleTaskAction`, which marks it complete. Tapping elsewhere opens the Tracker tab.
-- **Quick Surahs** (4x2). It shows up to three surahs, each opening in the reader. The choice is kept per widget in Glance state. `QuickSurahConfigureActivity` changes it, and the launcher opens that activity from the widget's Settings or Customise option. Choosing is optional when adding the widget. `QuickSurahCatalog` bundles every surah's names, so the widget works offline.
+- **Istiqamah Tracker** (2x2, resizable). Narrow sizes show the progress ring. From 240dp wide it adds the tasks still to do, as many as fit the height (up to 10 rows, Glance's limit for a column); when some don't fit, the last row says how many more. Tapping a task runs `ToggleTaskAction`, which marks it complete. Tapping elsewhere opens the Tracker tab.
+- **Quick Surahs** (4x2). It shows up to three surahs as square cards, each opening in the reader. The choice is kept per widget in Glance state. `QuickSurahConfigureActivity` changes it, and the launcher opens that activity from the widget's Settings or Customise option. Choosing is optional when adding the widget. `QuickSurahCatalog` bundles every surah's names, so the widget works offline.
 - Widgets run in the app's process, so they read and write the same `TaskManager` as the app: no shared files or snapshots. Glance callbacks run off the main thread, so they switch to `Dispatchers.Main` before touching `TaskManager`.
 - `TaskManager.onDataSaved` tells `WidgetRefresher` about every save, from the app or a widget. Bursts of saves cause one redraw.
+- The Tracker widget is redrawn with `WidgetRefresher.redrawTracker()`, which composes it (`runComposition`) and hands the result straight to `AppWidgetManager`. Don't replace it with Glance's `update()`/`updateAll()`: those redraw through a WorkManager job, and on a Samsung foldable that job stopped running after unfolding, so ticks were saved but the widget never changed until a reboot. `ToggleTaskAction` awaits the redraw before returning, because the app can be frozen as soon as the tap's broadcast ends.
 - The app only moves to a new tracker day when asked. `TrackerWidget` asks before drawing. `WidgetRefresher` also sets an inexact alarm for within 10 minutes of the next day start, so the widget resets even when the app isn't running.
 - Glance can't use custom fonts or draw arcs. `WidgetStyle` draws the progress ring and the surah-name calligraphy into bitmaps, and the widget tints them.
 - Picker previews:
@@ -230,7 +232,7 @@ There is no DI framework. `AppContainer` is the composition root: it constructs 
 | Permission | Why |
 |---|---|
 | `INTERNET` | Surah text, translations and recitation audio from api.alquran.cloud |
-| `POST_NOTIFICATIONS` | Al-Kahf and Istiqamah reminders (asked on first launch on Android 13+) |
+| `POST_NOTIFICATIONS` | Al-Kahf and Istiqamah reminders (asked at launch on Android 13+ until granted; Android stops showing the prompt after two refusals) |
 | `RECEIVE_BOOT_COMPLETED` | Restore reminder schedules after a reboot |
 | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Qibla direction (asked when Qibla opens) |
 | `VIBRATE` | Haptic feedback |
