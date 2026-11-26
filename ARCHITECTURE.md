@@ -15,7 +15,7 @@
 ```
 app/src/main/java/com/hasifofficial/hidayah/
   app/        Composition root, navigation, deep links, root screen
-  core/       Models, networking, persistence, tracker domain, notifications, content loaders
+  core/       Models, networking, persistence, tracker domain, notifications, crash reporting, content loaders
   features/   Feature screens, view models and feature components
   shared/     Theme, cross-feature UI, services
   widget/     Home screen widgets (Jetpack Glance) and the Quick Surahs picker
@@ -68,6 +68,7 @@ core/
   persistence/     HidayahStore, Storage, database/ (Room)
   tracker/         TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
   notifications/   NotificationScheduling, AndroidNotificationScheduler, NotificationReceiver
+  diagnostics/     CrashReporting (Firebase Crashlytics)
   mathurat/        MathuratLoading, AssetMathuratLoader, models
   mushaf/          MushafLoading, AssetMushafLoader
   qibla/           QiblaMath, QiblaSensing, AndroidQiblaSensor
@@ -170,7 +171,7 @@ Changing an entity without a new version makes existing databases fail to open.
 - The failure is logged and kept in `loadError`; `isPersistent` is `false`.
 - The store runs on an in-memory database so the app stays usable, but nothing written survives a relaunch.
 - The tracker's active and start day preferences are left untouched, so the data on disk stays authoritative.
-- `AppContainer` shows the user an alert.
+- `AppContainer` shows the user an alert and records the error in Crashlytics as a non-fatal issue (`CrashReporting.record`).
 - `TaskManager.loadTasks()` calls `reconnectIfNeeded()`, so a temporary failure recovers on the next load.
 
 ### Legacy JSON import
@@ -237,7 +238,14 @@ There is no DI framework. `AppContainer` is the composition root: it constructs 
 | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Qibla direction (asked when Qibla opens) |
 | `VIBRATE` | Haptic feedback |
 
-The app has no analytics or tracking.
+The app has no analytics or tracking. It uses Firebase Crashlytics to report crashes, and one handled error: the database failing to open (`CrashReporting.record`). Reports carry the stack trace, device model, Android version and a random installation ID, and nothing the user typed or saved. Declare them under *Crash logs* and *Diagnostics* in the Play Console's Data safety form.
+
+Crashlytics needs `app/google-services.json` from the Firebase console, which is not committed. Without it the Firebase Gradle plugins are skipped, debug builds report nothing (`CrashReporting` does nothing rather than throwing), and release builds stop with an error.
+
+- Every build reports, debug included, so crashes from tester APKs arrive too.
+- A crash is saved on the device and sent straight away through Google DataTransport, or on the next launch if the app could not send it. The dashboard can take several minutes to show a new issue, and longer to update the crash-free percentage.
+- Release builds are shrunk with R8; `uploadCrashlyticsMappingFileRelease` uploads the mapping file so release stack traces show real names. Keep that task in the release build.
+- Firebase brings in an old AndroidX Fragment (1.1), so `app/build.gradle.kts` adds Fragment directly: `registerForActivityResult` in `MainActivity` needs 1.3 or newer, and lint fails release builds otherwise.
 
 ## Adding a feature
 
