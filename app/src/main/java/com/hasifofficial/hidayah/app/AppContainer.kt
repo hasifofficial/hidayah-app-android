@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.navigation.AppRouter
 import com.hasifofficial.hidayah.app.navigation.DeeplinkManager
+import com.hasifofficial.hidayah.core.diagnostics.CrashReporting
 import com.hasifofficial.hidayah.core.models.NotificationIdentifier
 import com.hasifofficial.hidayah.core.networking.ApiClient
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
@@ -41,7 +42,8 @@ class AppContainer(val context: Context) {
 
     init {
         taskManager.onDataSaved = widgetRefresher::trackerChanged
-        if (store.loadError != null) {
+        store.loadError?.let { error ->
+            CrashReporting.record(context, error)
             router.errorMessage = context.getString(R.string.common_error_storage_unavailable)
         }
     }
