@@ -14,7 +14,7 @@ Dependencies are managed with Gradle; versions are pinned in `gradle/libs.versio
 - Navigation 3
 - AndroidX Lifecycle (ViewModel)
 - Room, with KSP
-- Jetpack Glance (home screen widgets)
+- Jetpack Glance (the Quick Surahs widget)
 - Firebase Crashlytics (crash reports)
 - kotlinx.serialization
 - AndroidX Core SplashScreen
