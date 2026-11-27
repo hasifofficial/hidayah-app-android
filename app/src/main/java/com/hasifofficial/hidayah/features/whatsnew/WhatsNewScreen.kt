@@ -58,7 +58,7 @@ fun WhatsNewScreen(
     modifier: Modifier = Modifier,
     release: WhatsNewRelease = WhatsNewRelease.current,
 ) {
-    val storage = LocalAppContainer.current.storage
+    val storage = LocalAppContainer.current.deviceStorage
     val colors = AppColors.current
     val pagerState = rememberPagerState { release.features.size }
     val scope = rememberCoroutineScope()

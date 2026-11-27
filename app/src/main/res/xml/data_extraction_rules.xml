@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup and device transfer on Android 12+. Per-install flags stay out so a reinstall starts fresh. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="hidayah_device_state.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="hidayah_device_state.xml" />
+    </device-transfer>
+</data-extraction-rules>

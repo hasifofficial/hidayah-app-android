@@ -51,6 +51,8 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
     fun delete(key: Key) = prefs.edit { remove(key.name) }
 
     companion object {
+        /** Not backed up, so flags like What's New reset on reinstall. Keep in sync with the backup rules XML. */
+        const val DEVICE_STATE_FILE = "hidayah_device_state"
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     }
 }

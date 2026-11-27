@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup on Android 11 and lower. Per-install flags stay out so a reinstall starts fresh. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="hidayah_device_state.xml" />
+</full-backup-content>
