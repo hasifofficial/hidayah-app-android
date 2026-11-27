@@ -387,8 +387,11 @@
     <string name="rakaat_complete_message_format">You completed %1$d rakaat of %2$s. May Allah accept your prayer.</string>
     <string name="rakaat_done">Done</string>
     <string name="rakaat_pray_again">Pray Again</string>
-    <string name="rakaat_focus_toggle">Dark screen</string>
-    <string name="rakaat_focus_toggle_detail">Shows only the count while you pray</string>
+    <string name="rakaat_dhikr_title">Don’t rush off</string>
+    <string name="rakaat_dhikr_body">Take a moment for dhikr after your prayer.</string>
+    <string name="rakaat_dhikr_hint">open Tasbih</string>
+    <string name="rakaat_focus_toggle">Focus mode</string>
+    <string name="rakaat_focus_toggle_detail">The screen fades to black once you start, leaving only the count. Tap to bring it back.</string>
     <string name="rakaat_focus_hint">show controls</string>
     <string name="rakaat_how_open">How to place your phone</string>
     <string name="rakaat_unit">rakaat</string>

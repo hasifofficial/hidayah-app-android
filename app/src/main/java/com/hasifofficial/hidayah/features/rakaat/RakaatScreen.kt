@@ -1,8 +1,14 @@
 package com.hasifofficial.hidayah.features.rakaat
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,6 +16,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,6 +28,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -44,9 +59,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,34 +72,57 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.rakaat.AndroidProximitySensor
 import com.hasifofficial.hidayah.core.rakaat.RakaatPrayer
+import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderHeaderCard
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/** Low enough to read in a dark room without lighting it up. */
+private const val FOCUS_BRIGHTNESS = 0.05f
 
 /**
  * Counts rakaat while you pray. Place the phone face up where your forehead touches in sujood;
@@ -90,36 +130,63 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RakaatScreen(onBack: () -> Unit) {
+fun RakaatScreen(onBack: () -> Unit, onOpenTasbih: (() -> Unit)? = null) {
     val container = LocalAppContainer.current
     val viewModel = viewModel { RakaatViewModel(AndroidProximitySensor(container.context), container.storage) }
     val view = LocalView.current
     val colors = AppColors.current
     var showingGuide by rememberSaveable { mutableStateOf(false) }
 
-    // Leaving the screen ends the prayer. While praying, the screen stays on between sujood.
+    // Leaving the screen ends the prayer. Coming back after Tasbih, or later, starts from setup.
+    // While praying, the screen stays on between sujood.
     DisposableEffect(viewModel) {
-        onDispose { viewModel.stop() }
+        onDispose {
+            viewModel.stop()
+            if (viewModel.phase == RakaatViewModel.Phase.FINISHED) viewModel.done()
+        }
     }
     DisposableEffect(viewModel.phase, view) {
         view.keepScreenOn = viewModel.phase == RakaatViewModel.Phase.PRAYING
         onDispose { view.keepScreenOn = false }
     }
 
+    val isDark = viewModel.showsFocusScreen
+    FocusWindow(isDark)
+    // The tabs are hidden for the whole prayer, like the top bar, so the count doesn't shift when the screen fades.
+    val isPraying = viewModel.phase == RakaatViewModel.Phase.PRAYING
+    DisposableEffect(isPraying) {
+        container.router.screenHidesNavigation = isPraying
+        onDispose { container.router.screenHidesNavigation = false }
+    }
+    // A slow fade to black; waking is quick.
+    val darkness by animateFloatAsState(if (isDark) 1f else 0f, tween(if (isDark) 1_500 else 300), label = "darkness")
+
     val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val isSetup = viewModel.phase == RakaatViewModel.Phase.SETUP
     val content: @Composable () -> Unit = {
+        // Focus mode: black fades in behind the counting screen, which fades out around the count,
+        // so the number never moves. On OLED screens black pixels are off.
+        if (!isSetup) Box(Modifier.graphicsLayer { alpha = darkness }.fillMaxSize().background(Color.Black))
         Scaffold(
             modifier = Modifier.nestedScroll(topBarBehavior.nestedScrollConnection),
             // The setup screen is plain like Explore; counting keeps the soft green gradient.
             containerColor = if (isSetup) colors.appBackground else Color.Transparent,
+            // The bar is hidden for the whole prayer, not just while dark, and the insets ignore
+            // whether the system bars show, so the count doesn't shift when the screen fades.
+            contentWindowInsets = if (isPraying) {
+                WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+            } else {
+                ScaffoldDefaults.contentWindowInsets
+            },
             topBar = {
-                AppTopBar(
-                    title = stringResource(R.string.rakaat_header_title),
-                    onBack = onBack,
-                    large = true,
-                    scrollBehavior = topBarBehavior,
-                )
+                if (!isPraying) {
+                    AppTopBar(
+                        title = stringResource(R.string.rakaat_header_title),
+                        onBack = onBack,
+                        large = true,
+                        scrollBehavior = topBarBehavior,
+                    )
+                }
             },
         ) { padding ->
             AnimatedContent(
@@ -137,16 +204,46 @@ fun RakaatScreen(onBack: () -> Unit) {
                             viewModel.start()
                         },
                     )
-                    RakaatViewModel.Phase.PRAYING -> Praying(viewModel)
-                    RakaatViewModel.Phase.FINISHED -> Finished(viewModel)
+                    RakaatViewModel.Phase.PRAYING -> Praying(viewModel) { darkness }
+                    RakaatViewModel.Phase.FINISHED -> Finished(viewModel, onOpenTasbih)
                 }
             }
         }
     }
     if (isSetup) content() else AppGradientBackground { content() }
 
-    if (viewModel.showsFocusScreen) RakaatFocusDialog(viewModel)
     if (showingGuide) RakaatGuideDialog(onDismiss = { showingGuide = false })
+}
+
+/**
+ * While focus mode is dark: dims the display and hides the system bars, which a swipe from the
+ * edge shows briefly. Both come back when it wakes or the screen closes.
+ */
+@Composable
+private fun FocusWindow(isDark: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(isDark, view) {
+        val window = view.context.findActivity()?.window
+        if (window != null && isDark) {
+            window.attributes = window.attributes.apply { screenBrightness = FOCUS_BRIGHTNESS }
+            WindowCompat.getInsetsController(window, view).apply {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+        onDispose {
+            if (window != null && isDark) {
+                window.attributes = window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
+                WindowCompat.getInsetsController(window, view).show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 // region Setup
@@ -173,7 +270,7 @@ private fun Setup(viewModel: RakaatViewModel, onOpenGuide: () -> Unit, onStart: 
             PrayerPills(viewModel, customRakaat)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 GuideRow(onOpenGuide)
-                DarkScreenRow(viewModel)
+                FocusModeRow(viewModel)
             }
         }
         StartButton(
@@ -408,28 +505,23 @@ private fun GuideRow(onClick: () -> Unit) {
 }
 
 @Composable
-private fun DarkScreenRow(viewModel: RakaatViewModel) {
+private fun FocusModeRow(viewModel: RakaatViewModel) {
     val colors = AppColors.current
-    val detail = stringResource(R.string.rakaat_focus_toggle_detail)
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(colors.backgroundGray)
             .toggleable(value = viewModel.usesFocusScreen, role = Role.Switch, onValueChange = viewModel::updateUsesFocusScreen)
-            .semantics { contentDescription = detail }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(12.dp),
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         RowIcon("moon.fill")
-        Text(
-            stringResource(R.string.rakaat_focus_toggle),
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.title,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(R.string.rakaat_focus_toggle), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.title)
+            Text(stringResource(R.string.rakaat_focus_toggle_detail), fontSize = 13.sp, lineHeight = 17.sp, color = colors.textGray)
+        }
         Switch(
             checked = viewModel.usesFocusScreen,
             onCheckedChange = null,
@@ -457,18 +549,13 @@ private fun RowIcon(icon: String) {
 
 @Composable
 private fun StartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = AppColors.current
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .clip(CircleShape)
-            .background(colors.lightGreen)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(stringResource(R.string.rakaat_start), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-    }
+    AppPrimaryButton(
+        title = stringResource(R.string.rakaat_start),
+        icon = "play.fill",
+        isEnabled = true,
+        onClick = onClick,
+        modifier = modifier,
+    )
 }
 
 // endregion
@@ -477,19 +564,65 @@ private fun StartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 private val RingWidth = 16.dp
 
+/** How far the count drifts while dark, so the same pixels aren't lit for the whole prayer. */
+private val DriftRadius = 12.dp
+
+/**
+ * The counting screen. In focus mode it fades to black around the count a few seconds after the
+ * prayer starts, by [darkness] going from 0 to 1; any touch brings it back.
+ */
 @Composable
-private fun Praying(viewModel: RakaatViewModel) {
+private fun Praying(viewModel: RakaatViewModel, darkness: () -> Float) {
     val colors = AppColors.current
     val progress by animateFloatAsState(viewModel.progress, tween(300), label = "progress")
     val progressText = stringResource(R.string.rakaat_accessibility_progress_format, viewModel.completedRakaat, viewModel.rakaatCount)
+    val isDark = viewModel.showsFocusScreen
+    val wakeLabel = stringResource(R.string.rakaat_focus_hint)
+    val dark = darkness()
+    val chrome = Modifier.graphicsLayer { alpha = 1f - darkness() }
 
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+    // While dark, a slow drift that moves once a minute round a small circle. It starts from the
+    // centre, so the count doesn't move as the screen fades.
+    var darkMinutes by remember { mutableIntStateOf(0) }
+    LaunchedEffect(isDark) {
+        darkMinutes = 0
+        while (isDark) {
+            delay(60_000)
+            darkMinutes++
+        }
+    }
+    val angle = (darkMinutes - 1).mod(8) * PI / 4
+    val drift by animateOffsetAsState(
+        if (darkMinutes == 0) Offset.Zero else Offset((cos(angle) * DriftRadius.value).toFloat(), (sin(angle) * DriftRadius.value).toFloat()),
+        tween(2_000),
+        label = "drift",
+    )
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            // Any touch brings the screen back, or keeps it from fading. A touch on the black
+            // screen only wakes it, so it can't press a control you can't see.
+            .pointerInput(viewModel) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    if (viewModel.showsFocusScreen) down.consume()
+                    viewModel.wakeScreen()
+                }
+            }
+            .semantics {
+                if (viewModel.usesFocusScreen) {
+                    customActions = listOf(CustomAccessibilityAction(wakeLabel) { viewModel.wakeScreen(); true })
+                }
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             stringResource(viewModel.prayer.nameRes),
             fontSize = 17.sp,
             fontWeight = FontWeight.SemiBold,
             color = colors.lightGreen,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 8.dp).then(chrome),
         )
 
         Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
@@ -503,14 +636,18 @@ private fun Praying(viewModel: RakaatViewModel) {
                 .clearAndSetSemantics { contentDescription = progressText },
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(Modifier.fillMaxSize()) {
+            Canvas(Modifier.fillMaxSize().then(chrome)) {
                 val stroke = RingWidth.toPx()
                 val inset = stroke / 2
                 val arcSize = Size(size.width - stroke, size.height - stroke)
                 drawArc(colors.lightGreen.copy(alpha = 0.18f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
                 drawArc(colors.lightGreen, -90f, 360f * progress, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                Modifier.offset { IntOffset(drift.x.dp.roundToPx(), drift.y.dp.roundToPx()) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 AnimatedContent(
                     targetState = viewModel.completedRakaat,
                     transitionSpec = { countTransition(targetState > initialState) },
@@ -520,7 +657,7 @@ private fun Praying(viewModel: RakaatViewModel) {
                         "$completed",
                         fontSize = 96.sp,
                         fontWeight = FontWeight.Light,
-                        color = colors.title,
+                        color = lerp(colors.title, Color.White.copy(alpha = 0.55f), darkness()),
                         style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                     )
                 }
@@ -528,13 +665,13 @@ private fun Praying(viewModel: RakaatViewModel) {
                     stringResource(R.string.rakaat_count_of_format, viewModel.rakaatCount),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
-                    color = colors.textGray,
+                    color = lerp(colors.textGray, Color.White.copy(alpha = 0.3f), dark),
                 )
-                SujoodDots(viewModel.sujoodInCurrentRakaat, Modifier.padding(top = 8.dp))
+                SujoodDots(viewModel.sujoodInCurrentRakaat, dark, Modifier.padding(top = 8.dp))
             }
         }
 
-        StatusText(viewModel, Modifier.padding(top = 24.dp, start = 24.dp, end = 24.dp))
+        StatusText(viewModel, dark, chrome, Modifier.padding(top = 24.dp, start = 24.dp, end = 24.dp))
 
         Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
 
@@ -542,7 +679,10 @@ private fun Praying(viewModel: RakaatViewModel) {
             Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
+                .then(chrome)
+                // Out of reach for TalkBack too while it can't be seen.
+                .then(if (isDark) Modifier.clearAndSetSemantics { } else Modifier),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PillButton(
@@ -559,33 +699,38 @@ private fun Praying(viewModel: RakaatViewModel) {
 }
 
 @Composable
-private fun SujoodDots(count: Int, modifier: Modifier = Modifier) {
+private fun SujoodDots(count: Int, darkness: Float, modifier: Modifier = Modifier) {
     val colors = AppColors.current
+    val filled = lerp(colors.lightGreen, colors.lightGreen.copy(alpha = 0.7f), darkness)
+    val empty = lerp(colors.textGray.copy(alpha = 0.25f), Color.White.copy(alpha = 0.2f), darkness)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         repeat(2) { index ->
-            val color by animateColorAsState(
-                if (index < count) colors.lightGreen else colors.textGray.copy(alpha = 0.25f),
-                tween(200),
-                label = "sujood",
-            )
-            Box(Modifier.size(10.dp).background(color, CircleShape))
+            val fill by animateFloatAsState(if (index < count) 1f else 0f, tween(200), label = "sujood")
+            Box(Modifier.size(10.dp).background(lerp(empty, filled, fill), CircleShape))
         }
     }
 }
 
 @Composable
-private fun StatusText(viewModel: RakaatViewModel, modifier: Modifier = Modifier) {
+private fun StatusText(viewModel: RakaatViewModel, darkness: Float, chrome: Modifier, modifier: Modifier = Modifier) {
     val colors = AppColors.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         AnimatedContent(viewModel.isTashahhudPrompt, label = "status") { isTashahhud ->
             if (isTashahhud) {
-                Text(stringResource(R.string.rakaat_tashahhud_prompt), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = colors.lightGreen)
+                // Stays on the black screen too, dimmed.
+                Text(
+                    stringResource(R.string.rakaat_tashahhud_prompt),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = lerp(colors.lightGreen, colors.lightGreen.copy(alpha = 0.7f), darkness),
+                )
             } else {
                 Text(
                     stringResource(R.string.rakaat_current_format, viewModel.currentRakaat),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.title,
+                    modifier = chrome,
                 )
             }
         }
@@ -594,6 +739,7 @@ private fun StatusText(viewModel: RakaatViewModel, modifier: Modifier = Modifier
             fontSize = 13.sp,
             color = colors.textGray,
             textAlign = TextAlign.Center,
+            modifier = chrome,
         )
     }
 }
@@ -628,7 +774,7 @@ private fun PillButton(title: String, label: String? = null, enabled: Boolean = 
 // region Finished
 
 @Composable
-private fun Finished(viewModel: RakaatViewModel) {
+private fun Finished(viewModel: RakaatViewModel, onOpenTasbih: (() -> Unit)?) {
     val colors = AppColors.current
     Column(
         Modifier.fillMaxSize().padding(horizontal = 32.dp),
@@ -645,9 +791,47 @@ private fun Finished(viewModel: RakaatViewModel) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.weight(1f))
+        if (onOpenTasbih != null) TasbihBanner(onOpenTasbih)
         Row(Modifier.padding(bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PillButton(stringResource(R.string.rakaat_done), onClick = viewModel::done)
             PillButton(stringResource(R.string.rakaat_pray_again), onClick = viewModel::start)
+        }
+    }
+}
+
+/** A nudge to the dhikr after salah. */
+@Composable
+private fun TasbihBanner(onClick: () -> Unit) {
+    val colors = AppColors.current
+    val shape = RoundedCornerShape(18.dp)
+    val hint = stringResource(R.string.rakaat_dhikr_hint)
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(300)
+        visible = true
+    }
+    // Keeps its space while it eases in, so the buttons below don't move.
+    Box(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+        AnimatedVisibility(visible, enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { it / 4 }) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(Brush.linearGradient(listOf(colors.lightGreen.copy(alpha = 0.14f), colors.backgroundGray)))
+                    .border(1.dp, colors.lightGreen.copy(alpha = 0.16f), shape)
+                    .clickable(onClick = onClick)
+                    .semantics(mergeDescendants = true) { onClick(label = hint) { onClick(); true } }
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Image(painterResource(AppFeature.TASBIH.illustration), contentDescription = null, modifier = Modifier.size(44.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(stringResource(R.string.rakaat_dhikr_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = colors.title)
+                    Text(stringResource(R.string.rakaat_dhikr_body), fontSize = 13.sp, lineHeight = 17.sp, color = colors.textGray)
+                }
+                Icon(SymbolIcon.vector("chevron.right"), contentDescription = null, tint = colors.textGray, modifier = Modifier.size(18.dp))
+            }
         }
     }
 }

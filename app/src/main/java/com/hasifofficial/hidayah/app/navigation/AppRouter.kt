@@ -64,6 +64,9 @@ class AppRouter {
     var mathuratFocusOrder by mutableStateOf<Int?>(null)
 
     var settingsPresented by mutableStateOf(false)
+
+    /** Set by a screen that needs the whole display for a while, like the rakaat counter while you pray. */
+    var screenHidesNavigation by mutableStateOf(false)
     var whatsNewPresented by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
 
