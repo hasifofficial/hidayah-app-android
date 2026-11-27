@@ -345,6 +345,8 @@
     <string name="whats_new_tracker_body">Tick off your daily deeds, keep your streak going and level up. Choose when your day resets, so late-night ibadah still counts.</string>
     <string name="whats_new_qibla_title">Find the Qibla</string>
     <string name="whats_new_qibla_body">Face the right way for every prayer, wherever you are. Turn until the compass points to the Kaaba, and Hidayah gives a gentle tap when you\'re facing the Qibla.</string>
+    <string name="whats_new_rakaat_title">Count Your Rakaat</string>
+    <string name="whats_new_rakaat_body">No more doubt about how many rakaat you’ve prayed. Place your phone on the prayer mat and it counts each one as you make sujood, reminding you to sit for tashahhud.</string>
     <string name="setting_whats_new_title">What’s New</string>
     <string name="qibla_header_title">Qibla</string>
     <string name="qibla_distance_format">%1$s to Makkah</string>
