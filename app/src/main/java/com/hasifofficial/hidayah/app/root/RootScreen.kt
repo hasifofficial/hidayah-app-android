@@ -38,6 +38,7 @@ import com.hasifofficial.hidayah.features.explore.ExploreScreen
 import com.hasifofficial.hidayah.features.home.HomeScreen
 import com.hasifofficial.hidayah.features.mathurat.MathuratScreen
 import com.hasifofficial.hidayah.features.qibla.QiblaScreen
+import com.hasifofficial.hidayah.features.rakaat.RakaatScreen
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkListScreen
 import com.hasifofficial.hidayah.features.quran.detail.SurahDetailScreen
 import com.hasifofficial.hidayah.features.quran.list.SurahListScreen
@@ -85,8 +86,8 @@ fun RootScreen() {
         LocalWidthClass provides widthClass,
         LocalActivityViewModelStoreOwner provides LocalViewModelStoreOwner.current,
     ) {
-        // Navigation is hidden while Qibla is on top of the current tab.
-        val hidesNavigation = router.currentStack.lastOrNull() is AppRoute.Qibla
+        // Navigation is hidden while Qibla is on top of the current tab, and while a screen asks.
+        val hidesNavigation = router.currentStack.lastOrNull() is AppRoute.Qibla || router.screenHidesNavigation
         val navigationState = rememberNavigationSuiteScaffoldState()
         LaunchedEffect(hidesNavigation) {
             if (hidesNavigation) navigationState.hide() else navigationState.show()
@@ -217,6 +218,7 @@ private fun TabContent(tab: AppTab) {
             }
             entry<AppRoute.Tasbih> { TasbihScreen(onOpenSettings = openSettings, onBack = back) }
             entry<AppRoute.Qibla> { QiblaScreen(onBack = back) }
+            entry<AppRoute.Rakaat> { RakaatScreen(onBack = back, onOpenTasbih = { router.push(AppRoute.Tasbih) }) }
             entry<AppRoute.SurahDetail> { key ->
                 SurahDetailScreen(
                     surahNumber = key.surahNumber,

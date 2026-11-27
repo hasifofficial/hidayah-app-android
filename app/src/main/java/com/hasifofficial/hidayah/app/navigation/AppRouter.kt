@@ -29,6 +29,7 @@ sealed interface AppRoute {
     data object Mathurat : AppRoute
     data object Tasbih : AppRoute
     data object Qibla : AppRoute
+    data object Rakaat : AppRoute
     data class SurahDetail(val surahNumber: Int, val title: String?, val bookmarkedAyah: Int?) : AppRoute
     data object TrackerCalendar : AppRoute
     data object TrackerAchievements : AppRoute
@@ -63,6 +64,9 @@ class AppRouter {
     var mathuratFocusOrder by mutableStateOf<Int?>(null)
 
     var settingsPresented by mutableStateOf(false)
+
+    /** Set by a screen that needs the whole display for a while, like the rakaat counter while you pray. */
+    var screenHidesNavigation by mutableStateOf(false)
     var whatsNewPresented by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
 
