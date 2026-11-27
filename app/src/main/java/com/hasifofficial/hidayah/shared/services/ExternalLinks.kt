@@ -10,9 +10,9 @@ import com.hasifofficial.hidayah.R
 /** Links and addresses the app opens. */
 object AppLinks {
     const val FEEDBACK_EMAIL = "mohammadhasifafiq@gmail.com"
-    const val WEBSITE_URL = "https://www.hasifofficial.com"
-    const val PRIVACY_URL = "https://www.hasifofficial.com/hidayah/privacy_policy.html"
-    const val TERMS_URL = "https://www.hasifofficial.com/hidayah/term_condition.html"
+    const val WEBSITE_URL = "https://hidayah.hasifofficial.com"
+    const val PRIVACY_URL = "https://hidayah.hasifofficial.com/privacy_policy.html"
+    const val TERMS_URL = "https://hidayah.hasifofficial.com/term_condition.html"
 }
 
 /**
