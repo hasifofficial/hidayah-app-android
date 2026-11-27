@@ -23,6 +23,7 @@ import kotlin.math.roundToInt
 /**
  * Colours and drawing helpers shared by the widgets. Widgets render through RemoteViews, which
  * can't use the app's Compose theme, custom fonts or arcs, so those are drawn into bitmaps here.
+ * The Glance colours are for Quick Surahs; the Tracker widget uses the `widget_*` colour resources.
  */
 object WidgetStyle {
     private val green = Color(0xFF47B881)
@@ -36,13 +37,15 @@ object WidgetStyle {
     fun container(context: Context): AppContainer =
         (context.applicationContext as HidayahApplication).container
 
-    /** Opens a `hidayahapp://inAppDeeplink/...` link in the app. */
-    fun openDeepLink(context: Context, url: String): Action = actionStartActivity(
+    /** An intent that opens a `hidayahapp://inAppDeeplink/...` link in the app. */
+    fun deepLinkIntent(context: Context, url: String): Intent =
         Intent(context, MainActivity::class.java)
             .setAction(Intent.ACTION_VIEW)
             .setData(Uri.parse(url))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-    )
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    /** A Glance action that opens a `hidayahapp://inAppDeeplink/...` link in the app. */
+    fun openDeepLink(context: Context, url: String): Action = actionStartActivity(deepLinkIntent(context, url))
 
     /** A progress ring like the app's: a faint full track and a green arc with round ends. */
     fun progressRing(context: Context, progress: Float, sizeDp: Int, strokeDp: Float = 8f): Bitmap {

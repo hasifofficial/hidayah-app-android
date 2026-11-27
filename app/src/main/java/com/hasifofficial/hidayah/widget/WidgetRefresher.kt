@@ -8,20 +8,18 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
-import androidx.glance.ExperimentalGlanceApi
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.runComposition
 import com.hasifofficial.hidayah.core.models.tracker.TrackerDayKey
 import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahWidgetReceiver
-import com.hasifofficial.hidayah.widget.tracker.TrackerWidget
 import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetReceiver
+import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetRenderer
+import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -35,39 +33,22 @@ class WidgetRefresher(
     private val dayStartMinutes: () -> Int,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var pendingTrackerUpdate: Job? = null
 
-    /** Call after tracker data changes. Bursts of saves (e.g. a day rollover) redraw once. Main thread. */
-    fun trackerChanged() {
-        if (!hasWidgets(TrackerWidgetReceiver::class.java)) return
-        pendingTrackerUpdate?.cancel()
-        pendingTrackerUpdate = scope.launch {
-            delay(300)
-            redrawTracker()
-            // The reset time may have changed too.
-            scheduleTrackerDayStart()
-        }
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val redrawTracker = Runnable {
+        TrackerWidgetRenderer.updateAll(context)
+        // The reset time may have changed too.
+        scheduleTrackerDayStart()
     }
 
     /**
-     * Draws every Tracker widget now and hands the result straight to the launcher.
-     *
-     * Glance's own `update()` redraws through a background job (WorkManager). On some phones,
-     * notably Samsung foldables after folding or unfolding, that job stopped running until the
-     * phone restarted, so ticks were saved but the widget never changed. Drawing here doesn't
-     * depend on it. Safe to call from a broadcast, as long as it is awaited there.
+     * Call after tracker data changes. Bursts of saves (e.g. a day rollover) redraw once.
+     * Main thread; the redraw runs there too, because it reads `TaskManager`.
      */
-    @OptIn(ExperimentalGlanceApi::class)
-    suspend fun redrawTracker() {
-        val manager = AppWidgetManager.getInstance(context)
-        val glanceManager = GlanceAppWidgetManager(context)
-        val widget = TrackerWidget()
-        manager.getAppWidgetIds(ComponentName(context, TrackerWidgetReceiver::class.java)).forEach { id ->
-            runCatching {
-                val views = widget.runComposition(context, glanceManager.getGlanceIdBy(id), manager.getAppWidgetOptions(id)).first()
-                manager.updateAppWidget(id, views)
-            }.onFailure { Log.w("WidgetRefresher", "Could not redraw Tracker widget $id", it) }
-        }
+    fun trackerChanged() {
+        if (!hasWidgets(TrackerWidgetReceiver::class.java)) return
+        mainHandler.removeCallbacks(redrawTracker)
+        mainHandler.postDelayed(redrawTracker, 300)
     }
 
     /**
@@ -104,17 +85,25 @@ class WidgetRefresher(
                 .filter { it.generatedPreviewCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 }
                 .map { it.provider.className }
                 .toSet()
-            listOf(TrackerWidgetReceiver::class, QuickSurahWidgetReceiver::class)
-                .filter { it.java.name !in published }
-                .forEach { receiver ->
-                    runCatching { glanceManager.setWidgetPreviews(receiver) }
-                        .onSuccess { result ->
-                            if (result != GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS) {
-                                Log.i("WidgetRefresher", "${receiver.simpleName} preview not published yet (result $result)")
-                            }
+            if (TrackerWidgetReceiver::class.java.name !in published) {
+                // Drawn at the size the picker shows for a 2x2 widget, from sample data.
+                val preview = TrackerWidgetRenderer.layout(context, TrackerWidgetState.sample, 160f, 160f, interactive = false)
+                runCatching {
+                    val provider = ComponentName(context, TrackerWidgetReceiver::class.java)
+                    if (!manager.setWidgetPreview(provider, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, preview)) {
+                        Log.i("WidgetRefresher", "Tracker preview not published yet (rate limited)")
+                    }
+                }.onFailure { Log.w("WidgetRefresher", "Could not publish the Tracker preview", it) }
+            }
+            if (QuickSurahWidgetReceiver::class.java.name !in published) {
+                runCatching { glanceManager.setWidgetPreviews(QuickSurahWidgetReceiver::class) }
+                    .onSuccess { result ->
+                        if (result != GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS) {
+                            Log.i("WidgetRefresher", "QuickSurahWidgetReceiver preview not published yet (result $result)")
                         }
-                        .onFailure { Log.w("WidgetRefresher", "Could not publish the ${receiver.simpleName} preview", it) }
-                }
+                    }
+                    .onFailure { Log.w("WidgetRefresher", "Could not publish the Quick Surahs preview", it) }
+            }
         }
     }
 

@@ -18,7 +18,7 @@ app/src/main/java/com/hasifofficial/hidayah/
   core/       Models, networking, persistence, tracker domain, notifications, crash reporting, content loaders
   features/   Feature screens, view models and feature components
   shared/     Theme, cross-feature UI, services
-  widget/     Home screen widgets (Jetpack Glance) and the Quick Surahs picker
+  widget/     Home screen widgets (Tracker: RemoteViews; Quick Surahs: Jetpack Glance) and the Quick Surahs picker
   HidayahApplication.kt, MainActivity.kt
 
 app/src/main/res/      Strings, fonts, illustrations, launcher icon, themes
@@ -182,24 +182,25 @@ The first builds kept the tracker and bookmarks in `files/store/tracker.json` an
 
 ```
 widget/
-  WidgetRefresher.kt   Redraws widgets after tracker saves; day-start alarm; picker previews
+  WidgetRefresher.kt   Redraws the Tracker widget after tracker saves; day-start alarm; picker previews
   shared/              WidgetStyle: colours, deep-link actions, progress ring and calligraphy bitmaps
-  tracker/             TrackerWidget, its receiver, TrackerWidgetState, ToggleTaskAction
+  tracker/             TrackerWidgetReceiver, TrackerWidgetRenderer, TrackerWidgetState
   quicksurah/          QuickSurahWidget, QuickSurahCatalog, the configure activity and its view model
 ```
 
-- Widgets are built with Jetpack Glance. Each has a `GlanceAppWidget`, a `GlanceAppWidgetReceiver` declared in the manifest, and an `appwidget-provider` file in `res/xml`.
-- **Istiqamah Tracker** (2x2, resizable). Narrow sizes show the progress ring. From 240dp wide it adds the tasks still to do, as many as fit the height (up to 10 rows, Glance's limit for a column); when some don't fit, the last row says how many more. Tapping a task runs `ToggleTaskAction`, which marks it complete. Tapping elsewhere opens the Tracker tab.
+- Each widget has a receiver declared in the manifest and an `appwidget-provider` file in `res/xml`. Quick Surahs is a Jetpack Glance widget (`GlanceAppWidget` and `GlanceAppWidgetReceiver`). The Tracker widget is plain RemoteViews (`res/layout/widget_tracker_*.xml`), for the reasons below.
+- **Istiqamah Tracker** (2x2, resizable). Narrow sizes show the progress ring. From 240dp wide it adds the tasks still to do, as many as fit the height (up to the 10 rows in the layout); when some don't fit, the last row says how many more. Tapping a task sends `ACTION_COMPLETE_TASK` to `TrackerWidgetReceiver`, which marks it complete. Tapping elsewhere opens the Tracker tab.
 - **Quick Surahs** (4x2). It shows up to three surahs as square cards, each opening in the reader. The choice is kept per widget in Glance state. `QuickSurahConfigureActivity` changes it, and the launcher opens that activity from the widget's Settings or Customise option. Choosing is optional when adding the widget. `QuickSurahCatalog` bundles every surah's names, so the widget works offline.
-- Widgets run in the app's process, so they read and write the same `TaskManager` as the app: no shared files or snapshots. Glance callbacks run off the main thread, so they switch to `Dispatchers.Main` before touching `TaskManager`.
+- Widgets run in the app's process, so they read and write the same `TaskManager` as the app: no shared files or snapshots. `TrackerWidgetReceiver` runs on the main thread, where `TaskManager` lives.
 - `TaskManager.onDataSaved` tells `WidgetRefresher` about every save, from the app or a widget. Bursts of saves cause one redraw.
-- The Tracker widget is redrawn with `WidgetRefresher.redrawTracker()`, which composes it (`runComposition`) and hands the result straight to `AppWidgetManager`. Don't replace it with Glance's `update()`/`updateAll()`: those redraw through a WorkManager job, and on a Samsung foldable that job stopped running after unfolding, so ticks were saved but the widget never changed until a reboot. `ToggleTaskAction` awaits the redraw before returning, because the app can be frozen as soon as the tap's broadcast ends.
-- The app only moves to a new tracker day when asked. `TrackerWidget` asks before drawing. `WidgetRefresher` also sets an inexact alarm for within 10 minutes of the next day start, so the widget resets even when the app isn't running.
-- Glance can't use custom fonts or draw arcs. `WidgetStyle` draws the progress ring and the surah-name calligraphy into bitmaps, and the widget tints them.
+- `TrackerWidgetRenderer` is the Tracker widget's only drawing path: it builds the RemoteViews for every size the launcher reports (one layout per size on Android 12+) and hands them to `AppWidgetManager`, synchronously on the main thread. The receiver (placement, the periodic update, resizing, folding), tracker saves, the picker preview and the Widget Guide all go through it, and a tick is saved and redrawn before the tap's broadcast ends. The app also redraws placed widgets at launch.
+- Why not Glance for the Tracker: Glance redraws through a WorkManager job, which on a Samsung foldable stopped running after unfolding (ticks were saved, the widget never changed until a reboot). Drawing the widget directly while Glance also drew it made Samsung's launcher merge the two and show the widget twice. Keep one drawing path, and don't add Glance back to this widget.
+- The app only moves to a new tracker day when asked. `TrackerWidgetReceiver` asks before drawing on each update. `WidgetRefresher` also sets an inexact alarm for within 10 minutes of the next day start, so the widget resets even when the app isn't running.
+- RemoteViews can't use custom fonts or draw arcs. `WidgetStyle` draws the progress ring and the surah-name calligraphy into bitmaps, and the widgets tint them. The Tracker layouts take their colours from `widget_*` resources, with dark-mode values in `values-night`.
 - Picker previews:
-  - Android 15+: generated from the widget code (`providePreview`). `WidgetRefresher` republishes them at launch when Android has none, for example after an update. The system rate-limits this.
+  - Android 15+: generated from the widget code (`TrackerWidgetRenderer` from sample data; Quick Surahs' `providePreview`). `WidgetRefresher` republishes them at launch when Android has none, for example after an update. The system rate-limits this.
   - Older versions: the static `widget_preview_*` images in `drawable-nodpi`.
-- The Widget Guide (Settings › Widgets) draws the real widgets with `GlanceRemoteViews`, using the user's data. It can ask the launcher to add one (`requestPinAppWidget`).
+- The Widget Guide (Settings › Widgets) draws the real widgets (`TrackerWidgetRenderer`, and `GlanceRemoteViews` for Quick Surahs), using the user's data. It can ask the launcher to add one (`requestPinAppWidget`).
 
 ## Bundled content
 
@@ -219,7 +220,7 @@ widget/
 ## Threading
 
 - UI state, the tracker domain and navigation are main-thread only: `TaskManager`, `AppRouter`, `SurahCatalog` and every view model's state.
-- Widget callbacks (`provideGlance`, `ActionCallback`) run on background threads and switch to `Dispatchers.Main` for `TaskManager`.
+- `TrackerWidgetReceiver` and `TrackerWidgetRenderer` run on the main thread. Glance callbacks (`provideGlance`, for Quick Surahs) run on background threads and switch to `Dispatchers.Main` for `TaskManager`.
 - Networking and content loading run on `Dispatchers.IO` inside `suspend` functions or `withContext`.
 - Database work runs on `HidayahStore`'s single background thread (see Persistence).
 - Sensor callbacks are registered and unregistered with the screen's lifecycle.

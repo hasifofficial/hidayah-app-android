@@ -43,7 +43,6 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.widget.shared.WidgetStyle
-import com.hasifofficial.hidayah.widget.tracker.Logo
 
 /**
  * The Quick Surahs widget: up to three surahs, each opening in the reader. Which surahs is
@@ -189,4 +188,14 @@ private fun SurahCard(surah: QuickSurah, side: Float, interactive: Boolean) {
             modifier = GlanceModifier.fillMaxWidth(),
         )
     }
+}
+
+@Composable
+private fun Logo(width: Int) {
+    Image(
+        ImageProvider(R.drawable.hidayah_logo),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = GlanceModifier.width(width.dp).height((width / 2).dp),
+    )
 }
