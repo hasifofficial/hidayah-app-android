@@ -27,6 +27,8 @@ import java.time.DayOfWeek
  */
 class AppContainer(val context: Context) {
     val storage = Storage(context)
+    /** Per-install flags, left out of Auto Backup (see res/xml/backup_rules.xml) so a reinstall starts fresh. */
+    val deviceStorage = Storage(context, Storage.DEVICE_STATE_FILE)
     val store = HidayahStore(context, storage)
     val notificationCenter: NotificationScheduling = AndroidNotificationScheduler(context)
     val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)

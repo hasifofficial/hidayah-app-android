@@ -130,7 +130,7 @@ fun RootScreen() {
 
         // What's New shows once per release on launch.
         LaunchedEffect(Unit) {
-            if (WhatsNewRelease.current.isUnseen(container.storage)) router.whatsNewPresented = true
+            if (WhatsNewRelease.current.isUnseen(container.deviceStorage)) router.whatsNewPresented = true
         }
         if (router.whatsNewPresented) WhatsNewDialog(onDismiss = { router.whatsNewPresented = false })
 
