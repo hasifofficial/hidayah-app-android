@@ -21,6 +21,14 @@ object Illustration {
     @DrawableRes val search = R.drawable.illustration_search
     @DrawableRes val tasbih = R.drawable.illustration_tasbih
     @DrawableRes val qibla = R.drawable.illustration_qibla
+    @DrawableRes val rakaat = R.drawable.illustration_rakaat
+
+    /**
+     * Rakaat counter: where to place the phone on the mat, and the forehead coming down over it
+     * in sujood. Vectors, wider than square.
+     */
+    @DrawableRes val rakaatPlacement = R.drawable.illustration_rakaat_placement
+    @DrawableRes val rakaatSujood = R.drawable.illustration_rakaat_sujood
     @DrawableRes val tracker = R.drawable.illustration_tracker
     @DrawableRes val all = R.drawable.illustration_all
 

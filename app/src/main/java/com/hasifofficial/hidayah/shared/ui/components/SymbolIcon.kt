@@ -103,6 +103,12 @@ object SymbolIcon {
         "location.north.circle.fill" -> Icons.Filled.Explore
         "location.circle" -> Icons.Filled.MyLocation
         "location.slash" -> Icons.Filled.LocationOff
+        // Rakaat
+        "figure.mind.and.body" -> Icons.Filled.SelfImprovement
+        "iphone" -> Icons.Filled.Smartphone
+        "moon.fill" -> Icons.Filled.DarkMode
+        "minus" -> Icons.Filled.Remove
+        "checkmark.seal.fill" -> Icons.Filled.Verified
         // Reader & media
         "play.fill" -> Icons.Filled.PlayArrow
         "pause.fill" -> Icons.Filled.Pause

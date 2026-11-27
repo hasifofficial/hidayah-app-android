@@ -24,6 +24,8 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         trackerDayStartMinutes,
         homeShortcuts,
         whatsNewLastSeenVersion,
+        rakaatLastPrayer,
+        rakaatFocusScreen,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)

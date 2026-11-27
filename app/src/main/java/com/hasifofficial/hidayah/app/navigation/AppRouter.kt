@@ -29,6 +29,7 @@ sealed interface AppRoute {
     data object Mathurat : AppRoute
     data object Tasbih : AppRoute
     data object Qibla : AppRoute
+    data object Rakaat : AppRoute
     data class SurahDetail(val surahNumber: Int, val title: String?, val bookmarkedAyah: Int?) : AppRoute
     data object TrackerCalendar : AppRoute
     data object TrackerAchievements : AppRoute
