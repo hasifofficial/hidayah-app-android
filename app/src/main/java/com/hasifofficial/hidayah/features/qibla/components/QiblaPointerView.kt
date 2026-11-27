@@ -10,8 +10,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -23,11 +25,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.qibla.QiblaMath
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import kotlin.math.abs
@@ -107,7 +111,7 @@ fun QiblaPointerView(rotation: Double, closeness: Double, isAligned: Boolean, mo
     }
 }
 
-/** The white disc with expanding rings shown once aligned. */
+/** The white disc with the Kaaba and expanding rings, shown once aligned. */
 @Composable
 private fun AlignedDisc(diameter: Dp, modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "disc")
@@ -141,6 +145,14 @@ private fun AlignedDisc(diameter: Dp, modifier: Modifier = Modifier) {
                 .size(diameter)
                 .shadow(20.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.15f), spotColor = Color.Black.copy(alpha = 0.15f))
                 .background(Color.White, CircleShape),
+        )
+        Image(
+            painterResource(R.drawable.illustration_kaaba),
+            contentDescription = null,
+            modifier = Modifier
+                .size(diameter * 0.62f)
+                // The drawing's shadow sits low, so nudge it up to look centred.
+                .offset(y = -diameter * 0.02f),
         )
     }
 }

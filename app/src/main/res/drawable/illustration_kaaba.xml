@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Kaaba, shown on the Qibla screen once you face it. Seen from the left, so the
+     door wall faces you and the Black Stone shows in its silver frame on the corner.
+     Converted from design/illustrations/Kaaba.svg in the iOS repo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group android:pivotX="60" android:pivotY="108" android:scaleY="0.125">
+        <path android:pathData="M20,108 a40,40 0 1 0 80,0 a40,40 0 1 0 -80,0 Z">
+            <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="60" android:centerY="108" android:gradientRadius="40" android:startColor="#47000000" android:endColor="#00000000"/></aapt:attr>
+        </path>
+    </group>
+    <path android:pathData="M20,26 L44,36 L44,104 L20,94 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="26" android:endX="0" android:endY="104" android:startColor="#FF1B1B1B" android:endColor="#FF050505"/></aapt:attr>
+    </path>
+    <path android:pathData="M44,36 L100,36 L100,104 L44,104 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="36" android:endX="0" android:endY="104" android:startColor="#FF2E2E2E" android:endColor="#FF0B0B0B"/></aapt:attr>
+    </path>
+    <path android:pathData="M20,26 L76,26 L100,36 L44,36 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="20" android:startY="0" android:endX="100" android:endY="0" android:startColor="#FF4A4A4A" android:endColor="#FF2A2A2A"/></aapt:attr>
+    </path>
+    <path android:pathData="M20,38 L44,48 L44,57 L20,47 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="38" android:endX="0" android:endY="57" android:startColor="#FFD9B456" android:endColor="#FF8E6312"/></aapt:attr>
+    </path>
+    <path android:pathData="M44,48 h56 v9 h-56 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="48" android:endX="0" android:endY="57" android:startColor="#FFF6D77A" android:endColor="#FFC08A1E"/></aapt:attr>
+    </path>
+    <path android:pathData="M49,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M55,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M61,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M67,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M73,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M79,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M85,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M91,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M97,51 h1.5 a1,1 0 0 1 1,1 v1 a1,1 0 0 1 -1,1 h-1.5 a1,1 0 0 1 -1,-1 v-1 a1,1 0 0 1 1,-1 Z" android:fillColor="#8E5F10" android:fillAlpha="0.45"/>
+    <path android:pathData="M24.0,40.2 L27.5,41.6 L27.5,44.6 L24.0,43.2 Z" android:fillColor="#5E3F08" android:fillAlpha="0.45"/>
+    <path android:pathData="M30.5,42.9 L34.0,44.3 L34.0,47.3 L30.5,45.9 Z" android:fillColor="#5E3F08" android:fillAlpha="0.45"/>
+    <path android:pathData="M37.0,45.6 L40.5,47.0 L40.5,50.0 L37.0,48.6 Z" android:fillColor="#5E3F08" android:fillAlpha="0.45"/>
+    <path android:pathData="M53,62 h9 a2,2 0 0 1 2,2 v24 a2,2 0 0 1 -2,2 h-9 a2,2 0 0 1 -2,-2 v-24 a2,2 0 0 1 2,-2 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="62" android:endX="0" android:endY="90" android:startColor="#FFF3CF6A" android:endColor="#FFA9740F"/></aapt:attr>
+    </path>
+    <path android:pathData="M54.7,65 h5.6 a1.2,1.2 0 0 1 1.2,1.2 v19.6 a1.2,1.2 0 0 1 -1.2,1.2 h-5.6 a1.2,1.2 0 0 1 -1.2,-1.2 v-19.6 a1.2,1.2 0 0 1 1.2,-1.2 Z" android:strokeColor="#8E5F10" android:strokeAlpha="0.55" android:strokeWidth="1"/>
+    <path android:pathData="M57.5,65 L57.5,87" android:strokeColor="#8E5F10" android:strokeAlpha="0.55" android:strokeWidth="1"/>
+    <path android:pathData="M40.4,83 a3.6,4.8 0 1 0 7.2,0 a3.6,4.8 0 1 0 -7.2,0 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="40.4" android:startY="78.2" android:endX="47.6" android:endY="87.8" android:startColor="#FFF4F6F8" android:endColor="#FF9AA3AD"/></aapt:attr>
+    </path>
+    <path android:pathData="M42,83.4 a2,2.9 0 1 0 4,0 a2,2.9 0 1 0 -4,0 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="43.6" android:centerY="82.53" android:gradientRadius="3.4" android:startColor="#FF5A4A44" android:endColor="#FF1C1412"/></aapt:attr>
+    </path>
+    <path android:pathData="M46,38 L98,38" android:strokeColor="#FFFFFF" android:strokeAlpha="0.18" android:strokeWidth="1.5" android:strokeLineCap="round"/>
+</vector>
