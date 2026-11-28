@@ -57,7 +57,7 @@ app/
   - navigation is hidden while Qibla is open
 - `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
 - Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
-- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]` or `qibla` (opens Home › Explore › Qibla).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
 
@@ -112,6 +112,7 @@ Examples:
 
 - `TasbihScreen` owns animation and gesture presentation; `TasbihViewModel` owns counting, phrase state and completion. View models cannot hold a `View`, so actions return which haptic to play and the screen plays it.
 - In focus mode, `RakaatViewModel` decides when the counting screen fades to black (3 s after starting, 8 s after a touch) and `RakaatScreen` draws it: the chrome fades out around the count, the display dims and the system bars hide, and all of it is undone when it wakes or the screen closes. The phone lies face up on the mat, so it plays no haptics for rakaat or tashahhud.
+- Focus mode is one setting (`Storage.Key.rakaatFocusScreen`) with two switches: on the Rakaat setup screen and under Rakaat Counter in Settings. `SettingsViewModel` writes it to `Storage`, and `RakaatViewModel` listens for that preference changing, so a change in Settings shows at once on a counter screen open behind it.
 - `SurahDetailScreen` switches between the list reader and `MushafScreen` based on `ReadingPreferences.readingMode`.
 
 ## Shared
