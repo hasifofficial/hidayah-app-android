@@ -223,7 +223,7 @@ private fun TabContent(tab: AppTab) {
             entry<AppRoute.Tasbih> { TasbihScreen(onOpenSettings = openSettings, onBack = back) }
             entry<AppRoute.Qibla> { QiblaScreen(onBack = back) }
             entry<AppRoute.QadaFasting> { QadaFastingScreen(onOpenSettings = openSettings, onBack = back) }
-            entry<AppRoute.Rakaat> { RakaatScreen(onBack = back, onOpenTasbih = { router.push(AppRoute.Tasbih) }) }
+            entry<AppRoute.Rakaat> { RakaatScreen(onBack = back, onOpenTasbih = { router.push(AppRoute.Tasbih) }, onOpenSettings = openSettings) }
             entry<AppRoute.SurahDetail> { key ->
                 SurahDetailScreen(
                     surahNumber = key.surahNumber,

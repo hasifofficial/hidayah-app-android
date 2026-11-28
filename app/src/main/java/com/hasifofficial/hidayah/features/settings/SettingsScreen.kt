@@ -177,6 +177,16 @@ fun SettingsScreen(
                     )
                 }
 
+                item { SettingsSectionHeader(stringResource(R.string.setting_rakaat_section_title)) }
+                item {
+                    SettingsToggleRow(
+                        icon = "moon",
+                        title = stringResource(R.string.setting_rakaat_focus_title),
+                        checked = viewModel.rakaatFocusMode,
+                        onCheckedChange = viewModel::updateRakaatFocusMode,
+                    )
+                }
+
                 item { SettingsSectionHeader(stringResource(R.string.setting_widgets_section_title)) }
                 item {
                     SettingsActionRow(

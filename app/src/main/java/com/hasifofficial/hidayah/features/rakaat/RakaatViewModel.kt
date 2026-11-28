@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.features.rakaat
 
+import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,6 +31,17 @@ class RakaatViewModel(
     /** Fades the counting screen to black with only the count while you pray, and dims the display. On OLED screens black pixels are off. */
     var usesFocusScreen by mutableStateOf(storage.getBoolean(Storage.Key.rakaatFocusScreen, true))
         private set
+
+    /** Keeps [usesFocusScreen] in step when Settings changes the same setting. */
+    private val focusListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key != Storage.Key.rakaatFocusScreen.name) return@OnSharedPreferenceChangeListener
+        val value = storage.getBoolean(Storage.Key.rakaatFocusScreen, true)
+        if (value != usesFocusScreen) updateUsesFocusScreen(value)
+    }
+
+    init {
+        storage.prefs.registerOnSharedPreferenceChangeListener(focusListener)
+    }
 
     var phase by mutableStateOf(Phase.SETUP)
         private set
@@ -173,6 +185,7 @@ class RakaatViewModel(
     }
 
     override fun onCleared() {
+        storage.prefs.unregisterOnSharedPreferenceChangeListener(focusListener)
         sensor.stop()
     }
 

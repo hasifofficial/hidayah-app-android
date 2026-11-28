@@ -29,6 +29,10 @@ object Illustration {
      */
     @DrawableRes val rakaatPlacement = R.drawable.illustration_rakaat_placement
     @DrawableRes val rakaatSujood = R.drawable.illustration_rakaat_sujood
+
+    /** Rakaat counter setup rows: the placement guide and focus mode. */
+    @DrawableRes val rakaatPhone = R.drawable.illustration_rakaat_phone
+    @DrawableRes val rakaatFocus = R.drawable.illustration_rakaat_focus
     @DrawableRes val tracker = R.drawable.illustration_tracker
     @DrawableRes val qada = R.drawable.illustration_qada
 
