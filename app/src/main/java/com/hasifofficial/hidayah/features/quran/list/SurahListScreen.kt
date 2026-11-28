@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
+import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurahNumbers
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahRow
 import com.hasifofficial.hidayah.features.quran.components.QuranEmptyState
 import com.hasifofficial.hidayah.features.quran.components.QuranListLoadingState
@@ -126,6 +127,7 @@ fun SurahListScreen(
 @Composable
 private fun SurahGrid(viewModel: SurahListViewModel, onSelect: (SurahListResponse, Int) -> Unit) {
     val surahs = viewModel.surahs
+    val quickAccessNumbers = LocalQuickAccessSurahNumbers.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // One centred column on every screen size, like the other lists. The grid itself spans the
         // screen and centres the column with side padding, so Quick Access can scroll into that space.
@@ -136,7 +138,7 @@ private fun SurahGrid(viewModel: SurahListViewModel, onSelect: (SurahListRespons
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = side, end = side, top = 8.dp, bottom = 32.dp),
         ) {
-            val quick = viewModel.quickAccessSurahs
+            val quick = viewModel.quickAccessSurahs(quickAccessNumbers)
             if (quick.isNotEmpty()) {
                 item(key = "quick", span = { GridItemSpan(maxLineSpan) }) {
                     QuickAccessSection(

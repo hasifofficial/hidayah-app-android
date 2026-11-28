@@ -26,6 +26,7 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         whatsNewLastSeenVersion,
         rakaatLastPrayer,
         rakaatFocusScreen,
+        featureFlagConfig,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)

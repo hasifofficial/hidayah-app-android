@@ -2,6 +2,7 @@ package com.hasifofficial.hidayah.app.navigation
 
 import android.net.Uri
 import android.util.Log
+import com.hasifofficial.hidayah.features.explore.AppFeature
 
 /**
  * Maps `hidayahapp://inAppDeeplink/...` links to router destinations:
@@ -16,6 +17,16 @@ class DeeplinkManager(private val router: AppRouter) {
         data class Mathurat(val order: Int?) : DeepLink
         data object Qibla : DeepLink
         data object Qada : DeepLink
+
+        /** The main feature the link opens. */
+        val feature: AppFeature
+            get() = when (this) {
+                Quran, is QuranDetail, Bookmark -> AppFeature.QURAN
+                Tracker -> AppFeature.TRACKER
+                is Mathurat -> AppFeature.MATHURAT
+                Qibla -> AppFeature.QIBLA
+                Qada -> AppFeature.QADA
+            }
 
         companion object {
             fun build(uri: Uri): DeepLink? {
@@ -38,6 +49,11 @@ class DeeplinkManager(private val router: AppRouter) {
     fun handleDeepLink(uri: Uri): Boolean {
         val link = DeepLink.build(uri) ?: run {
             Log.w("DeeplinkManager", "Could not parse $uri")
+            return false
+        }
+        // A feature turned off by its flag can't be opened from a link either, such as an old notification.
+        if (!router.availability.isEnabled(link.feature)) {
+            Log.w("DeeplinkManager", "Ignored $uri: ${link.feature} is turned off")
             return false
         }
         router.settingsPresented = false

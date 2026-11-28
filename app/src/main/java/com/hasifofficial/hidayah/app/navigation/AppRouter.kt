@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.featureflags.FeatureAvailability
 import com.hasifofficial.hidayah.features.explore.AppFeature
 
 enum class AppTab(@StringRes val titleRes: Int, val icon: String, val selectedIcon: String, val root: AppRoute) {
@@ -71,6 +72,10 @@ class AppRouter {
     var whatsNewPresented by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
 
+    /** The features the feature flags leave on. Opening a feature that is off does nothing. */
+    var availability by mutableStateOf(FeatureAvailability.ALL)
+        private set
+
     val currentStack: SnapshotStateList<AppRoute> get() = stacks.getValue(selectedTab)
 
     /** Selecting the current tab again pops it to its root, as Android users expect. */
@@ -101,10 +106,30 @@ class AppRouter {
 
     /** Opens a feature from Explore or the Home shortcuts: screens push, tab features switch tab. */
     fun open(feature: AppFeature) {
+        if (!availability.isEnabled(feature)) return
         when (val d = feature.destination) {
             is AppFeature.Destination.Route -> push(d.route)
             is AppFeature.Destination.Tab -> selectTab(d.tab)
         }
+    }
+
+    /**
+     * Applies new feature flags: closes screens of features turned off (in every tab and in
+     * Settings), and leaves a tab that is now hidden for Home.
+     */
+    fun apply(availability: FeatureAvailability) {
+        if (availability == this.availability) return
+        this.availability = availability
+
+        for (stack in stacks.values) {
+            val allowed = availability.allowedPrefix(stack)
+            while (stack.size > allowed.size) stack.removeAt(stack.lastIndex)
+        }
+        val allowedSettings = settingsStack.takeWhile(availability::allows)
+        while (settingsStack.size > allowedSettings.size) settingsStack.removeAt(settingsStack.lastIndex)
+
+        if (!availability.isEnabled(AppFeature.MATHURAT)) mathuratFocusOrder = null
+        if (!availability.isVisible(selectedTab)) selectedTab = AppTab.HOME
     }
 
     private fun replace(tab: AppTab, path: List<AppRoute>) {

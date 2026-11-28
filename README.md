@@ -59,3 +59,12 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```sh
 adb shell am start -a android.intent.action.VIEW -d "hidayahapp://inAppDeeplink/quran/18"
 ```
+
+A feature turned off by its remote flag ignores its links.
+
+## Feature flags
+
+The app reads remote flags from `https://hidayah.hasifofficial.com/experiments/config.json` on
+launch and whenever it returns to the foreground, and keeps the last good file for offline use.
+They can hide a main feature, set the Quran Quick Access surahs and replace the What's New pages.
+See [ARCHITECTURE.md](ARCHITECTURE.md#feature-flags) for the file format.
