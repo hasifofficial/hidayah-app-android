@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.fasting.RamadanCalendar
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.features.tracker.components.TrackerDateText
 import com.hasifofficial.hidayah.shared.services.reflection.PartOfDay
@@ -38,6 +39,9 @@ class HomeViewModel(
     val gregorianDate: String get() = HomeDateFormatter.gregorian(today.toLocalDate())
 
     val hijriDate: String get() = HomeDateFormatter.hijri(today.toLocalDate())
+
+    /** Days until the next Ramadan, for the Qada card's deadline pill. */
+    val daysUntilRamadan: Int? get() = RamadanCalendar.daysUntilNextRamadan(today.toLocalDate())
 
     val completedCount: Int get() = taskManager.tasks.count { it.isCompleted }
 

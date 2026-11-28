@@ -5,7 +5,7 @@ import android.util.Log
 
 /**
  * Maps `hidayahapp://inAppDeeplink/...` links to router destinations:
- * `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]` or `qibla`.
+ * `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `qibla` or `qada`.
  */
 class DeeplinkManager(private val router: AppRouter) {
     sealed interface DeepLink {
@@ -15,6 +15,7 @@ class DeeplinkManager(private val router: AppRouter) {
         data object Tracker : DeepLink
         data class Mathurat(val order: Int?) : DeepLink
         data object Qibla : DeepLink
+        data object Qada : DeepLink
 
         companion object {
             fun build(uri: Uri): DeepLink? {
@@ -27,6 +28,7 @@ class DeeplinkManager(private val router: AppRouter) {
                     "tracker" -> Tracker
                     "mathurat" -> Mathurat(parts.getOrNull(1)?.toIntOrNull())
                     "qibla" -> Qibla
+                    "qada" -> Qada
                     else -> null
                 }
             }
@@ -45,6 +47,7 @@ class DeeplinkManager(private val router: AppRouter) {
             DeepLink.Tracker -> { router.popToRoot(AppTab.TRACKER); router.selectTab(AppTab.TRACKER) }
             is DeepLink.Mathurat -> router.openMathurat(link.order)
             DeepLink.Qibla -> router.openHome(listOf(AppRoute.Explore, AppRoute.Qibla))
+            DeepLink.Qada -> router.openHome(listOf(AppRoute.Explore, AppRoute.QadaFasting))
             is DeepLink.QuranDetail -> router.openReading(
                 listOf(AppRoute.QuranList, AppRoute.SurahDetail(link.surahNumber, null, link.ayahNumber)),
             )

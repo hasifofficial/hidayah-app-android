@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.shared.ui.cards.FeatureCard
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
+import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -29,7 +30,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExploreScreen(
-    onOpenFeature: (AppFeature) -> Unit, onBack: () -> Unit,
+    onOpenFeature: (AppFeature) -> Unit, onOpenSettings: () -> Unit, onBack: () -> Unit,
 ) {
     val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -41,6 +42,7 @@ fun ExploreScreen(
                 onBack = onBack,
                 large = true,
                 scrollBehavior = topBarBehavior,
+                actions = { SettingsButton(onOpenSettings) },
             )
         },
     ) { padding ->

@@ -37,6 +37,7 @@ import com.hasifofficial.hidayah.app.navigation.SettingsRoute
 import com.hasifofficial.hidayah.features.explore.ExploreScreen
 import com.hasifofficial.hidayah.features.home.HomeScreen
 import com.hasifofficial.hidayah.features.mathurat.MathuratScreen
+import com.hasifofficial.hidayah.features.qada.QadaFastingScreen
 import com.hasifofficial.hidayah.features.qibla.QiblaScreen
 import com.hasifofficial.hidayah.features.rakaat.RakaatScreen
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkListScreen
@@ -175,6 +176,7 @@ private fun TabContent(tab: AppTab) {
                     onOpenBookmarks = { router.push(AppRoute.BookmarkList) },
                     onSelectSurah = openSurah,
                     onOpenSettings = openSettings,
+                    onOpenQada = { router.push(AppRoute.QadaFasting) },
                 )
             }
             entry<AppRoute.Reading> {
@@ -199,7 +201,9 @@ private fun TabContent(tab: AppTab) {
                     onOpenSettings = openSettings,
                 )
             }
-            entry<AppRoute.Explore> { ExploreScreen(onOpenFeature = { router.open(it) }, onBack = back) }
+            entry<AppRoute.Explore> {
+                ExploreScreen(onOpenFeature = { router.open(it) }, onOpenSettings = openSettings, onBack = back)
+            }
             entry<AppRoute.QuranList> {
                 SurahListScreen(
                     onSelectSurah = { number, title -> openSurah(number, title, null) },
@@ -218,6 +222,7 @@ private fun TabContent(tab: AppTab) {
             }
             entry<AppRoute.Tasbih> { TasbihScreen(onOpenSettings = openSettings, onBack = back) }
             entry<AppRoute.Qibla> { QiblaScreen(onBack = back) }
+            entry<AppRoute.QadaFasting> { QadaFastingScreen(onOpenSettings = openSettings, onBack = back) }
             entry<AppRoute.Rakaat> { RakaatScreen(onBack = back, onOpenTasbih = { router.push(AppRoute.Tasbih) }) }
             entry<AppRoute.SurahDetail> { key ->
                 SurahDetailScreen(

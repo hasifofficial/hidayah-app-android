@@ -6,6 +6,7 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.navigation.AppRouter
 import com.hasifofficial.hidayah.app.navigation.DeeplinkManager
 import com.hasifofficial.hidayah.core.diagnostics.CrashReporting
+import com.hasifofficial.hidayah.core.fasting.QadaFastingManager
 import com.hasifofficial.hidayah.core.models.NotificationIdentifier
 import com.hasifofficial.hidayah.core.networking.ApiClient
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
@@ -33,6 +34,7 @@ class AppContainer(val context: Context) {
     val notificationCenter: NotificationScheduling = AndroidNotificationScheduler(context)
     val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)
     val taskManager = TaskManager(store, trackerScheduler, storage)
+    val qadaManager = QadaFastingManager(store)
     val widgetRefresher = WidgetRefresher(context, dayStartMinutes = { taskManager.dayStartMinutes })
 
     val apiClient = ApiClient()

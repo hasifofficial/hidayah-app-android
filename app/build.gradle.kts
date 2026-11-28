@@ -52,6 +52,11 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        // Robolectric reads the real strings and runs Room on the JVM.
+        unitTests.isIncludeAndroidResources = true
+    }
+
     androidResources {
         // Mushaf pages are already-compressed PNGs.
         noCompress += "png"
@@ -100,4 +105,8 @@ dependencies {
 
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

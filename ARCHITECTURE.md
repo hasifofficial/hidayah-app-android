@@ -73,6 +73,7 @@ core/
   mushaf/          MushafLoading, AssetMushafLoader
   qibla/           QiblaMath, QiblaSensing, AndroidQiblaSensor
   rakaat/          RakaatPrayer, RakaatCounter, ProximitySensing, AndroidProximitySensor
+  fasting/         QadaFastingManager, QadaStore, RamadanCalendar
 ```
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler, preferences and clock (`now: () -> LocalDateTime`) through its constructor. Its state (`tasks`, `customCategories`, `history`, `activeDayKey`, `dayStartMinutes`) is Compose snapshot state, so screens that read it recompose when it changes. It is main-thread only.
@@ -84,11 +85,12 @@ core/
 - `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
 - `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
+- `QadaFastingManager` is the Qada fasting facade, one per process in `AppContainer`, shared by the Qada screen and Home. Its `ledger` (`QadaLedger`: days owed per Hijri year and the fasts kept) is Compose snapshot state. A new fast counts against the oldest Ramadan still owed. It reads and writes through `QadaStore`, which `HidayahStore` implements. `RamadanCalendar` answers the Hijri questions (latest Ramadan, days until the next) with java.time's Umm al-Qura chronology, which covers 1300–1600 AH.
 - Models are plain Kotlin types with no Compose or Android UI dependencies.
 
 ## Features
 
-One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tasbih`, `qibla`, `rakaat`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
+One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tasbih`, `qibla`, `rakaat`, `qada`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
 
 ### MVVM rules
 
@@ -151,7 +153,7 @@ Every screen must work from 360dp phones to large tablets, in portrait and lands
 
 ## Persistence
 
-- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in four tables: `tasks`, `categories`, `days` and `bookmarks`.
+- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in six tables: `tasks`, `categories`, `days`, `bookmarks`, and the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration). Resetting the tracker leaves bookmarks and the Qada ledger alone.
 - `days` keeps each day's counts in columns and the full `TrackerDayRecord` (with task snapshots) as JSON in `payload`. Startup loads only the counts.
 - **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts, the last seen What's New version.
 - `HidayahStore` runs all database work in order on one background thread. Reads wait for it and writes are queued, so a read always sees earlier writes and the database is never touched on the main thread. Room keeps its own internal executors; do not pass the store's executor to Room (that deadlocks).
@@ -166,6 +168,8 @@ Every schema version is exported to `app/schemas/` and committed. Before changin
 3. Add a `Migration` (or `AutoMigration`) from the previous version to the database builder in `HidayahStore`.
 
 Changing an entity without a new version makes existing databases fail to open.
+
+`HidayahStoreQadaTest` writes a database exactly as version 1 shipped (from `1.json`) and checks that tracker tasks, history and bookmarks survive opening it. Add the same kind of test for each new version.
 
 ### When the store cannot open
 
@@ -214,7 +218,7 @@ widget/
 ## Localization
 
 - UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `whats_new_`, `widget_`).
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `qada_`, `whats_new_`, `widget_`).
 - Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
 - Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
 - Arabic Quran/dhikr content, user-created names and numeric values are data, not UI chrome.

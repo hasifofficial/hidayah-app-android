@@ -1,5 +1,8 @@
 package com.hasifofficial.hidayah.features.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -51,6 +54,7 @@ import com.hasifofficial.hidayah.app.root.HidayahLogo
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.home.components.HomeBookmarksEmptyState
+import com.hasifofficial.hidayah.features.home.components.HomeQadaCard
 import com.hasifofficial.hidayah.features.home.components.HomeSectionHeader
 import com.hasifofficial.hidayah.features.home.components.HomeSeeMoreCard
 import com.hasifofficial.hidayah.features.home.components.HomeShortcutRow
@@ -97,6 +101,7 @@ fun HomeScreen(
     onOpenBookmarks: () -> Unit,
     onSelectSurah: (surahNumber: Int, title: String?, bookmarkedAyah: Int?) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenQada: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val quranViewModel = rememberSurahListViewModel()
@@ -186,7 +191,7 @@ fun HomeScreen(
                     )
 
                     val todaySection = @Composable { modifier: Modifier ->
-                        TodaySection(viewModel, reflectionModel.message, onOpenTracker, modifier)
+                        TodaySection(viewModel, reflectionModel.message, onOpenTracker, onOpenQada, modifier)
                     }
                     val quickAccess = @Composable { modifier: Modifier ->
                         QuickAccessSection(
@@ -241,9 +246,11 @@ private fun TodaySection(
     viewModel: HomeViewModel,
     reflection: String?,
     onOpenTracker: () -> Unit,
+    onOpenQada: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val qadaManager = LocalAppContainer.current.qadaManager
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HomeSectionHeader(stringResource(R.string.home_today_title))
         HomeTrackerCard(
@@ -255,6 +262,14 @@ private fun TodaySection(
             reflection = reflection,
             onClick = onOpenTracker,
         )
+        // Shows under the tracker while Qada fasts are still owed.
+        AnimatedVisibility(qadaManager.ledger.totalRemaining > 0, enter = fadeIn(), exit = fadeOut()) {
+            HomeQadaCard(
+                ledger = qadaManager.ledger,
+                daysUntilRamadan = viewModel.daysUntilRamadan,
+                onClick = onOpenQada,
+            )
+        }
     }
 }
 

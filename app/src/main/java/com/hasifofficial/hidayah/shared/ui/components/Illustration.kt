@@ -30,6 +30,14 @@ object Illustration {
     @DrawableRes val rakaatPlacement = R.drawable.illustration_rakaat_placement
     @DrawableRes val rakaatSujood = R.drawable.illustration_rakaat_sujood
     @DrawableRes val tracker = R.drawable.illustration_tracker
+    @DrawableRes val qada = R.drawable.illustration_qada
+
+    /**
+     * Qada fasting Ramadan cards: a crescent while days are still owed, a full moon with a tick
+     * once they're all made up.
+     */
+    @DrawableRes val qadaMoon = R.drawable.illustration_qada_moon
+    @DrawableRes val qadaMoonFull = R.drawable.illustration_qada_moon_full
     @DrawableRes val all = R.drawable.illustration_all
 
     /** The size of an illustration in an empty state. */

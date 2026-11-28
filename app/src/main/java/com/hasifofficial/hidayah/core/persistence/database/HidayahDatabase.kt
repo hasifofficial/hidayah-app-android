@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.core.persistence.database
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -16,6 +17,11 @@ import androidx.room.Upsert
  *  2. Build, so Room exports the new schema to app/schemas/ (commit it).
  *  3. Add a Migration (or an AutoMigration) from the previous version.
  * Changing an entity without a new version makes existing databases fail to open.
+ *
+ * Versions:
+ *  1. Tracker tasks, categories, days and bookmarks.
+ *  2. Adds the Qada fasting ledger (qada_years, qada_fasts). New tables only, so the
+ *     auto-migration carries every version 1 row over as it is.
  */
 
 @Entity(tableName = "tasks", indices = [Index("sortOrder")])
@@ -64,6 +70,23 @@ data class StoredBookmark(
     val surahNumber: Int,
     val numberInSurah: Int,
     val createdAt: Long,
+)
+
+/** Ramadan days owed for one Hijri year. */
+@Entity(tableName = "qada_years")
+data class StoredQadaYear(
+    @PrimaryKey val hijriYear: Int,
+    val owedDays: Int,
+    val createdAt: Long,
+)
+
+/** One Qada fast that was kept, counted against [hijriYear]. */
+@Entity(tableName = "qada_fasts", indices = [Index("hijriYear")])
+data class StoredQadaFast(
+    @PrimaryKey val id: String,
+    /** The day the fast was kept, as `LocalDate.toEpochDay()`. */
+    val epochDay: Long,
+    val hijriYear: Int,
 )
 
 @Dao
@@ -153,17 +176,64 @@ interface BookmarkDao {
     fun count(): Int
 }
 
+/** The Qada fasting ledger. Resetting the tracker never touches these tables. */
+@Dao
+interface QadaDao {
+    @Query("SELECT * FROM qada_years ORDER BY hijriYear")
+    fun years(): List<StoredQadaYear>
+
+    @Query("SELECT * FROM qada_fasts")
+    fun fasts(): List<StoredQadaFast>
+
+    @Query("SELECT * FROM qada_years WHERE hijriYear = :hijriYear LIMIT 1")
+    fun year(hijriYear: Int): StoredQadaYear?
+
+    @Upsert
+    fun upsertYear(year: StoredQadaYear)
+
+    @Query("DELETE FROM qada_years WHERE hijriYear = :hijriYear")
+    fun deleteYearRow(hijriYear: Int)
+
+    @Query("DELETE FROM qada_fasts WHERE hijriYear = :hijriYear")
+    fun deleteFasts(hijriYear: Int)
+
+    /** Removes a Ramadan and every fast counted against it. */
+    @Transaction
+    fun deleteYear(hijriYear: Int) {
+        deleteYearRow(hijriYear)
+        deleteFasts(hijriYear)
+    }
+
+    /** Adds the Ramadan or changes its days owed, keeping when it was first added. */
+    @Transaction
+    fun saveYear(hijriYear: Int, owedDays: Int, now: Long) {
+        val createdAt = year(hijriYear)?.createdAt ?: now
+        upsertYear(StoredQadaYear(hijriYear, owedDays, createdAt))
+    }
+
+    @Upsert
+    fun insertFast(fast: StoredQadaFast)
+
+    @Query("DELETE FROM qada_fasts WHERE id = :id")
+    fun deleteFast(id: String)
+}
+
 @Database(
-    entities = [StoredTask::class, StoredCategory::class, StoredDay::class, StoredBookmark::class],
+    entities = [
+        StoredTask::class, StoredCategory::class, StoredDay::class, StoredBookmark::class,
+        StoredQadaYear::class, StoredQadaFast::class,
+    ],
     version = HidayahDatabase.VERSION,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class HidayahDatabase : RoomDatabase() {
     abstract fun trackerDao(): TrackerDao
     abstract fun bookmarkDao(): BookmarkDao
+    abstract fun qadaDao(): QadaDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val FILE_NAME = "hidayah.db"
     }
 }
