@@ -29,10 +29,11 @@ enum class FeatureFlagKey {
     quranQuickAccessSurahs,
 
     /**
-     * json: the What's New screen, `{ "version": "2.1", "pages": [ { "image", "title",
+     * json: the Android What's New screen, `{ "version": "2.1", "pages": [ { "image", "title",
      * "description", "position", "os" } ] }`. Replaces the bundled pages; `"pages": []` shows no What's New.
+     * It has its own key because Android and iOS releases are versioned separately.
      */
-    whatsNewPagesConfig,
+    androidWhatsNewPagesConfig,
 }
 
 /**
@@ -86,13 +87,9 @@ class FeatureFlags(
 
     fun json(key: String): JsonElement? = (values[key] as? FeatureFlagValue.Json)?.value
 
-    /**
-     * The What's New screen to show: the one in the config when it has one, else [bundled]
-     * without pages of features that are off. Null when no page is left.
-     */
-    fun whatsNew(bundled: WhatsNewRelease?): WhatsNewRelease? {
-        val release = WhatsNewRelease.fromConfig(json(FeatureFlagKey.whatsNewPagesConfig.name))
-            ?: bundled?.filtered(availability)
+    /** The What's New screen to show: the one in the config when it has one, else [fallback]. Null when it has no pages. */
+    fun whatsNew(fallback: WhatsNewRelease?): WhatsNewRelease? {
+        val release = WhatsNewRelease.fromConfig(json(FeatureFlagKey.androidWhatsNewPagesConfig.name)) ?: fallback
         return release?.takeIf { it.features.isNotEmpty() }
     }
 

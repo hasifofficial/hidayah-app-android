@@ -3,10 +3,9 @@ package com.hasifofficial.hidayah.features.whatsnew
 import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.hasifofficial.hidayah.BuildConfig
 import com.hasifofficial.hidayah.R
-import com.hasifofficial.hidayah.core.featureflags.FeatureAvailability
 import com.hasifofficial.hidayah.core.persistence.Storage
-import com.hasifofficial.hidayah.features.explore.AppFeature
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -34,20 +33,28 @@ class WhatsNewReleaseTest {
         get() = features.map { (it.title as WhatsNewText.Config).value }
 
     @Test
-    fun filtered_should_dropPagesOfDisabledFeatures() {
-        // Arrange
-        val availability = FeatureAvailability(setOf(AppFeature.QADA, AppFeature.QURAN))
-
+    fun current_should_beOnePerformancePage_versionedWithTheApp() {
         // Act
-        val filtered = WhatsNewRelease.current.filtered(availability)
+        val release = WhatsNewRelease.current
 
         // Assert
-        val illustrations = filtered.features.map { it.illustration }
-        assertEquals(WhatsNewRelease.current.features.size - 2, filtered.features.size)
-        assertFalse(R.drawable.whats_new_qada in illustrations)
-        assertFalse(R.drawable.whats_new_mushaf in illustrations)
-        assertTrue(R.drawable.whats_new_refresh in illustrations)
-        assertTrue(R.drawable.whats_new_widgets in illustrations)
+        assertEquals(BuildConfig.VERSION_NAME, release.version)
+        assertEquals(listOf(R.drawable.whats_new_performance), release.features.map { it.illustration })
+        assertEquals(WhatsNewText.Resource(R.string.whats_new_performance_title), release.features.single().title)
+    }
+
+    @Test
+    fun fromConfig_should_beNull_when_noPageCanShow() {
+        assertNull(
+            WhatsNewRelease.fromConfig(
+                config("""{ "version": "2.1", "pages": [ { "image": "WhatsNewWatch", "title": "Watch", "description": "x" } ] }"""),
+            ),
+        )
+    }
+
+    @Test
+    fun fromConfig_should_keepAnEmptyRelease_when_pagesIsEmpty() {
+        assertEquals(emptyList<WhatsNewFeature>(), WhatsNewRelease.fromConfig(config("""{ "version": "2.1", "pages": [] }"""))?.features)
     }
 
     @Test

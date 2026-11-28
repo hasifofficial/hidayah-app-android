@@ -215,7 +215,7 @@ class FeatureFlagsTest {
     }
 
     @Test
-    fun whatsNew_should_showEveryPage_when_noFlags() {
+    fun whatsNew_should_showTheFallback_when_noFlags() {
         // Arrange
         val sut = makeFlags(OfflineFeatureService())
 
@@ -233,7 +233,7 @@ class FeatureFlagsTest {
             StubFeatureService(
                 file(
                     """
-                    { "key": "whatsNewPagesConfig", "type": "json", "value": {
+                    { "key": "androidWhatsNewPagesConfig", "type": "json", "value": {
                       "version": "2.1",
                       "pages": [ { "image": "WhatsNewQada", "title": "Qada", "description": "Track fasts", "position": 1 } ]
                     } }
@@ -252,7 +252,7 @@ class FeatureFlagsTest {
     }
 
     @Test
-    fun whatsNew_should_dropBundledPagesOfDisabledFeatures_when_noConfig() = runBlocking {
+    fun whatsNew_should_showTheFallback_when_noConfig() = runBlocking {
         // Arrange
         val sut = makeFlags(StubFeatureService(file("""{ "key": "isQadaFastingEnabled", "type": "bool", "value": false }""")))
 
@@ -260,15 +260,14 @@ class FeatureFlagsTest {
         sut.refresh()
 
         // Assert
-        assertEquals("1.0", sut.whatsNew(WhatsNewRelease.current)?.version)
-        assertEquals(WhatsNewRelease.current.features.size - 1, sut.whatsNew(WhatsNewRelease.current)?.features?.size)
+        assertEquals(WhatsNewRelease.current, sut.whatsNew(WhatsNewRelease.current))
     }
 
     @Test
     fun whatsNew_should_beNull_when_configHasNoPages() = runBlocking {
         // Arrange
         val sut = makeFlags(
-            StubFeatureService(file("""{ "key": "whatsNewPagesConfig", "type": "json", "value": { "version": "2.1", "pages": [] } }""")),
+            StubFeatureService(file("""{ "key": "androidWhatsNewPagesConfig", "type": "json", "value": { "version": "2.1", "pages": [] } }""")),
         )
 
         // Act
@@ -279,13 +278,13 @@ class FeatureFlagsTest {
     }
 
     @Test
-    fun whatsNew_should_beNull_when_configHasOnlyPagesForOtherPlatforms() = runBlocking {
+    fun whatsNew_should_showTheFallback_when_noConfigPageCanShow() = runBlocking {
         // Arrange
         val sut = makeFlags(
             StubFeatureService(
                 file(
                     """
-                    { "key": "whatsNewPagesConfig", "type": "json", "value": { "version": "2.1", "pages": [
+                    { "key": "androidWhatsNewPagesConfig", "type": "json", "value": { "version": "2.1", "pages": [
                       { "image": "WhatsNewWatch", "title": "Watch", "description": "x" },
                       { "image": "WhatsNewQada", "title": "Qada", "description": "x", "os": ["ios"] }
                     ] } }
@@ -298,7 +297,7 @@ class FeatureFlagsTest {
         sut.refresh()
 
         // Assert
-        assertNull(sut.whatsNew(WhatsNewRelease.current))
+        assertEquals(WhatsNewRelease.current, sut.whatsNew(WhatsNewRelease.current))
     }
 
     @Test
@@ -315,13 +314,28 @@ class FeatureFlagsTest {
         assertEquals(FeatureAvailability.ALL, sut.availability)
         assertEquals(listOf(18, 32, 36, 56, 67), sut.quickAccessSurahNumbers)
         assertEquals("2.0", release?.version)
-        // Pages limited to iOS, and the Watch page, are left out.
+        // Only the Android pages are used; the iOS pages (with the Watch) have their own key.
         assertEquals(
             listOf(
-                R.drawable.whats_new_mathurat, R.drawable.whats_new_tasbih, R.drawable.whats_new_tracker,
-                R.drawable.whats_new_widgets, R.drawable.whats_new_qibla, R.drawable.whats_new_qada,
+                R.drawable.whats_new_refresh, R.drawable.whats_new_mushaf, R.drawable.whats_new_mathurat,
+                R.drawable.whats_new_tasbih, R.drawable.whats_new_tracker, R.drawable.whats_new_widgets,
+                R.drawable.whats_new_qibla, R.drawable.whats_new_rakaat, R.drawable.whats_new_qada,
             ),
             release?.features?.map { it.illustration },
         )
+    }
+
+    @Test
+    fun whatsNew_should_ignoreTheIosPages() = runBlocking {
+        // Arrange: only the iOS key is in the file.
+        val sut = makeFlags(
+            StubFeatureService(file("""{ "key": "iosWhatsNewPagesConfig", "type": "json", "value": { "version": "9.0", "pages": [] } }""")),
+        )
+
+        // Act
+        sut.refresh()
+
+        // Assert: the bundled release shows.
+        assertEquals(WhatsNewRelease.current.version, sut.whatsNew(WhatsNewRelease.current)?.version)
     }
 }

@@ -214,7 +214,7 @@ The app reads remote flags from `https://hidayah.hasifofficial.com/experiments/c
   - Numbers outside 1–114, repeats and non-numbers are skipped.
   - When the flag is missing or isn't an array, `QuickAccessSurahs.defaultNumbers` is used.
   - `RootScreen` provides the list as `LocalQuickAccessSurahNumbers`. The Quick Surahs widget keeps its own list.
-- **What's New:** `whatsNewPagesConfig` (`json`) replaces the bundled pages:
+- **What's New:** `androidWhatsNewPagesConfig` (`json`) replaces the bundled pages. iOS reads its own `iosWhatsNewPagesConfig`, since the two apps version their releases separately:
   ```json
   { "version": "2.1", "pages": [
     { "image": "WhatsNewQada", "title": "…", "description": "…", "position": 1, "os": ["android"] }
@@ -226,8 +226,8 @@ The app reads remote flags from `https://hidayah.hasifofficial.com/experiments/c
   - **`position`:** sets the order. Pages without one go last.
   - **`os`:** optional. It limits a page to the listed platforms (`["android"]`, `["ios"]`, or one string). Without it, the page shows everywhere. For text that differs by platform, give each version of the page the same position and its own `os`.
   - **Skipped:** a page missing its image, title or description, or whose image isn't in this build.
-  - **Hidden:** `"pages": []`, or no page left for Android, shows no What's New, on launch or in Settings.
-  - **Fallback:** when the flag is missing, or has no `version` or `pages`, the bundled `WhatsNewRelease.current` shows without pages of features that are off.
+  - **Hidden:** `"pages": []` shows no What's New, on launch or in Settings.
+  - **Fallback:** `WhatsNewRelease.current`, a single "Faster and More Reliable" page (`whats_new_performance`) versioned with the app's `versionName`, so it shows once per update. It's used when the flag is missing, has no `version` or `pages`, or none of its pages can show. The feature pages' illustrations and strings stay in the app for the config to use.
   - **Launch:** `RootScreen` waits for the first flags download of the process (10 s timeout) before showing What's New. `LocalWhatsNewRelease` gives Settings the same release.
 - **Not covered by flags:** widgets and scheduled notifications. A widget or notification that links to a feature that is off opens nothing.
 

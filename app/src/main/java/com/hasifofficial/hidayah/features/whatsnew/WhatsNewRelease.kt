@@ -3,13 +3,12 @@ package com.hasifofficial.hidayah.features.whatsnew
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.compositionLocalOf
+import com.hasifofficial.hidayah.BuildConfig
 import com.hasifofficial.hidayah.R
-import com.hasifofficial.hidayah.core.featureflags.FeatureAvailability
 import com.hasifofficial.hidayah.core.featureflags.FeatureFlagConfig
 import com.hasifofficial.hidayah.core.featureflags.numberOrNull
 import com.hasifofficial.hidayah.core.featureflags.toWholeInt
 import com.hasifofficial.hidayah.core.persistence.Storage
-import com.hasifofficial.hidayah.features.explore.AppFeature
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -29,15 +28,12 @@ data class WhatsNewFeature(
     @DrawableRes val illustration: Int,
     val title: WhatsNewText,
     val body: WhatsNewText,
-    /** The main feature the page shows. The page hides while that feature is turned off. */
-    val feature: AppFeature? = null,
 ) {
     constructor(
         @DrawableRes illustration: Int,
         @StringRes titleRes: Int,
         @StringRes bodyRes: Int,
-        feature: AppFeature? = null,
-    ) : this(illustration, WhatsNewText.Resource(titleRes), WhatsNewText.Resource(bodyRes), feature)
+    ) : this(illustration, WhatsNewText.Resource(titleRes), WhatsNewText.Resource(bodyRes))
 }
 
 /**
@@ -53,28 +49,20 @@ data class WhatsNewRelease(
 
     fun markSeen(storage: Storage) = storage.putString(Storage.Key.whatsNewLastSeenVersion, version)
 
-    /** This release without the pages of features that are turned off. */
-    fun filtered(availability: FeatureAvailability): WhatsNewRelease =
-        copy(features = features.filter { page -> page.feature?.let(availability::isEnabled) ?: true })
-
     companion object {
+        /**
+         * Shown when the config has no usable `androidWhatsNewPagesConfig`: one general
+         * "performance and bug fixes" page, once per app version.
+         */
         val current = WhatsNewRelease(
-            version = "1.0",
+            version = BuildConfig.VERSION_NAME,
             features = listOf(
-                WhatsNewFeature(R.drawable.whats_new_refresh, R.string.whats_new_android_title, R.string.whats_new_android_body),
-                WhatsNewFeature(R.drawable.whats_new_mushaf, R.string.whats_new_mushaf_title, R.string.whats_new_mushaf_body, AppFeature.QURAN),
-                WhatsNewFeature(R.drawable.whats_new_mathurat, R.string.whats_new_mathurat_title, R.string.whats_new_mathurat_body, AppFeature.MATHURAT),
-                WhatsNewFeature(R.drawable.whats_new_tasbih, R.string.whats_new_tasbih_title, R.string.whats_new_tasbih_body, AppFeature.TASBIH),
-                WhatsNewFeature(R.drawable.whats_new_tracker, R.string.whats_new_tracker_title, R.string.whats_new_tracker_body, AppFeature.TRACKER),
-                WhatsNewFeature(R.drawable.whats_new_widgets, R.string.whats_new_widgets_title, R.string.whats_new_widgets_body),
-                WhatsNewFeature(R.drawable.whats_new_qibla, R.string.whats_new_qibla_title, R.string.whats_new_qibla_body, AppFeature.QIBLA),
-                WhatsNewFeature(R.drawable.whats_new_rakaat, R.string.whats_new_rakaat_title, R.string.whats_new_rakaat_body, AppFeature.RAKAAT),
-                WhatsNewFeature(R.drawable.whats_new_qada, R.string.whats_new_qada_title, R.string.whats_new_qada_body, AppFeature.QADA),
+                WhatsNewFeature(R.drawable.whats_new_performance, R.string.whats_new_performance_title, R.string.whats_new_performance_body),
             ),
         )
 
         /**
-         * The release described by the `whatsNewPagesConfig` feature flag:
+         * The release described by the `androidWhatsNewPagesConfig` feature flag:
          *
          * ```
          * { "version": "2.1",
@@ -82,8 +70,9 @@ data class WhatsNewRelease(
          *                "position": 1, "os": ["android"] } ] }
          * ```
          *
-         * Null when the flag is missing, isn't an object, or has no `version` or `pages`, so the
-         * bundled release is used. Pages are sorted by `position` (pages without one go last, in
+         * Null, so the fallback page is used, when the flag is missing, isn't an object, has no
+         * `version` or `pages`, or lists pages none of which can show. `"pages": []` is kept as an
+         * empty release: no What's New. Pages are sorted by `position` (pages without one go last, in
          * file order). `os` (an array, or one string) limits a page to those platforms; without it
          * the page shows everywhere. A page is also skipped when it is missing its image, title or
          * description, or when its image isn't in this build (see [WhatsNewImages]).
@@ -106,6 +95,8 @@ data class WhatsNewRelease(
                 val position = page["position"]?.numberOrNull()?.toWholeInt() ?: Int.MAX_VALUE
                 Triple(position, offset, WhatsNewFeature(illustration, WhatsNewText.Config(title), WhatsNewText.Config(description)))
             }
+
+            if (pages.isEmpty() && items.isNotEmpty()) return null
 
             return WhatsNewRelease(
                 version = version,
@@ -149,6 +140,7 @@ object WhatsNewImages {
         "whats_new_qibla" -> R.drawable.whats_new_qibla
         "whats_new_rakaat" -> R.drawable.whats_new_rakaat
         "whats_new_qada" -> R.drawable.whats_new_qada
+        "whats_new_performance" -> R.drawable.whats_new_performance
         else -> null
     }
 
@@ -190,6 +182,8 @@ fun whatsNewStringResource(name: String): Int? = when (name) {
     "whats_new_rakaat_body" -> R.string.whats_new_rakaat_body
     "whats_new_qada_title" -> R.string.whats_new_qada_title
     "whats_new_qada_body" -> R.string.whats_new_qada_body
+    "whats_new_performance_title" -> R.string.whats_new_performance_title
+    "whats_new_performance_body" -> R.string.whats_new_performance_body
     else -> null
 }
 
