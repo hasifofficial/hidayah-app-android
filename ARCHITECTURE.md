@@ -47,15 +47,14 @@ app/
   root/             RootScreen, Settings and What's New dialogs, HidayahLogo
 ```
 
-- `HidayahApplication` creates one `AppContainer` per process, restores notification schedules and refreshes the feature flags whenever the app comes to the foreground (`ProcessLifecycleOwner`).
-- `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `FeatureFlags`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
+- `HidayahApplication` creates one `AppContainer` per process, and restores notification schedules.
+- `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
 - `MainActivity` hosts Compose, installs the splash screen, asks for notification permission (only on a fresh start and only while not granted, never when a fold, unfold or rotation recreates it) and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
 - `RootScreen` owns adaptive navigation with `NavigationSuiteScaffold`:
   - bottom bar under 600dp wide
   - navigation rail from 600dp
   - sidebar drawer with the logo from 840dp
   - navigation is hidden while Qibla is open
-  - tabs whose features are turned off are left out (see Feature flags)
 - `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
 - Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
 - `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
@@ -64,10 +63,9 @@ app/
 
 ```
 core/
-  models/          Category, TaskDetails, NotificationIdentifier, quran/, tracker/, featureflags/
-  networking/      ApiClient, Endpoint, RequestError, SurahService, SurahCatalog, FeatureService
+  models/          Category, TaskDetails, NotificationIdentifier, quran/, tracker/
+  networking/      ApiClient, Endpoint, RequestError, SurahService, SurahCatalog
   persistence/     HidayahStore, Storage, database/ (Room)
-  featureflags/    FeatureFlags, FeatureFlagConfig, FeatureAvailability
   tracker/         TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
   notifications/   NotificationScheduling, AndroidNotificationScheduler, NotificationReceiver
   diagnostics/     CrashReporting (Firebase Crashlytics)
@@ -158,7 +156,7 @@ Every screen must work from 360dp phones to large tablets, in portrait and lands
 
 - **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in six tables: `tasks`, `categories`, `days`, `bookmarks`, and the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration). Resetting the tracker leaves bookmarks and the Qada ledger alone.
 - `days` keeps each day's counts in columns and the full `TrackerDayRecord` (with task snapshots) as JSON in `payload`. Startup loads only the counts.
-- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts. The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version and the last good feature flag file.
+- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts. The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version.
 - `HidayahStore` runs all database work in order on one background thread. Reads wait for it and writes are queued, so a read always sees earlier writes and the database is never touched on the main thread. Room keeps its own internal executors; do not pass the store's executor to Room (that deadlocks).
 - No automatic destructive reset is allowed. Clearing tracker data requires an explicit user action in Tracker Settings.
 
@@ -187,49 +185,6 @@ Changing an entity without a new version makes existing databases fail to open.
 ### Legacy JSON import
 
 The first builds kept the tracker and bookmarks in `files/store/tracker.json` and `bookmarks.json`. On first open they are imported into an empty database (`LegacyJsonImport`) and renamed to `*.imported` as backups. A file that cannot be read is left in place.
-
-## Feature flags
-
-The app reads remote flags from `https://hidayah.hasifofficial.com/experiments/config.json`. `FeatureService` fetches the file through `ApiClient` (`FeatureFlagEndpoints`, which skips the HTTP cache and times out after 10 s) and decodes it into `FeatureFlagResponse`.
-
-```json
-{ "schemaVersion": 1, "updatedAt": "…", "flags": [
-  { "key": "isQuranEnabled", "type": "bool", "value": true }
-] }
-```
-
-- **Types:** `bool`, `int`, `double`, `string` or `json`. Optional per flag: `minVersion` (`{"android": "1.1"}`) and `platforms` (`{"android": {"value": false}}`). Unknown fields are ignored.
-- **Checking:** `FeatureFlagConfig.resolve` keeps the flags that apply to Android and this `versionName`.
-  - A flag is dropped, so its built-in default applies, when its type is unknown, its value doesn't match its type, or the app is older than its `minVersion.android`.
-  - A newer `schemaVersion` or a repeated key rejects the whole file.
-- **Refreshing:** `AppContainer.featureFlags` refreshes on launch and whenever the app returns to the foreground. A refresh already running is joined. It saves the last good file in `deviceStorage` (`Storage.Key.featureFlagConfig`) and uses it until a download succeeds. With neither, every feature is on. Its `values` are Compose snapshot state. Tests use a stub `FeatureServiceable` or `OfflineFeatureService`.
-- **Main features:** each `AppFeature` has a bool flag (`AppFeature.flagKey`): `isQuranEnabled`, `isMathuratEnabled`, `isTasbihEnabled`, `isQiblaEnabled`, `isRakaatTrackerEnabled`, `isQadaFastingEnabled` and `isIstiqamahTrackerEnabled`.
-  - `RootScreen` provides the result as `LocalFeatureAvailability` (all on by default).
-  - Explore, the Home shortcuts and cards, the Reading cards, Search results, the Settings sections, the navigation suite, deep links and `AppRouter.open` hide what is off.
-  - Reading and Search hide when both Quran and Al-Mathurat are off; Tracker hides with its flag.
-  - `AppRouter.apply` closes open screens of a feature turned off, in every tab and in Settings, and leaves a hidden tab for Home. `AppContainer` applies the saved flags at startup, so a link opened at launch already respects them.
-  - Turning a feature off never deletes its data. Saved Home shortcuts for it are kept.
-- **Quran Quick Access:** `quranQuickAccessSurahs` (`json`) lists the surah numbers shown on Home and the Quran list, in order, such as `[18, 36, 67]`.
-  - `[]` hides the section.
-  - Numbers outside 1–114, repeats and non-numbers are skipped.
-  - When the flag is missing or isn't an array, `QuickAccessSurahs.defaultNumbers` is used.
-  - `RootScreen` provides the list as `LocalQuickAccessSurahNumbers`. The Quick Surahs widget keeps its own list.
-- **What's New:** `androidWhatsNewPagesConfig` (`json`) replaces the bundled pages. iOS reads its own `iosWhatsNewPagesConfig`, since the two apps version their releases separately:
-  ```json
-  { "version": "2.1", "pages": [
-    { "image": "WhatsNewQada", "title": "…", "description": "…", "position": 1, "os": ["android"] }
-  ] }
-  ```
-  - **`version`:** What's New shows once per version, so a new version shows again to everyone.
-  - **`image`:** an illustration bundled in this build, by its shared name (`WhatsNewQada`) or drawable name (`whats_new_qada`). `WhatsNewImages` lists them with an explicit `when`; a page whose image isn't listed (such as `WhatsNewWatch`) is skipped, so add new illustrations to the app first.
-  - **`title` and `description`:** the text itself.
-  - **`position`:** sets the order. Pages without one go last.
-  - **`os`:** optional. It limits a page to the listed platforms (`["android"]`, `["ios"]`, or one string). Without it, the page shows everywhere. For text that differs by platform, give each version of the page the same position and its own `os`.
-  - **Skipped:** a page missing its image, title or description, or whose image isn't in this build.
-  - **Hidden:** `"pages": []` shows no What's New, on launch or in Settings.
-  - **Fallback:** `WhatsNewRelease.current`, a single "Faster and More Reliable" page (`whats_new_performance`) versioned with the app's `versionName`, so it shows once per update. It's used when the flag is missing, has no `version` or `pages`, or none of its pages can show. The feature pages' illustrations stay in the app for the config to use.
-  - **Launch:** `RootScreen` waits for the first flags download of the process (10 s timeout) before showing What's New. `LocalWhatsNewRelease` gives Settings the same release.
-- **Not covered by flags:** widgets and scheduled notifications. A widget or notification that links to a feature that is off opens nothing.
 
 ## Widgets
 
@@ -272,7 +227,7 @@ widget/
 
 ## Threading
 
-- UI state, the tracker domain and navigation are main-thread only: `TaskManager`, `AppRouter`, `SurahCatalog`, `FeatureFlags` and every view model's state.
+- UI state, the tracker domain and navigation are main-thread only: `TaskManager`, `AppRouter`, `SurahCatalog` and every view model's state.
 - `TrackerWidgetReceiver` and `TrackerWidgetRenderer` run on the main thread. Glance callbacks (`provideGlance`, for Quick Surahs) run on background threads and switch to `Dispatchers.Main` for `TaskManager`.
 - Networking and content loading run on `Dispatchers.IO` inside `suspend` functions or `withContext`.
 - Database work runs on `HidayahStore`'s single background thread (see Persistence).
@@ -286,7 +241,7 @@ There is no DI framework. `AppContainer` is the composition root: it constructs 
 
 | Permission | Why |
 |---|---|
-| `INTERNET` | Surah text, translations and recitation audio from api.alquran.cloud; the feature flag file from hidayah.hasifofficial.com |
+| `INTERNET` | Surah text, translations and recitation audio from api.alquran.cloud |
 | `POST_NOTIFICATIONS` | Al-Kahf and Istiqamah reminders (asked at launch on Android 13+ until granted; Android stops showing the prompt after two refusals) |
 | `RECEIVE_BOOT_COMPLETED` | Restore reminder schedules after a reboot |
 | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Qibla direction (asked when Qibla opens) |
@@ -311,6 +266,6 @@ Crashlytics needs `app/google-services.json` from the Firebase console, which is
 6. Inject services from `AppContainer` into the view model's constructor.
 7. Add strings under the feature prefix, in `strings_<feature>.xml` if they are new.
 8. If the feature stores user data, add Room entities following Schema versioning; small flags go in `Storage.Key`.
-9. If it is a main feature, add its `AppFeature` entry, a bool flag key in `FeatureFlagKey` and `AppFeature.flagKey`, its routes in `AppRoute.feature`, and the key to the backend file.
+9. If it is a main feature, add its `AppFeature` entry and its routes in `AppRoute.feature`.
 10. If it needs a new permission, declare it in the manifest and add it to Privacy and permissions.
 11. Check it on a phone and a tablet, in light and dark theme.
