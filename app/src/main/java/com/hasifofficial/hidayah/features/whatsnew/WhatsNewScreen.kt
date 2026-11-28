@@ -166,7 +166,7 @@ private fun FeaturePage(feature: WhatsNewFeature) {
 @Composable
 private fun WhatsNewText.resolve(): String = when (this) {
     is WhatsNewText.Resource -> stringResource(id)
-    is WhatsNewText.Config -> whatsNewStringResource(value)?.let { stringResource(it) } ?: value
+    is WhatsNewText.Config -> value
 }
 
 @Composable

@@ -9,8 +9,6 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.fasting.RamadanCalendar
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.features.tracker.components.TrackerDateText
-import com.hasifofficial.hidayah.shared.services.reflection.PartOfDay
-import com.hasifofficial.hidayah.shared.services.reflection.TrackerSnapshot
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.chrono.HijrahChronology
@@ -50,20 +48,6 @@ class HomeViewModel(
     val currentStreak: Int get() = taskManager.stats.currentStreak
 
     val level: Int get() = taskManager.stats.level
-
-    /** The tracker facts for the on-device reflection (never generated on Android). */
-    val trackerSnapshot: TrackerSnapshot
-        get() {
-            val tasks = taskManager.tasks
-            return TrackerSnapshot.of(
-                completed = tasks.count { it.isCompleted },
-                total = tasks.size,
-                remainingTasks = tasks.filter { !it.isCompleted }.map { it.name },
-                currentStreak = currentStreak,
-                level = level,
-                partOfDay = PartOfDay.current(today),
-            )
-        }
 
     fun trackerSummary(context: Context): String = HomeTrackerSummary.message(context, completedCount, totalCount)
 }

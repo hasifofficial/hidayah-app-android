@@ -4,7 +4,6 @@
     <string name="app_name">Hidayah</string>
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
-    <string name="common_save">Save</string>
     <string name="common_close">Close</string>
     <string name="notification_channel_reminders">Reminders</string>
 </resources>

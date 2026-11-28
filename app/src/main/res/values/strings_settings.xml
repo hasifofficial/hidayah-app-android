@@ -4,5 +4,4 @@
     <string name="home_shortcuts_remove_accessibility">Remove %1$s</string>
     <string name="home_shortcuts_move_up">Move up</string>
     <string name="home_shortcuts_move_down">Move down</string>
-    <string name="home_shortcuts_reorder_accessibility">Reorder %1$s</string>
 </resources>

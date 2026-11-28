@@ -19,7 +19,7 @@ import kotlinx.serialization.json.JsonPrimitive
 sealed interface WhatsNewText {
     data class Resource(@StringRes val id: Int) : WhatsNewText
 
-    /** From the config: the text itself, or the name of one of the app's `whats_new_` strings. */
+    /** From the config: the text itself. */
     data class Config(val value: String) : WhatsNewText
 }
 
@@ -156,35 +156,6 @@ object WhatsNewImages {
                 }
             }
         }
-}
-
-/**
- * The string resource a config text names, when it is one of the app's What's New strings; null
- * means the text is shown as it is. An explicit `when`, never `getIdentifier`.
- */
-@StringRes
-fun whatsNewStringResource(name: String): Int? = when (name) {
-    "whats_new_android_title" -> R.string.whats_new_android_title
-    "whats_new_android_body" -> R.string.whats_new_android_body
-    "whats_new_mushaf_title" -> R.string.whats_new_mushaf_title
-    "whats_new_mushaf_body" -> R.string.whats_new_mushaf_body
-    "whats_new_mathurat_title" -> R.string.whats_new_mathurat_title
-    "whats_new_mathurat_body" -> R.string.whats_new_mathurat_body
-    "whats_new_tasbih_title" -> R.string.whats_new_tasbih_title
-    "whats_new_tasbih_body" -> R.string.whats_new_tasbih_body
-    "whats_new_tracker_title" -> R.string.whats_new_tracker_title
-    "whats_new_tracker_body" -> R.string.whats_new_tracker_body
-    "whats_new_widgets_title" -> R.string.whats_new_widgets_title
-    "whats_new_widgets_body" -> R.string.whats_new_widgets_body
-    "whats_new_qibla_title" -> R.string.whats_new_qibla_title
-    "whats_new_qibla_body" -> R.string.whats_new_qibla_body
-    "whats_new_rakaat_title" -> R.string.whats_new_rakaat_title
-    "whats_new_rakaat_body" -> R.string.whats_new_rakaat_body
-    "whats_new_qada_title" -> R.string.whats_new_qada_title
-    "whats_new_qada_body" -> R.string.whats_new_qada_body
-    "whats_new_performance_title" -> R.string.whats_new_performance_title
-    "whats_new_performance_body" -> R.string.whats_new_performance_body
-    else -> null
 }
 
 /** The What's New release Settings offers, as the feature flags allow it; null hides the row. `RootScreen` provides it. */

@@ -75,9 +75,7 @@
     <string name="add_task_task_detail_task_name">Task Name</string>
     <string name="add_task_task_detail_category">Category</string>
     <string name="add_task_task_detail_add_task_button">Add Task</string>
-    <string name="add_task_cancel_button">Cancel</string>
     <string name="add_category_header_title">Add Category</string>
-    <string name="add_category_cancel_button">Cancel</string>
     <string name="add_category_category_detail_section_title">Category Details</string>
     <string name="add_category_category_detail_category_name">Category Name</string>
     <string name="add_category_category_detail_icon">Icon</string>
@@ -147,7 +145,6 @@
     <string name="tracker_calendar_perfect_days">Perfect days</string>
     <string name="tracker_calendar_tasks_completed">Tasks</string>
     <string name="tracker_calendar_choose_month_title">Choose Month</string>
-    <string name="tracker_calendar_month_title">Month</string>
     <string name="tracker_calendar_year_title">Year</string>
     <string name="tracker_calendar_cancel">Cancel</string>
     <string name="tracker_calendar_go">Go</string>
@@ -247,7 +244,6 @@
     <string name="add_task_task_name_placeholder">e.g. Read Quran after Fajr</string>
     <string name="add_task_task_detail_category_placeholder">Select a category</string>
     <string name="setting_manage_category_section_title">Custom Categories</string>
-    <string name="tasbih_header_title">Tasbih</string>
     <string name="tasbih_free_count">Free count</string>
     <string name="tasbih_free_count_active">Free count active</string>
     <string name="tasbih_count_of_format">of %1$d</string>
@@ -262,12 +258,10 @@
     <string name="tasbih_start_again">Start Again</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
-    <string name="common_shared_from_hidayah">Shared from Hidayah App</string>
     <string name="quran_font_size_value_format">%1$d pt</string>
     <string name="quran_revelation_makkan">Makkiyah</string>
     <string name="quran_revelation_madani">Madaniyah</string>
     <string name="quran_language_unknown">Unknown</string>
-    <string name="quran_reading_preview_translation">In the name of Allah, the Entirely Merciful, the Especially Merciful.</string>
     <string name="default_category_morning">Upon Waking Up</string>
     <string name="default_category_tahajjud">Tahajjud Companions</string>
     <string name="default_category_fajr">Fajr (Dawn Prayer)</string>
@@ -322,7 +316,6 @@
     <string name="reading_header_title">Reading</string>
     <string name="reading_quran_subtitle">The Holy Quran</string>
     <string name="reading_mathurat_subtitle">Morning and evening dhikr and wird.</string>
-    <string name="mathurat_tab_title">Mathurat</string>
     <string name="mathurat_header_title">Al-Mathurat</string>
     <string name="mathurat_time_morning">Morning</string>
     <string name="mathurat_time_evening">Evening</string>
@@ -343,17 +336,6 @@
     <string name="whats_new_next">Next</string>
     <string name="whats_new_done">Get Started</string>
     <string name="whats_new_page_format">Feature %1$d of %2$d</string>
-    <string name="whats_new_mushaf_title">Read the Mushaf</string>
-    <string name="whats_new_mathurat_title">Al-Mathurat, Morning and Evening</string>
-    <string name="whats_new_mathurat_body">Recite the morning and evening dhikr with a counter for each one, and share any of them with a tap.</string>
-    <string name="whats_new_tasbih_title">A Tasbih in Your Pocket</string>
-    <string name="whats_new_tasbih_body">Tap anywhere to count your dhikr. Choose Subhanallah, Alhamdulillah or Allahu Akbar, or count freely.</string>
-    <string name="whats_new_tracker_title">Build Your Istiqamah</string>
-    <string name="whats_new_tracker_body">Tick off your daily deeds, keep your streak going and level up. Choose when your day resets, so late-night ibadah still counts.</string>
-    <string name="whats_new_qibla_title">Find the Qibla</string>
-    <string name="whats_new_qibla_body">Face the right way for every prayer, wherever you are. Turn until the compass points to the Kaaba, and Hidayah gives a gentle tap when you\'re facing the Qibla.</string>
-    <string name="whats_new_rakaat_title">Count Your Rakaat</string>
-    <string name="whats_new_rakaat_body">No more doubt about how many rakaat you’ve prayed. Place your phone on the prayer mat and it counts each one as you make sujood, reminding you to sit for tashahhud.</string>
     <string name="setting_rakaat_section_title">Rakaat Counter</string>
     <string name="setting_rakaat_focus_title">Focus Mode</string>
     <string name="setting_whats_new_title">What’s New</string>

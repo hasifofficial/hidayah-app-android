@@ -66,8 +66,6 @@ import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurah
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahCard
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahRow
 import com.hasifofficial.hidayah.features.quran.list.rememberSurahListViewModel
-import com.hasifofficial.hidayah.shared.services.reflection.HomeReflectionModel
-import com.hasifofficial.hidayah.shared.services.reflection.TrackerReflection
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
@@ -75,7 +73,6 @@ import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.horizontalBleed
 import com.hasifofficial.hidayah.shared.ui.components.columnSideSpace
 import com.hasifofficial.hidayah.shared.ui.components.ContentMaxWidth
-import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -108,7 +105,6 @@ fun HomeScreen(
     val container = LocalAppContainer.current
     val quranViewModel = rememberSurahListViewModel()
     val bookmarkViewModel = rememberBookmarkListViewModel()
-    val reflectionModel = sharedViewModel { HomeReflectionModel(TrackerReflection.makeDefault()) }
     val viewModel = viewModel { HomeViewModel(container.taskManager) }
     val savedShortcuts by rememberHomeShortcuts(container.storage)
     val availability = LocalFeatureAvailability.current
@@ -125,8 +121,6 @@ fun HomeScreen(
         viewModel.refreshToday()
         onPauseOrDispose { }
     }
-    val snapshot = viewModel.trackerSnapshot
-    LaunchedEffect(snapshot) { reflectionModel.generate(snapshot) }
 
     val scrollBehavior = if (showsLogo) {
         TopAppBarDefaults.pinnedScrollBehavior()
@@ -202,7 +196,6 @@ fun HomeScreen(
                     if (showsTracker || showsQada) {
                         TodaySection(
                             viewModel = viewModel,
-                            reflection = reflectionModel.message,
                             showsTracker = showsTracker,
                             showsQada = showsQada,
                             onOpenTracker = onOpenTracker,
@@ -259,7 +252,6 @@ private fun DateHeader(showsGreeting: Boolean, gregorian: String, hijri: String,
 @Composable
 private fun TodaySection(
     viewModel: HomeViewModel,
-    reflection: String?,
     showsTracker: Boolean,
     showsQada: Boolean,
     onOpenTracker: () -> Unit,
@@ -277,7 +269,6 @@ private fun TodaySection(
                 streak = viewModel.currentStreak,
                 level = viewModel.level,
                 summary = viewModel.trackerSummary(context),
-                reflection = reflection,
                 onClick = onOpenTracker,
             )
         }

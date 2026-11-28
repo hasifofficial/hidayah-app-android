@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What's New wording specific to this app: a welcome page and device-neutral feature text. -->
+<!-- What's New fallback page, shown when the remote config has no Android pages. -->
 <resources>
-    <string name="whats_new_android_title">Hidayah Is Now on Android</string>
-    <string name="whats_new_android_body">The wait is over! Hidayah is now live on Android. Read the Quran, keep up your daily dhikr and build your Istiqamah, right on your phone and tablet.</string>
-    <string name="whats_new_mushaf_body">Turn the pages of a printed-style Mushaf. On tablets and foldables it opens like a book, with juz and hizb markers to guide you.</string>
-    <string name="whats_new_widgets_title">Widgets for Your Home Screen</string>
-    <string name="whats_new_widgets_body">Keep your Istiqamah Tracker progress and favourite surahs one tap away.</string>
-    <string name="whats_new_qada_title">Make Up Missed Fasts</string>
-    <string name="whats_new_qada_body">Keep track of the Ramadan fasts you owe, year by year. Log each Qada fast as you keep it and watch the moon fill up, with a reminder of how long you have until the next Ramadan.</string>
     <string name="whats_new_performance_title">Faster and More Reliable</string>
     <string name="whats_new_performance_body">This update brings performance improvements and bug fixes to make Hidayah smoother every time you open it.</string>
 </resources>

@@ -106,7 +106,7 @@ One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tas
 View model scope:
 
 - Per screen: `viewModel { XxxViewModel(...) }`. Navigation 3's view model decorator scopes it to the back-stack entry, so it is cleared when the screen is popped.
-- App-wide, for state that must survive leaving a screen or switching tabs: `sharedViewModel { ... }` (activity scope). Used by `SurahListViewModel`, `BookmarkListViewModel`, `SearchViewModel`, `MathuratViewModel`, `TasbihViewModel`, `QiblaViewModel` and `HomeReflectionModel`, each behind a `remember...ViewModel()` accessor.
+- App-wide, for state that must survive leaving a screen or switching tabs: `sharedViewModel { ... }` (activity scope). Used by `SurahListViewModel`, `BookmarkListViewModel`, `SearchViewModel`, `MathuratViewModel`, `TasbihViewModel` and `QiblaViewModel`, each behind a `remember...ViewModel()` accessor.
 
 Screen parameters are navigation callbacks only (`onBack`, `onOpenSettings`, `onSelectSurah`, ...); `RootScreen` wires them to `AppRouter`. Errors from loading go to `router.errorMessage`, which `RootScreen` shows as an alert.
 
@@ -222,12 +222,12 @@ The app reads remote flags from `https://hidayah.hasifofficial.com/experiments/c
   ```
   - **`version`:** What's New shows once per version, so a new version shows again to everyone.
   - **`image`:** an illustration bundled in this build, by its shared name (`WhatsNewQada`) or drawable name (`whats_new_qada`). `WhatsNewImages` lists them with an explicit `when`; a page whose image isn't listed (such as `WhatsNewWatch`) is skipped, so add new illustrations to the app first.
-  - **`title` and `description`:** the text itself, or the name of a `whats_new_` string (matched by `whatsNewStringResource`).
+  - **`title` and `description`:** the text itself.
   - **`position`:** sets the order. Pages without one go last.
   - **`os`:** optional. It limits a page to the listed platforms (`["android"]`, `["ios"]`, or one string). Without it, the page shows everywhere. For text that differs by platform, give each version of the page the same position and its own `os`.
   - **Skipped:** a page missing its image, title or description, or whose image isn't in this build.
   - **Hidden:** `"pages": []` shows no What's New, on launch or in Settings.
-  - **Fallback:** `WhatsNewRelease.current`, a single "Faster and More Reliable" page (`whats_new_performance`) versioned with the app's `versionName`, so it shows once per update. It's used when the flag is missing, has no `version` or `pages`, or none of its pages can show. The feature pages' illustrations and strings stay in the app for the config to use.
+  - **Fallback:** `WhatsNewRelease.current`, a single "Faster and More Reliable" page (`whats_new_performance`) versioned with the app's `versionName`, so it shows once per update. It's used when the flag is missing, has no `version` or `pages`, or none of its pages can show. The feature pages' illustrations stay in the app for the config to use.
   - **Launch:** `RootScreen` waits for the first flags download of the process (10 s timeout) before showing What's New. `LocalWhatsNewRelease` gives Settings the same release.
 - **Not covered by flags:** widgets and scheduled notifications. A widget or notification that links to a feature that is off opens nothing.
 

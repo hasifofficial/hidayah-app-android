@@ -151,10 +151,4 @@ class WhatsNewReleaseTest {
         assertNull(WhatsNewImages.drawable("WhatsNewWatch"))
         assertNull(WhatsNewImages.drawable("illustration_quran"))
     }
-
-    @Test
-    fun stringResource_should_resolveWhatsNewKeysOnly() {
-        assertEquals(R.string.whats_new_qada_title, whatsNewStringResource("whats_new_qada_title"))
-        assertNull(whatsNewStringResource("Make Up Missed Fasts"))
-    }
 }
