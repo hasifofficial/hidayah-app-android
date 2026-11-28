@@ -48,6 +48,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.featureflags.FeatureAvailability
+import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
+import com.hasifofficial.hidayah.core.mathurat.MathuratEntry
+import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
+import com.hasifofficial.hidayah.features.explore.AppFeature
+import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkedSurah
 import com.hasifofficial.hidayah.features.mathurat.displayTitle
 import com.hasifofficial.hidayah.features.quran.components.QuranEmptyState
 import com.hasifofficial.hidayah.features.quran.components.QuranListLoadingState
@@ -72,6 +78,7 @@ fun SearchScreen(
 ) {
     val viewModel = rememberSearchViewModel()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val results = SearchResultLists.of(viewModel, LocalFeatureAvailability.current)
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
 
@@ -112,14 +119,14 @@ fun SearchScreen(
                 .widthIn(max = 760.dp)
             when {
                 viewModel.isLoading && viewModel.surahList.isEmpty() -> QuranListLoadingState(contentModifier)
-                viewModel.isKeywordEmpty || viewModel.hasNoResults -> QuranEmptyState(
+                viewModel.isKeywordEmpty || results.isEmpty -> QuranEmptyState(
                     title = stringResource(R.string.surah_list_search_empty_title),
                     description = stringResource(R.string.surah_list_search_empty_subtitle),
                     illustration = Illustration.search,
                     modifier = contentModifier,
                 )
                 else -> SearchResults(
-                    viewModel = viewModel,
+                    results = results,
                     onSelectSurah = onSelectSurah,
                     onSelectMathurat = onSelectMathurat,
                     modifier = contentModifier,
@@ -172,9 +179,29 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
     }
 }
 
+/** The search results, only from features the feature flags leave on. */
+private data class SearchResultLists(
+    val bookmarks: List<BookmarkedSurah>,
+    val surahs: List<SurahListResponse>,
+    val mathurat: List<MathuratEntry>,
+) {
+    val isEmpty: Boolean get() = bookmarks.isEmpty() && surahs.isEmpty() && mathurat.isEmpty()
+
+    companion object {
+        fun of(viewModel: SearchViewModel, availability: FeatureAvailability): SearchResultLists {
+            val showsQuran = availability.isEnabled(AppFeature.QURAN)
+            return SearchResultLists(
+                bookmarks = if (showsQuran) viewModel.filteredBookmarkedSurahs else emptyList(),
+                surahs = if (showsQuran) viewModel.filteredSurahList else emptyList(),
+                mathurat = if (availability.isEnabled(AppFeature.MATHURAT)) viewModel.filteredMathurat else emptyList(),
+            )
+        }
+    }
+}
+
 @Composable
 private fun SearchResults(
-    viewModel: SearchViewModel,
+    results: SearchResultLists,
     onSelectSurah: (surahNumber: Int, title: String?, bookmarkedAyah: Int?) -> Unit,
     onSelectMathurat: (order: Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -187,9 +214,9 @@ private fun SearchResults(
         modifier = modifier,
         contentPadding = PaddingValues(top = 4.dp, bottom = 32.dp),
     ) {
-        if (viewModel.filteredBookmarkedSurahs.isNotEmpty()) {
+        if (results.bookmarks.isNotEmpty()) {
             sectionHeader("bookmarks", R.string.search_bookmarked_surah_section_title)
-            items(viewModel.filteredBookmarkedSurahs, key = { "b-${it.id}" }) { item ->
+            items(results.bookmarks, key = { "b-${it.id}" }) { item ->
                 SurahListRowView(
                     title = item.surah.englishName.orEmpty(),
                     subtitle = stringResource(R.string.bookmark_list_subtitle, item.bookmark.numberInSurah.toString()),
@@ -201,9 +228,9 @@ private fun SearchResults(
                 )
             }
         }
-        if (viewModel.filteredSurahList.isNotEmpty()) {
+        if (results.surahs.isNotEmpty()) {
             sectionHeader("surahs", R.string.search_surah_section_title)
-            items(viewModel.filteredSurahList, key = { "s-${it.number}" }) { surah ->
+            items(results.surahs, key = { "s-${it.number}" }) { surah ->
                 SurahListRowView(
                     title = surah.englishName.orEmpty(),
                     subtitle = surahListSubtitle(surah),
@@ -213,9 +240,9 @@ private fun SearchResults(
                 )
             }
         }
-        if (viewModel.filteredMathurat.isNotEmpty()) {
+        if (results.mathurat.isNotEmpty()) {
             sectionHeader("mathurat", R.string.search_mathurat_section_title)
-            items(viewModel.filteredMathurat, key = { "m-${it.id}" }) { entry ->
+            items(results.mathurat, key = { "m-${it.id}" }) { entry ->
                 SurahListRowView(
                     title = entry.displayTitle(context),
                     subtitle = entry.translation,

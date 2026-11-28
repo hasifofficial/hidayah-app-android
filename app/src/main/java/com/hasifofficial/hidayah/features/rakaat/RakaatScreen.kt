@@ -111,6 +111,8 @@ import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
+import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
+import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderHeaderCard
@@ -130,7 +132,7 @@ private const val FOCUS_BRIGHTNESS = 0.05f
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RakaatScreen(onBack: () -> Unit, onOpenTasbih: (() -> Unit)? = null) {
+fun RakaatScreen(onBack: () -> Unit, onOpenTasbih: (() -> Unit)? = null, onOpenSettings: (() -> Unit)? = null) {
     val container = LocalAppContainer.current
     val viewModel = viewModel { RakaatViewModel(AndroidProximitySensor(container.context), container.storage) }
     val view = LocalView.current
@@ -185,6 +187,7 @@ fun RakaatScreen(onBack: () -> Unit, onOpenTasbih: (() -> Unit)? = null) {
                         onBack = onBack,
                         large = true,
                         scrollBehavior = topBarBehavior,
+                        actions = { onOpenSettings?.let { SettingsButton(it) } },
                     )
                 }
             },
@@ -492,7 +495,7 @@ private fun GuideRow(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        RowIcon("iphone")
+        IllustrationImage(Illustration.rakaatPhone, 40.dp)
         Text(
             stringResource(R.string.rakaat_how_open),
             fontSize = 15.sp,
@@ -517,7 +520,7 @@ private fun FocusModeRow(viewModel: RakaatViewModel) {
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        RowIcon("moon.fill")
+        IllustrationImage(Illustration.rakaatFocus, 40.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(stringResource(R.string.rakaat_focus_toggle), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.title)
             Text(stringResource(R.string.rakaat_focus_toggle_detail), fontSize = 13.sp, lineHeight = 17.sp, color = colors.textGray)
@@ -531,19 +534,6 @@ private fun FocusModeRow(viewModel: RakaatViewModel) {
                 checkedBorderColor = colors.lightGreen,
             ),
         )
-    }
-}
-
-@Composable
-private fun RowIcon(icon: String) {
-    val colors = AppColors.current
-    Box(
-        Modifier
-            .size(32.dp)
-            .background(colors.lightGreen.copy(alpha = 0.14f), RoundedCornerShape(9.dp)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(SymbolIcon.vector(icon), contentDescription = null, tint = colors.lightGreen, modifier = Modifier.size(18.dp))
     }
 }
 

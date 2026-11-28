@@ -1,6 +1,8 @@
 package com.hasifofficial.hidayah.shared.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EditCalendar
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
@@ -72,6 +74,8 @@ object SymbolIcon {
         "star.circle.fill" -> Icons.Filled.Stars
         "heart" -> Icons.Outlined.FavoriteBorder
         "flag" -> Icons.Outlined.Flag
+        "calendar.badge.plus" -> Icons.Filled.EditCalendar
+        "exclamationmark.circle.fill" -> Icons.Filled.Error
         "calendar" -> Icons.Filled.CalendarMonth
         "alarm" -> Icons.Filled.Alarm
         "drop" -> Icons.Outlined.WaterDrop

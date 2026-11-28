@@ -6,8 +6,11 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.navigation.AppRouter
 import com.hasifofficial.hidayah.app.navigation.DeeplinkManager
 import com.hasifofficial.hidayah.core.diagnostics.CrashReporting
+import com.hasifofficial.hidayah.core.fasting.QadaFastingManager
+import com.hasifofficial.hidayah.core.featureflags.FeatureFlags
 import com.hasifofficial.hidayah.core.models.NotificationIdentifier
 import com.hasifofficial.hidayah.core.networking.ApiClient
+import com.hasifofficial.hidayah.core.networking.FeatureService
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
 import com.hasifofficial.hidayah.core.networking.SurahService
 import com.hasifofficial.hidayah.core.notifications.AndroidNotificationScheduler
@@ -18,6 +21,8 @@ import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.core.tracker.TrackerNotificationScheduler
 import com.hasifofficial.hidayah.widget.WidgetRefresher
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import java.io.File
 import java.time.DayOfWeek
 
@@ -33,21 +38,39 @@ class AppContainer(val context: Context) {
     val notificationCenter: NotificationScheduling = AndroidNotificationScheduler(context)
     val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)
     val taskManager = TaskManager(store, trackerScheduler, storage)
+    val qadaManager = QadaFastingManager(store)
     val widgetRefresher = WidgetRefresher(context, dayStartMinutes = { taskManager.dayStartMinutes })
 
     val apiClient = ApiClient()
     val surahService = SurahService(apiClient)
     val surahCatalog = SurahCatalog(File(context.cacheDir, "surah-catalog.json"))
 
+    /**
+     * The remote feature flags, as Compose state. The last good file is a download cache, kept in
+     * [deviceStorage] so a restore never brings back an old one.
+     */
+    val featureFlags = FeatureFlags(deviceStorage, FeatureService(apiClient))
+
     val router = AppRouter()
     val deeplinkManager = DeeplinkManager(router)
 
+    /** Work that outlives any one screen, on the main thread. */
+    private val appScope = MainScope()
+
     init {
+        // The flags saved last time, so a link opened at launch already respects them;
+        // RootScreen applies each download after that.
+        router.apply(featureFlags.availability)
         taskManager.onDataSaved = widgetRefresher::trackerChanged
         store.loadError?.let { error ->
             CrashReporting.record(context, error)
             router.errorMessage = context.getString(R.string.common_error_storage_unavailable)
         }
+    }
+
+    /** Downloads the feature flags in the background; called on launch and on returning to the foreground. */
+    fun refreshFeatureFlags() {
+        appScope.launch { featureFlags.refresh() }
     }
 
     /** Reschedules repeating reminders from the saved preferences. */

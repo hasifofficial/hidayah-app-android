@@ -19,6 +19,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.shared.ui.cards.FeatureCard
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
@@ -36,6 +37,7 @@ fun ReadingScreen(
     onOpenQuran: () -> Unit, onOpenMathurat: () -> Unit, onOpenSettings: () -> Unit,
 ) {
     val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val availability = LocalFeatureAvailability.current
     Scaffold(
         modifier = Modifier.nestedScroll(topBarBehavior.nestedScrollConnection),
         containerColor = AppColors.current.appBackground,
@@ -56,25 +58,29 @@ fun ReadingScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "quran") {
-                FeatureCard(
-                    icon = "book.fill",
-                    title = stringResource(R.string.surah_list_header_title),
-                    subtitle = stringResource(R.string.reading_quran_subtitle),
-                    onClick = onOpenQuran,
-                    illustration = AppFeature.QURAN.illustration,
-                    modifier = Modifier.fillMaxHeight().loadAnimation(),
-                )
+            if (availability.isEnabled(AppFeature.QURAN)) {
+                item(key = "quran") {
+                    FeatureCard(
+                        icon = "book.fill",
+                        title = stringResource(R.string.surah_list_header_title),
+                        subtitle = stringResource(R.string.reading_quran_subtitle),
+                        onClick = onOpenQuran,
+                        illustration = AppFeature.QURAN.illustration,
+                        modifier = Modifier.fillMaxHeight().loadAnimation(),
+                    )
+                }
             }
-            item(key = "mathurat") {
-                FeatureCard(
-                    icon = "sun.horizon.fill",
-                    title = stringResource(R.string.mathurat_header_title),
-                    subtitle = stringResource(R.string.reading_mathurat_subtitle),
-                    onClick = onOpenMathurat,
-                    illustration = AppFeature.MATHURAT.illustration,
-                    modifier = Modifier.fillMaxHeight().loadAnimation(delayMillis = 50),
-                )
+            if (availability.isEnabled(AppFeature.MATHURAT)) {
+                item(key = "mathurat") {
+                    FeatureCard(
+                        icon = "sun.horizon.fill",
+                        title = stringResource(R.string.mathurat_header_title),
+                        subtitle = stringResource(R.string.reading_mathurat_subtitle),
+                        onClick = onOpenMathurat,
+                        illustration = AppFeature.MATHURAT.illustration,
+                        modifier = Modifier.fillMaxHeight().loadAnimation(delayMillis = 50),
+                    )
+                }
             }
         }
     }

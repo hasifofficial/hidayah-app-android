@@ -41,6 +41,9 @@ import com.hasifofficial.hidayah.BuildConfig
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.app.root.WhatsNewDialog
+import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
+import com.hasifofficial.hidayah.features.explore.AppFeature
+import com.hasifofficial.hidayah.features.whatsnew.LocalWhatsNewRelease
 import com.hasifofficial.hidayah.shared.services.AppLinks
 import com.hasifofficial.hidayah.shared.services.QuranEditions
 import com.hasifofficial.hidayah.shared.services.openUrl
@@ -79,6 +82,8 @@ fun SettingsScreen(
         )
     }
     val colors = AppColors.current
+    val availability = LocalFeatureAvailability.current
+    val whatsNewRelease = LocalWhatsNewRelease.current
 
     var activeSelection by rememberSaveable { mutableStateOf<SettingsSelection?>(null) }
     var showingReadingSettings by rememberSaveable { mutableStateOf(false) }
@@ -137,44 +142,60 @@ fun SettingsScreen(
                     )
                 }
 
-                item { SettingsSectionHeader(stringResource(R.string.setting_quran_section_title)) }
-                item {
-                    SettingsActionRow(
-                        icon = "speaker.wave.2.bubble",
-                        title = stringResource(R.string.setting_quran_recitation_title),
-                        value = viewModel.selectedRecitationName,
-                        onClick = {
-                            if (viewModel.recitationItems.isNotEmpty()) activeSelection = SettingsSelection.RECITATION
-                            else viewModel.loadEditionsIfNeeded()
-                        },
-                    )
-                }
-                item {
-                    SettingsActionRow(
-                        icon = "globe",
-                        title = stringResource(R.string.setting_quran_translation_title),
-                        value = viewModel.selectedTranslationName,
-                        onClick = {
-                            if (viewModel.translationItems.isNotEmpty()) activeSelection = SettingsSelection.TRANSLATION
-                            else viewModel.loadEditionsIfNeeded()
-                        },
-                    )
-                }
-                item {
-                    SettingsActionRow(
-                        icon = "text.book.closed",
-                        title = stringResource(R.string.setting_quran_font_size_title),
-                        onClick = { showingReadingSettings = true },
-                    )
+                if (availability.isEnabled(AppFeature.QURAN)) {
+                    item { SettingsSectionHeader(stringResource(R.string.setting_quran_section_title)) }
+                    item {
+                        SettingsActionRow(
+                            icon = "speaker.wave.2.bubble",
+                            title = stringResource(R.string.setting_quran_recitation_title),
+                            value = viewModel.selectedRecitationName,
+                            onClick = {
+                                if (viewModel.recitationItems.isNotEmpty()) activeSelection = SettingsSelection.RECITATION
+                                else viewModel.loadEditionsIfNeeded()
+                            },
+                        )
+                    }
+                    item {
+                        SettingsActionRow(
+                            icon = "globe",
+                            title = stringResource(R.string.setting_quran_translation_title),
+                            value = viewModel.selectedTranslationName,
+                            onClick = {
+                                if (viewModel.translationItems.isNotEmpty()) activeSelection = SettingsSelection.TRANSLATION
+                                else viewModel.loadEditionsIfNeeded()
+                            },
+                        )
+                    }
+                    item {
+                        SettingsActionRow(
+                            icon = "text.book.closed",
+                            title = stringResource(R.string.setting_quran_font_size_title),
+                            onClick = { showingReadingSettings = true },
+                        )
+                    }
                 }
 
-                item { SettingsSectionHeader(stringResource(R.string.setting_tracker_section_title)) }
-                item {
-                    SettingsActionRow(
-                        icon = "checklist.checked",
-                        title = stringResource(R.string.setting_tracker_title),
-                        onClick = onOpenTrackerSettings,
-                    )
+                if (availability.isEnabled(AppFeature.TRACKER)) {
+                    item { SettingsSectionHeader(stringResource(R.string.setting_tracker_section_title)) }
+                    item {
+                        SettingsActionRow(
+                            icon = "checklist.checked",
+                            title = stringResource(R.string.setting_tracker_title),
+                            onClick = onOpenTrackerSettings,
+                        )
+                    }
+                }
+
+                if (availability.isEnabled(AppFeature.RAKAAT)) {
+                    item { SettingsSectionHeader(stringResource(R.string.setting_rakaat_section_title)) }
+                    item {
+                        SettingsToggleRow(
+                            icon = "moon",
+                            title = stringResource(R.string.setting_rakaat_focus_title),
+                            checked = viewModel.rakaatFocusMode,
+                            onCheckedChange = viewModel::updateRakaatFocusMode,
+                        )
+                    }
                 }
 
                 item { SettingsSectionHeader(stringResource(R.string.setting_widgets_section_title)) }
@@ -215,12 +236,14 @@ fun SettingsScreen(
                 }
 
                 item { SettingsSectionHeader(stringResource(R.string.setting_about_section_title)) }
-                item {
-                    SettingsActionRow(
-                        icon = "sparkles",
-                        title = stringResource(R.string.setting_whats_new_title),
-                        onClick = { showingWhatsNew = true },
-                    )
+                if (whatsNewRelease != null) {
+                    item {
+                        SettingsActionRow(
+                            icon = "sparkles",
+                            title = stringResource(R.string.setting_whats_new_title),
+                            onClick = { showingWhatsNew = true },
+                        )
+                    }
                 }
                 item {
                     SettingsActionRow(
@@ -248,7 +271,9 @@ fun SettingsScreen(
         }
     }
 
-    if (showingWhatsNew) WhatsNewDialog(onDismiss = { showingWhatsNew = false })
+    if (showingWhatsNew && whatsNewRelease != null) {
+        WhatsNewDialog(release = whatsNewRelease, onDismiss = { showingWhatsNew = false })
+    }
 
     activeSelection?.let { selection ->
         SelectionSheet(

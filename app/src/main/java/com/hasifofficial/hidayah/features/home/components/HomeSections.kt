@@ -1,10 +1,5 @@
 package com.hasifofficial.hidayah.features.home.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -88,7 +83,7 @@ fun HomeSectionHeader(
 
 /**
  * Today's tracker progress: a ring, a summary line, the streak and level, opening the Tracker
- * tab. [reflection] is the on-device message when one is ready.
+ * tab.
  */
 @Composable
 fun HomeTrackerCard(
@@ -97,7 +92,6 @@ fun HomeTrackerCard(
     streak: Int,
     level: Int,
     summary: String,
-    reflection: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -124,25 +118,7 @@ fun HomeTrackerCard(
                 fontWeight = FontWeight.Bold,
                 color = colors.title,
             )
-            AnimatedContent(
-                targetState = reflection,
-                transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(250)) },
-                label = "homeReflection",
-            ) { message ->
-                if (message != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(
-                            SymbolIcon.vector("sparkles"),
-                            contentDescription = null,
-                            tint = colors.lightGreen,
-                            modifier = Modifier.padding(top = 2.dp).size(13.dp),
-                        )
-                        Text(message, fontSize = 13.sp, color = colors.title)
-                    }
-                } else {
-                    Text(summary, fontSize = 13.sp, color = colors.title)
-                }
-            }
+            Text(summary, fontSize = 13.sp, color = colors.title)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.weight(1f, fill = false),

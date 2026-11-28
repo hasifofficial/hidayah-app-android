@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,19 +36,43 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hasifofficial.hidayah.core.featureflags.numberOrNull
+import com.hasifofficial.hidayah.core.featureflags.toWholeInt
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.horizontalBleed
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 
-/** Surahs offered for quick access, in display order. */
-val QuickAccessSurahNumbers = listOf(18, 32, 36, 56, 67)
+/** Which surahs Quran Quick Access offers, set by the `quranQuickAccessSurahs` feature flag. */
+object QuickAccessSurahs {
+    /** Used when the flag is missing or isn't a list of numbers. */
+    val defaultNumbers = listOf(18, 32, 36, 56, 67)
 
-/** The quick access surahs found in this list, in display order. */
-val List<SurahListResponse>.quickAccessSurahs: List<SurahListResponse>
-    get() = QuickAccessSurahNumbers.mapNotNull { number -> firstOrNull { it.number == number } }
+    /**
+     * The surah numbers in [value], in order. Numbers outside 1..114, repeats and anything that
+     * isn't a whole number are skipped. An empty list stays empty, which hides Quick Access.
+     */
+    fun numbers(value: JsonElement?): List<Int> {
+        val items = value as? JsonArray ?: return defaultNumbers
+        val numbers = mutableListOf<Int>()
+        for (item in items) {
+            val number = item.numberOrNull()?.toWholeInt() ?: continue
+            if (number in 1..114 && number !in numbers) numbers += number
+        }
+        return numbers
+    }
+}
+
+/** The surahs Quran Quick Access shows, in order, from the feature flags. `RootScreen` provides it. */
+val LocalQuickAccessSurahNumbers = compositionLocalOf { QuickAccessSurahs.defaultNumbers }
+
+/** The surahs from [numbers] found in this list, in that order. */
+fun List<SurahListResponse>.quickAccessSurahs(numbers: List<Int>): List<SurahListResponse> =
+    numbers.mapNotNull { number -> firstOrNull { it.number == number } }
 
 /**
  * A compact surah card, shown in the Quick Access rows of the

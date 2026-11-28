@@ -34,13 +34,17 @@ import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.app.navigation.AppRoute
 import com.hasifofficial.hidayah.app.navigation.AppTab
 import com.hasifofficial.hidayah.app.navigation.SettingsRoute
+import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
+import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.explore.ExploreScreen
 import com.hasifofficial.hidayah.features.home.HomeScreen
 import com.hasifofficial.hidayah.features.mathurat.MathuratScreen
+import com.hasifofficial.hidayah.features.qada.QadaFastingScreen
 import com.hasifofficial.hidayah.features.qibla.QiblaScreen
 import com.hasifofficial.hidayah.features.rakaat.RakaatScreen
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkListScreen
 import com.hasifofficial.hidayah.features.quran.detail.SurahDetailScreen
+import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurahNumbers
 import com.hasifofficial.hidayah.features.quran.list.SurahListScreen
 import com.hasifofficial.hidayah.features.reading.ReadingScreen
 import com.hasifofficial.hidayah.features.search.SearchScreen
@@ -56,6 +60,7 @@ import com.hasifofficial.hidayah.features.tracker.home.TrackerListScreen
 import com.hasifofficial.hidayah.features.tracker.levels.TrackerLevelsScreen
 import com.hasifofficial.hidayah.features.tracker.settings.ManageCategoryScreen
 import com.hasifofficial.hidayah.features.tracker.settings.TrackerSettingsScreen
+import com.hasifofficial.hidayah.features.whatsnew.LocalWhatsNewRelease
 import com.hasifofficial.hidayah.features.whatsnew.WhatsNewScreen
 import com.hasifofficial.hidayah.shared.ui.components.LocalActivityViewModelStoreOwner
 import com.hasifofficial.hidayah.shared.ui.components.LocalWidthClass
@@ -82,9 +87,19 @@ fun RootScreen() {
         WidthClass.EXPANDED -> NavigationSuiteType.NavigationDrawer
     }
 
+    val featureFlags = container.featureFlags
+    val availability = featureFlags.availability
+    val whatsNewRelease = featureFlags.whatsNew(WhatsNewRelease.current)
+
+    // Closes screens of features the feature flags turn off.
+    LaunchedEffect(availability) { router.apply(availability) }
+
     CompositionLocalProvider(
         LocalWidthClass provides widthClass,
         LocalActivityViewModelStoreOwner provides LocalViewModelStoreOwner.current,
+        LocalFeatureAvailability provides availability,
+        LocalQuickAccessSurahNumbers provides featureFlags.quickAccessSurahNumbers,
+        LocalWhatsNewRelease provides whatsNewRelease,
     ) {
         // Navigation is hidden while Qibla is on top of the current tab, and while a screen asks.
         val hidesNavigation = router.currentStack.lastOrNull() is AppRoute.Qibla || router.screenHidesNavigation
@@ -97,7 +112,7 @@ fun RootScreen() {
             navigationSuiteType = layoutType,
             state = navigationState,
             navigationItems = {
-                AppTab.entries.forEach { tab ->
+                availability.visibleTabs.forEach { tab ->
                     val selected = router.selectedTab == tab
                     NavigationSuiteItem(
                         selected = selected,
@@ -128,11 +143,17 @@ fun RootScreen() {
 
         if (router.settingsPresented) SettingsDialog()
 
-        // What's New shows once per release on launch.
+        // What's New shows once per release on launch. It waits for the flags download so a release
+        // turned off in the config never flashes up; offline it shows after the timeout.
         LaunchedEffect(Unit) {
-            if (WhatsNewRelease.current.isUnseen(container.deviceStorage)) router.whatsNewPresented = true
+            featureFlags.awaitFirstRefresh()
+            if (featureFlags.whatsNew(WhatsNewRelease.current)?.isUnseen(container.deviceStorage) == true) {
+                router.whatsNewPresented = true
+            }
         }
-        if (router.whatsNewPresented) WhatsNewDialog(onDismiss = { router.whatsNewPresented = false })
+        if (router.whatsNewPresented && whatsNewRelease != null) {
+            WhatsNewDialog(release = whatsNewRelease, onDismiss = { router.whatsNewPresented = false })
+        }
 
         router.errorMessage?.let { message ->
             AlertDialog(
@@ -175,6 +196,7 @@ private fun TabContent(tab: AppTab) {
                     onOpenBookmarks = { router.push(AppRoute.BookmarkList) },
                     onSelectSurah = openSurah,
                     onOpenSettings = openSettings,
+                    onOpenQada = { router.push(AppRoute.QadaFasting) },
                 )
             }
             entry<AppRoute.Reading> {
@@ -199,7 +221,9 @@ private fun TabContent(tab: AppTab) {
                     onOpenSettings = openSettings,
                 )
             }
-            entry<AppRoute.Explore> { ExploreScreen(onOpenFeature = { router.open(it) }, onBack = back) }
+            entry<AppRoute.Explore> {
+                ExploreScreen(onOpenFeature = { router.open(it) }, onOpenSettings = openSettings, onBack = back)
+            }
             entry<AppRoute.QuranList> {
                 SurahListScreen(
                     onSelectSurah = { number, title -> openSurah(number, title, null) },
@@ -218,7 +242,15 @@ private fun TabContent(tab: AppTab) {
             }
             entry<AppRoute.Tasbih> { TasbihScreen(onOpenSettings = openSettings, onBack = back) }
             entry<AppRoute.Qibla> { QiblaScreen(onBack = back) }
-            entry<AppRoute.Rakaat> { RakaatScreen(onBack = back, onOpenTasbih = { router.push(AppRoute.Tasbih) }) }
+            entry<AppRoute.QadaFasting> { QadaFastingScreen(onOpenSettings = openSettings, onBack = back) }
+            entry<AppRoute.Rakaat> {
+                val showsTasbih = LocalFeatureAvailability.current.isEnabled(AppFeature.TASBIH)
+                RakaatScreen(
+                    onBack = back,
+                    onOpenTasbih = if (showsTasbih) ({ router.open(AppFeature.TASBIH) }) else null,
+                    onOpenSettings = openSettings,
+                )
+            }
             entry<AppRoute.SurahDetail> { key ->
                 SurahDetailScreen(
                     surahNumber = key.surahNumber,
@@ -291,12 +323,12 @@ private fun SettingsDialog() {
 
 /** What's New, full screen over the app. Back dismisses it. */
 @Composable
-fun WhatsNewDialog(onDismiss: () -> Unit) {
+fun WhatsNewDialog(release: WhatsNewRelease, onDismiss: () -> Unit) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        WhatsNewScreen(onDismiss = onDismiss)
+        WhatsNewScreen(release = release, onDismiss = onDismiss)
     }
 }
 

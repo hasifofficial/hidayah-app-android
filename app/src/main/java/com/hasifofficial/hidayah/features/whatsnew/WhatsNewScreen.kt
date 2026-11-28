@@ -55,8 +55,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun WhatsNewScreen(
     onDismiss: () -> Unit,
+    release: WhatsNewRelease,
     modifier: Modifier = Modifier,
-    release: WhatsNewRelease = WhatsNewRelease.current,
 ) {
     val storage = LocalAppContainer.current.deviceStorage
     val colors = AppColors.current
@@ -144,14 +144,14 @@ private fun FeaturePage(feature: WhatsNewFeature) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    stringResource(feature.titleRes),
+                    feature.title.resolve(),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = colors.title,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    stringResource(feature.bodyRes),
+                    feature.body.resolve(),
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
                     color = colors.textGray,
@@ -160,6 +160,13 @@ private fun FeaturePage(feature: WhatsNewFeature) {
             }
         }
     }
+}
+
+/** The text to show: a string resource, or text from the config (which may name a string resource). */
+@Composable
+private fun WhatsNewText.resolve(): String = when (this) {
+    is WhatsNewText.Resource -> stringResource(id)
+    is WhatsNewText.Config -> value
 }
 
 @Composable

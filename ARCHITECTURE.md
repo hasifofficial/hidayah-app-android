@@ -47,7 +47,7 @@ app/
   root/             RootScreen, Settings and What's New dialogs, HidayahLogo
 ```
 
-- `HidayahApplication` creates one `AppContainer` per process and restores notification schedules.
+- `HidayahApplication` creates one `AppContainer` per process, and restores notification schedules.
 - `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
 - `MainActivity` hosts Compose, installs the splash screen, asks for notification permission (only on a fresh start and only while not granted, never when a fold, unfold or rotation recreates it) and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
 - `RootScreen` owns adaptive navigation with `NavigationSuiteScaffold`:
@@ -57,7 +57,7 @@ app/
   - navigation is hidden while Qibla is open
 - `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
 - Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
-- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]` or `qibla` (opens Home › Explore › Qibla).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
 
@@ -73,6 +73,7 @@ core/
   mushaf/          MushafLoading, AssetMushafLoader
   qibla/           QiblaMath, QiblaSensing, AndroidQiblaSensor
   rakaat/          RakaatPrayer, RakaatCounter, ProximitySensing, AndroidProximitySensor
+  fasting/         QadaFastingManager, QadaStore, RamadanCalendar
 ```
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler, preferences and clock (`now: () -> LocalDateTime`) through its constructor. Its state (`tasks`, `customCategories`, `history`, `activeDayKey`, `dayStartMinutes`) is Compose snapshot state, so screens that read it recompose when it changes. It is main-thread only.
@@ -80,15 +81,16 @@ core/
 - A tracker day runs from the chosen reset time (midnight to 6 AM) to the next. `TrackerDayKey` computes day keys (`yyyy-MM-dd`); `TaskManager` rolls over on resume and with a timer at the next reset time.
 - `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.
 - `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms (no exact-alarm permission); `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
-- `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. `SurahCatalog` caches the surah list in the cache directory.
+- `ApiClient`, `SurahService` and `FeatureService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used; tests pass `ApiClient` a connection factory. `SurahCatalog` caches the surah list in the cache directory.
 - `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
 - `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
+- `QadaFastingManager` is the Qada fasting facade, one per process in `AppContainer`, shared by the Qada screen and Home. Its `ledger` (`QadaLedger`: days owed per Hijri year and the fasts kept) is Compose snapshot state. A new fast counts against the oldest Ramadan still owed. It reads and writes through `QadaStore`, which `HidayahStore` implements. `RamadanCalendar` answers the Hijri questions (latest Ramadan, days until the next) with java.time's Umm al-Qura chronology, which covers 1300–1600 AH.
 - Models are plain Kotlin types with no Compose or Android UI dependencies.
 
 ## Features
 
-One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tasbih`, `qibla`, `rakaat`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
+One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tasbih`, `qibla`, `rakaat`, `qada`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
 
 ### MVVM rules
 
@@ -102,7 +104,7 @@ One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tas
 View model scope:
 
 - Per screen: `viewModel { XxxViewModel(...) }`. Navigation 3's view model decorator scopes it to the back-stack entry, so it is cleared when the screen is popped.
-- App-wide, for state that must survive leaving a screen or switching tabs: `sharedViewModel { ... }` (activity scope). Used by `SurahListViewModel`, `BookmarkListViewModel`, `SearchViewModel`, `MathuratViewModel`, `TasbihViewModel`, `QiblaViewModel` and `HomeReflectionModel`, each behind a `remember...ViewModel()` accessor.
+- App-wide, for state that must survive leaving a screen or switching tabs: `sharedViewModel { ... }` (activity scope). Used by `SurahListViewModel`, `BookmarkListViewModel`, `SearchViewModel`, `MathuratViewModel`, `TasbihViewModel` and `QiblaViewModel`, each behind a `remember...ViewModel()` accessor.
 
 Screen parameters are navigation callbacks only (`onBack`, `onOpenSettings`, `onSelectSurah`, ...); `RootScreen` wires them to `AppRouter`. Errors from loading go to `router.errorMessage`, which `RootScreen` shows as an alert.
 
@@ -110,6 +112,7 @@ Examples:
 
 - `TasbihScreen` owns animation and gesture presentation; `TasbihViewModel` owns counting, phrase state and completion. View models cannot hold a `View`, so actions return which haptic to play and the screen plays it.
 - In focus mode, `RakaatViewModel` decides when the counting screen fades to black (3 s after starting, 8 s after a touch) and `RakaatScreen` draws it: the chrome fades out around the count, the display dims and the system bars hide, and all of it is undone when it wakes or the screen closes. The phone lies face up on the mat, so it plays no haptics for rakaat or tashahhud.
+- Focus mode is one setting (`Storage.Key.rakaatFocusScreen`) with two switches: on the Rakaat setup screen and under Rakaat Counter in Settings. `SettingsViewModel` writes it to `Storage`, and `RakaatViewModel` listens for that preference changing, so a change in Settings shows at once on a counter screen open behind it.
 - `SurahDetailScreen` switches between the list reader and `MushafScreen` based on `ReadingPreferences.readingMode`.
 
 ## Shared
@@ -151,9 +154,9 @@ Every screen must work from 360dp phones to large tablets, in portrait and lands
 
 ## Persistence
 
-- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in four tables: `tasks`, `categories`, `days` and `bookmarks`.
+- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in six tables: `tasks`, `categories`, `days`, `bookmarks`, and the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration). Resetting the tracker leaves bookmarks and the Qada ledger alone.
 - `days` keeps each day's counts in columns and the full `TrackerDayRecord` (with task snapshots) as JSON in `payload`. Startup loads only the counts.
-- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts, the last seen What's New version.
+- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts. The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version.
 - `HidayahStore` runs all database work in order on one background thread. Reads wait for it and writes are queued, so a read always sees earlier writes and the database is never touched on the main thread. Room keeps its own internal executors; do not pass the store's executor to Room (that deadlocks).
 - No automatic destructive reset is allowed. Clearing tracker data requires an explicit user action in Tracker Settings.
 
@@ -166,6 +169,8 @@ Every schema version is exported to `app/schemas/` and committed. Before changin
 3. Add a `Migration` (or `AutoMigration`) from the previous version to the database builder in `HidayahStore`.
 
 Changing an entity without a new version makes existing databases fail to open.
+
+`HidayahStoreQadaTest` writes a database exactly as version 1 shipped (from `1.json`) and checks that tracker tasks, history and bookmarks survive opening it. Add the same kind of test for each new version.
 
 ### When the store cannot open
 
@@ -214,7 +219,7 @@ widget/
 ## Localization
 
 - UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `whats_new_`, `widget_`).
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `qada_`, `whats_new_`, `widget_`).
 - Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
 - Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
 - Arabic Quran/dhikr content, user-created names and numeric values are data, not UI chrome.
@@ -261,5 +266,6 @@ Crashlytics needs `app/google-services.json` from the Firebase console, which is
 6. Inject services from `AppContainer` into the view model's constructor.
 7. Add strings under the feature prefix, in `strings_<feature>.xml` if they are new.
 8. If the feature stores user data, add Room entities following Schema versioning; small flags go in `Storage.Key`.
-9. If it needs a new permission, declare it in the manifest and add it to Privacy and permissions.
-10. Check it on a phone and a tablet, in light and dark theme.
+9. If it is a main feature, add its `AppFeature` entry and its routes in `AppRoute.feature`.
+10. If it needs a new permission, declare it in the manifest and add it to Privacy and permissions.
+11. Check it on a phone and a tablet, in light and dark theme.

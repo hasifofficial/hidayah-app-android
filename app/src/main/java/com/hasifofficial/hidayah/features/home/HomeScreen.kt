@@ -1,5 +1,8 @@
 package com.hasifofficial.hidayah.features.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,20 +51,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.app.root.HidayahLogo
+import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.home.components.HomeBookmarksEmptyState
+import com.hasifofficial.hidayah.features.home.components.HomeQadaCard
 import com.hasifofficial.hidayah.features.home.components.HomeSectionHeader
 import com.hasifofficial.hidayah.features.home.components.HomeSeeMoreCard
 import com.hasifofficial.hidayah.features.home.components.HomeShortcutRow
 import com.hasifofficial.hidayah.features.home.components.HomeTrackerCard
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkedSurah
 import com.hasifofficial.hidayah.features.quran.bookmarks.rememberBookmarkListViewModel
+import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurahNumbers
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahCard
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahRow
 import com.hasifofficial.hidayah.features.quran.list.rememberSurahListViewModel
-import com.hasifofficial.hidayah.shared.services.reflection.HomeReflectionModel
-import com.hasifofficial.hidayah.shared.services.reflection.TrackerReflection
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
@@ -69,7 +73,6 @@ import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.horizontalBleed
 import com.hasifofficial.hidayah.shared.ui.components.columnSideSpace
 import com.hasifofficial.hidayah.shared.ui.components.ContentMaxWidth
-import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -97,13 +100,17 @@ fun HomeScreen(
     onOpenBookmarks: () -> Unit,
     onSelectSurah: (surahNumber: Int, title: String?, bookmarkedAyah: Int?) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenQada: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val quranViewModel = rememberSurahListViewModel()
     val bookmarkViewModel = rememberBookmarkListViewModel()
-    val reflectionModel = sharedViewModel { HomeReflectionModel(TrackerReflection.makeDefault()) }
     val viewModel = viewModel { HomeViewModel(container.taskManager) }
-    val shortcuts by rememberHomeShortcuts(container.storage)
+    val savedShortcuts by rememberHomeShortcuts(container.storage)
+    val availability = LocalFeatureAvailability.current
+    val quickAccessNumbers = LocalQuickAccessSurahNumbers.current
+    // Shortcuts to features that are turned off stay saved, only hidden.
+    val shortcuts = savedShortcuts.filter(availability::isEnabled)
 
     LaunchedEffect(Unit) {
         quranViewModel.loadIfNeeded()
@@ -114,8 +121,6 @@ fun HomeScreen(
         viewModel.refreshToday()
         onPauseOrDispose { }
     }
-    val snapshot = viewModel.trackerSnapshot
-    LaunchedEffect(snapshot) { reflectionModel.generate(snapshot) }
 
     val scrollBehavior = if (showsLogo) {
         TopAppBarDefaults.pinnedScrollBehavior()
@@ -185,28 +190,36 @@ fun HomeScreen(
                             .loadAnimation(delayMillis = 40),
                     )
 
-                    val todaySection = @Composable { modifier: Modifier ->
-                        TodaySection(viewModel, reflectionModel.message, onOpenTracker, modifier)
-                    }
-                    val quickAccess = @Composable { modifier: Modifier ->
-                        QuickAccessSection(
-                            surahs = quranViewModel.quickAccessSurahs,
-                            onSelect = { onSelectSurah(it.number ?: 0, it.englishName, null) },
-                            bleed = bleed,
-                            modifier = modifier,
+                    val showsTracker = availability.isEnabled(AppFeature.TRACKER)
+                    // The Qada card shows while fasts are still owed.
+                    val showsQada = availability.isEnabled(AppFeature.QADA) && container.qadaManager.ledger.totalRemaining > 0
+                    if (showsTracker || showsQada) {
+                        TodaySection(
+                            viewModel = viewModel,
+                            showsTracker = showsTracker,
+                            showsQada = showsQada,
+                            onOpenTracker = onOpenTracker,
+                            onOpenQada = onOpenQada,
+                            modifier = Modifier.loadAnimation(delayMillis = 80),
                         )
                     }
 
-                    todaySection(Modifier.loadAnimation(delayMillis = 80))
-                    quickAccess(Modifier.loadAnimation(delayMillis = 120))
+                    if (availability.isEnabled(AppFeature.QURAN)) {
+                        QuickAccessSection(
+                            surahs = quranViewModel.quickAccessSurahs(quickAccessNumbers),
+                            onSelect = { onSelectSurah(it.number ?: 0, it.englishName, null) },
+                            bleed = bleed,
+                            modifier = Modifier.loadAnimation(delayMillis = 120),
+                        )
 
-                    BookmarksSection(
-                        bookmarks = bookmarkViewModel.bookmarks,
-                        onOpenBookmarks = onOpenBookmarks,
-                        onSelect = { onSelectSurah(it.bookmark.surahNumber, it.surah.englishName, it.bookmark.numberInSurah) },
-                        bleed = bleed,
-                        modifier = Modifier.loadAnimation(delayMillis = 160),
-                    )
+                        BookmarksSection(
+                            bookmarks = bookmarkViewModel.bookmarks,
+                            onOpenBookmarks = onOpenBookmarks,
+                            onSelect = { onSelectSurah(it.bookmark.surahNumber, it.surah.englishName, it.bookmark.numberInSurah) },
+                            bleed = bleed,
+                            modifier = Modifier.loadAnimation(delayMillis = 160),
+                        )
+                    }
                 }
             }
         }
@@ -239,22 +252,34 @@ private fun DateHeader(showsGreeting: Boolean, gregorian: String, hijri: String,
 @Composable
 private fun TodaySection(
     viewModel: HomeViewModel,
-    reflection: String?,
+    showsTracker: Boolean,
+    showsQada: Boolean,
     onOpenTracker: () -> Unit,
+    onOpenQada: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val qadaManager = LocalAppContainer.current.qadaManager
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HomeSectionHeader(stringResource(R.string.home_today_title))
-        HomeTrackerCard(
-            completed = viewModel.completedCount,
-            total = viewModel.totalCount,
-            streak = viewModel.currentStreak,
-            level = viewModel.level,
-            summary = viewModel.trackerSummary(context),
-            reflection = reflection,
-            onClick = onOpenTracker,
-        )
+        if (showsTracker) {
+            HomeTrackerCard(
+                completed = viewModel.completedCount,
+                total = viewModel.totalCount,
+                streak = viewModel.currentStreak,
+                level = viewModel.level,
+                summary = viewModel.trackerSummary(context),
+                onClick = onOpenTracker,
+            )
+        }
+        // Shows under the tracker while Qada fasts are still owed.
+        AnimatedVisibility(showsQada, enter = fadeIn(), exit = fadeOut()) {
+            HomeQadaCard(
+                ledger = qadaManager.ledger,
+                daysUntilRamadan = viewModel.daysUntilRamadan,
+                onClick = onOpenQada,
+            )
+        }
     }
 }
 

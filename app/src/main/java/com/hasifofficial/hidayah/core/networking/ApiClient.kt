@@ -36,19 +36,31 @@ interface Endpoint {
     val host: String get() = "api.alquran.cloud"
     val path: String
     val method: String get() = "GET"
+    val headers: Map<String, String> get() = emptyMap()
+    /** False to always ask the server instead of answering from the HTTP cache. */
+    val useCaches: Boolean get() = true
+    val connectTimeoutMillis: Int get() = 20_000
+    val readTimeoutMillis: Int get() = 30_000
 }
 
-/** Stateless HTTP client. Requests and decoding run on [Dispatchers.IO]. */
-class ApiClient {
+/**
+ * Stateless HTTP client. Requests and decoding run on [Dispatchers.IO].
+ * Tests pass [openConnection] to answer without the network.
+ */
+class ApiClient(
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) {
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
     suspend fun <T> request(endpoint: Endpoint, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
         val url = runCatching { URL("${endpoint.scheme}://${endpoint.host}${endpoint.path}") }
             .getOrElse { throw RequestException(RequestError.INVALID_URL, it) }
-        val connection = (url.openConnection() as HttpURLConnection).apply {
+        val connection = openConnection(url).apply {
             requestMethod = endpoint.method
-            connectTimeout = 20_000
-            readTimeout = 30_000
+            connectTimeout = endpoint.connectTimeoutMillis
+            readTimeout = endpoint.readTimeoutMillis
+            useCaches = endpoint.useCaches
+            endpoint.headers.forEach { (name, value) -> setRequestProperty(name, value) }
         }
         try {
             val code = connection.responseCode

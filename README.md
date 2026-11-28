@@ -1,7 +1,7 @@
 # hidayah-app-android
 
 Android app for Hidayah (Quran reader, Mushaf, bookmarks, Al-Mathurat, Tasbih, Qibla, the rakaat
-counter and the Istiqamah tracker), for phones and tablets, with Istiqamah Tracker and Quick Surahs
+counter, the Qada fasting tracker and the Istiqamah tracker), for phones and tablets, with Istiqamah Tracker and Quick Surahs
 home screen widgets.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is organised.
@@ -54,8 +54,9 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ## Deep links
 
 `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`,
-`mathurat[/<order>]` or `qibla`, for example:
+`mathurat[/<order>]`, `qibla` or `qada`, for example:
 
 ```sh
 adb shell am start -a android.intent.action.VIEW -d "hidayahapp://inAppDeeplink/quran/18"
 ```
+

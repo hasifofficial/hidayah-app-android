@@ -2,15 +2,39 @@ package com.hasifofficial.hidayah.features.whatsnew
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.compositionLocalOf
+import com.hasifofficial.hidayah.BuildConfig
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.featureflags.FeatureFlagConfig
+import com.hasifofficial.hidayah.core.featureflags.numberOrNull
+import com.hasifofficial.hidayah.core.featureflags.toWholeInt
 import com.hasifofficial.hidayah.core.persistence.Storage
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+/** A page's title or description. */
+sealed interface WhatsNewText {
+    data class Resource(@StringRes val id: Int) : WhatsNewText
+
+    /** From the config: the text itself. */
+    data class Config(val value: String) : WhatsNewText
+}
 
 data class WhatsNewFeature(
     /** Light and dark versions live in drawable-nodpi and drawable-night-nodpi. */
     @DrawableRes val illustration: Int,
-    @StringRes val titleRes: Int,
-    @StringRes val bodyRes: Int,
-)
+    val title: WhatsNewText,
+    val body: WhatsNewText,
+) {
+    constructor(
+        @DrawableRes illustration: Int,
+        @StringRes titleRes: Int,
+        @StringRes bodyRes: Int,
+    ) : this(illustration, WhatsNewText.Resource(titleRes), WhatsNewText.Resource(bodyRes))
+}
 
 /**
  * A release's What's New pages. Shown once on launch until seen, and
@@ -26,18 +50,113 @@ data class WhatsNewRelease(
     fun markSeen(storage: Storage) = storage.putString(Storage.Key.whatsNewLastSeenVersion, version)
 
     companion object {
+        /**
+         * Shown when the config has no usable `androidWhatsNewPagesConfig`: one general
+         * "performance and bug fixes" page, once per app version.
+         */
         val current = WhatsNewRelease(
-            version = "1.0",
+            version = BuildConfig.VERSION_NAME,
             features = listOf(
-                WhatsNewFeature(R.drawable.whats_new_refresh, R.string.whats_new_android_title, R.string.whats_new_android_body),
-                WhatsNewFeature(R.drawable.whats_new_mushaf, R.string.whats_new_mushaf_title, R.string.whats_new_mushaf_body),
-                WhatsNewFeature(R.drawable.whats_new_mathurat, R.string.whats_new_mathurat_title, R.string.whats_new_mathurat_body),
-                WhatsNewFeature(R.drawable.whats_new_tasbih, R.string.whats_new_tasbih_title, R.string.whats_new_tasbih_body),
-                WhatsNewFeature(R.drawable.whats_new_tracker, R.string.whats_new_tracker_title, R.string.whats_new_tracker_body),
-                WhatsNewFeature(R.drawable.whats_new_widgets, R.string.whats_new_widgets_title, R.string.whats_new_widgets_body),
-                WhatsNewFeature(R.drawable.whats_new_qibla, R.string.whats_new_qibla_title, R.string.whats_new_qibla_body),
-                WhatsNewFeature(R.drawable.whats_new_rakaat, R.string.whats_new_rakaat_title, R.string.whats_new_rakaat_body),
+                WhatsNewFeature(R.drawable.whats_new_performance, R.string.whats_new_performance_title, R.string.whats_new_performance_body),
             ),
         )
+
+        /**
+         * The release described by the `androidWhatsNewPagesConfig` feature flag:
+         *
+         * ```
+         * { "version": "2.1",
+         *   "pages": [ { "image": "WhatsNewQada", "title": "…", "description": "…",
+         *                "position": 1, "os": ["android"] } ] }
+         * ```
+         *
+         * Null, so the fallback page is used, when the flag is missing, isn't an object, has no
+         * `version` or `pages`, or lists pages none of which can show. `"pages": []` is kept as an
+         * empty release: no What's New. Pages are sorted by `position` (pages without one go last, in
+         * file order). `os` (an array, or one string) limits a page to those platforms; without it
+         * the page shows everywhere. A page is also skipped when it is missing its image, title or
+         * description, or when its image isn't in this build (see [WhatsNewImages]).
+         */
+        fun fromConfig(
+            config: JsonElement?,
+            imageFor: (String) -> Int? = WhatsNewImages::drawable,
+        ): WhatsNewRelease? {
+            val root = config as? JsonObject ?: return null
+            val version = root["version"].stringOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+            val items = root["pages"] as? JsonArray ?: return null
+
+            val pages = items.mapIndexedNotNull { offset, item ->
+                val page = item as? JsonObject ?: return@mapIndexedNotNull null
+                val illustration = page["image"].stringOrNull()?.let(imageFor) ?: return@mapIndexedNotNull null
+                val title = page["title"].stringOrNull()?.takeIf { it.isNotEmpty() } ?: return@mapIndexedNotNull null
+                val description = page["description"].stringOrNull() ?: return@mapIndexedNotNull null
+                if (!isForThisPlatform(page["os"])) return@mapIndexedNotNull null
+
+                val position = page["position"]?.numberOrNull()?.toWholeInt() ?: Int.MAX_VALUE
+                Triple(position, offset, WhatsNewFeature(illustration, WhatsNewText.Config(title), WhatsNewText.Config(description)))
+            }
+
+            if (pages.isEmpty() && items.isNotEmpty()) return null
+
+            return WhatsNewRelease(
+                version = version,
+                features = pages.sortedWith(compareBy({ it.first }, { it.second })).map { it.third },
+            )
+        }
+
+        /**
+         * Whether a page's `os` value includes Android. Missing means every platform; a value that
+         * isn't a string or list of strings matches none.
+         */
+        private fun isForThisPlatform(os: JsonElement?): Boolean = when (os) {
+            null, JsonNull -> true
+            is JsonPrimitive -> os.isString && os.content.equals(FeatureFlagConfig.PLATFORM, ignoreCase = true)
+            is JsonArray -> os.any { it.stringOrNull()?.equals(FeatureFlagConfig.PLATFORM, ignoreCase = true) == true }
+            else -> false
+        }
+
+        private fun JsonElement?.stringOrNull(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
     }
 }
+
+/**
+ * The illustrations a What's New config can name. Names are matched with an explicit `when`, so
+ * resource shrinking keeps working; a name not listed (an illustration only another platform or a
+ * later version has) skips its page.
+ */
+object WhatsNewImages {
+    /**
+     * The drawable for [name], given as the drawable name (`whats_new_qada`) or the shared asset
+     * name (`WhatsNewQada`).
+     */
+    @DrawableRes
+    fun drawable(name: String): Int? = when (resourceName(name)) {
+        "whats_new_refresh" -> R.drawable.whats_new_refresh
+        "whats_new_mushaf" -> R.drawable.whats_new_mushaf
+        "whats_new_mathurat" -> R.drawable.whats_new_mathurat
+        "whats_new_tasbih" -> R.drawable.whats_new_tasbih
+        "whats_new_tracker" -> R.drawable.whats_new_tracker
+        "whats_new_widgets" -> R.drawable.whats_new_widgets
+        "whats_new_qibla" -> R.drawable.whats_new_qibla
+        "whats_new_rakaat" -> R.drawable.whats_new_rakaat
+        "whats_new_qada" -> R.drawable.whats_new_qada
+        "whats_new_performance" -> R.drawable.whats_new_performance
+        else -> null
+    }
+
+    /** "WhatsNewQada" to "whats_new_qada"; names already in that form are kept. */
+    private fun resourceName(name: String): String =
+        if ('_' in name || name.none(Char::isUpperCase)) {
+            name.lowercase()
+        } else {
+            buildString {
+                name.forEachIndexed { index, char ->
+                    if (char.isUpperCase() && index > 0) append('_')
+                    append(char.lowercaseChar())
+                }
+            }
+        }
+}
+
+/** The What's New release Settings offers, as the feature flags allow it; null hides the row. `RootScreen` provides it. */
+val LocalWhatsNewRelease = compositionLocalOf<WhatsNewRelease?> { WhatsNewRelease.current }

@@ -56,6 +56,9 @@ class SettingsViewModel(
         private set
     var allowTrackerCheerleader by mutableStateOf(storage.getBoolean(Storage.Key.allowTrackerCheerleader, true))
         private set
+    /** The Rakaat counter's focus mode, the same setting as its own toggle. */
+    var rakaatFocusMode by mutableStateOf(storage.getBoolean(Storage.Key.rakaatFocusScreen, true))
+        private set
 
     private var hasLoadedEditions = false
 
@@ -129,6 +132,11 @@ class SettingsViewModel(
         allowTrackerCheerleader = value
         storage.putBoolean(Storage.Key.allowTrackerCheerleader, value)
         syncDailyCheer()
+    }
+
+    fun updateRakaatFocusMode(value: Boolean) {
+        rakaatFocusMode = value
+        storage.putBoolean(Storage.Key.rakaatFocusScreen, value)
     }
 
     private fun handleEditions(editions: List<EditionResponse>) {

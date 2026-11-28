@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.home.HomeShortcuts
@@ -88,7 +89,8 @@ fun HomeShortcutsScreen(
     onBack: () -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val viewModel = viewModel { HomeShortcutsViewModel(container.storage) }
+    val availability = LocalFeatureAvailability.current
+    val viewModel = viewModel { HomeShortcutsViewModel(container.storage, availability) }
     val colors = AppColors.current
 
     Scaffold(

@@ -4,18 +4,23 @@ import android.content.Context
 import android.util.Log
 import androidx.room.Room
 import com.hasifofficial.hidayah.core.models.Category
+import com.hasifofficial.hidayah.core.fasting.QadaStore
 import com.hasifofficial.hidayah.core.models.CustomCategory
 import com.hasifofficial.hidayah.core.models.DefaultCategory
 import com.hasifofficial.hidayah.core.models.TaskDetails
+import com.hasifofficial.hidayah.core.models.fasting.QadaFast
+import com.hasifofficial.hidayah.core.models.fasting.QadaLedger
 import com.hasifofficial.hidayah.core.models.quran.SurahBookmark
 import com.hasifofficial.hidayah.core.models.tracker.TrackerDayRecord
 import com.hasifofficial.hidayah.core.persistence.database.HidayahDatabase
 import com.hasifofficial.hidayah.core.persistence.database.LegacyJsonImport
 import com.hasifofficial.hidayah.core.persistence.database.StoredBookmark
 import com.hasifofficial.hidayah.core.persistence.database.StoredCategory
+import com.hasifofficial.hidayah.core.persistence.database.StoredQadaFast
 import com.hasifofficial.hidayah.core.persistence.database.StoredTask
 import com.hasifofficial.hidayah.core.persistence.database.toStoredDay
 import java.io.File
+import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -31,7 +36,7 @@ data class TrackerStorageSnapshot(
 
 /**
  * Owns persisted user data in a Room database: tracker
- * tasks, custom categories, day records and bookmarks. Small preferences stay in [Storage].
+ * tasks, custom categories, day records, bookmarks and the Qada fasting ledger. Small preferences stay in [Storage].
  *
  * All database work runs in order on one background thread. Writes return straight away;
  * reads wait for that thread, so they always see earlier writes and never touch the database
@@ -41,7 +46,7 @@ data class TrackerStorageSnapshot(
  * [loadError], [isPersistent] is false, and the store runs on an in-memory database so the app
  * stays usable while the file on disk is left untouched. [reconnectIfNeeded] tries again.
  */
-class HidayahStore(private val context: Context, private val storage: Storage) {
+class HidayahStore(private val context: Context, private val storage: Storage) : QadaStore {
     private val executor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "HidayahStore") }
 
     /** The pre-Room JSON files, imported once. */
@@ -60,7 +65,7 @@ class HidayahStore(private val context: Context, private val storage: Storage) {
     }
 
     /** Tries again to open the database after a failure. Returns whether the store is persistent. */
-    fun reconnectIfNeeded(): Boolean {
+    override fun reconnectIfNeeded(): Boolean {
         if (isPersistent) return true
         open()
         return isPersistent
@@ -157,6 +162,7 @@ class HidayahStore(private val context: Context, private val storage: Storage) {
         startDayKey?.let { storage.putString(Storage.Key.trackerStartDayKey, it) }
     }
 
+    /** Clears the tracker. Bookmarks and the Qada ledger are kept. */
     fun resetTracker() {
         write { database.trackerDao().resetTracker() }
         if (!isPersistent) return
@@ -186,6 +192,35 @@ class HidayahStore(private val context: Context, private val storage: Storage) {
         }
         dao.all().map { SurahBookmark(it.surahNumber, it.numberInSurah) }
     }
+
+    // endregion
+
+    // region Qada fasting
+
+    override fun loadQadaLedger(): QadaLedger = read {
+        val dao = database.qadaDao()
+        QadaLedger(
+            owedDays = dao.years().associate { it.hijriYear to it.owedDays },
+            fasts = dao.fasts().mapNotNull { stored ->
+                val id = runCatching { UUID.fromString(stored.id) }.getOrNull() ?: return@mapNotNull null
+                QadaFast(date = LocalDate.ofEpochDay(stored.epochDay), hijriYear = stored.hijriYear, id = id)
+            },
+        )
+    }
+
+    override fun saveQadaYear(hijriYear: Int, owedDays: Int) {
+        val now = System.currentTimeMillis()
+        write { database.qadaDao().saveYear(hijriYear, owedDays, now) }
+    }
+
+    override fun deleteQadaYear(hijriYear: Int) = write { database.qadaDao().deleteYear(hijriYear) }
+
+    override fun insertQadaFast(fast: QadaFast) {
+        val row = StoredQadaFast(fast.id.toString(), fast.date.toEpochDay(), fast.hijriYear)
+        write { database.qadaDao().insertFast(row) }
+    }
+
+    override fun deleteQadaFast(id: UUID) = write { database.qadaDao().deleteFast(id.toString()) }
 
     // endregion
 

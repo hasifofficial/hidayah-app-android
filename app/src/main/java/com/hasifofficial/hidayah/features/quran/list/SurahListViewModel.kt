@@ -38,8 +38,8 @@ class SurahListViewModel(
     var isRefreshing by mutableStateOf(false)
         private set
 
-    /** The quick access surahs present in [surahs], in display order. */
-    val quickAccessSurahs: List<SurahListResponse> get() = surahs.quickAccessSurahs
+    /** The surahs from [numbers] present in [surahs], in that order. */
+    fun quickAccessSurahs(numbers: List<Int>): List<SurahListResponse> = surahs.quickAccessSurahs(numbers)
 
     private var hasLoaded = false
     private var loadJob: Job? = null
