@@ -44,6 +44,14 @@ object Illustration {
     @DrawableRes val qadaMoonFull = R.drawable.illustration_qada_moon_full
     @DrawableRes val all = R.drawable.illustration_all
 
+    /**
+     * Task editor headers: the tracker's clipboard with a new row or a pencil, and the tiles with
+     * an empty slot for a new category.
+     */
+    @DrawableRes val taskAdd = R.drawable.illustration_task_add
+    @DrawableRes val taskEdit = R.drawable.illustration_task_edit
+    @DrawableRes val categoryAdd = R.drawable.illustration_category_add
+
     /** The size of an illustration in an empty state. */
     val emptyStateSize: Dp = 96.dp
 }

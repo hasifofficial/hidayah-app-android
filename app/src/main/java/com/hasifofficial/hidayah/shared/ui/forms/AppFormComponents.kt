@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.shared.ui.forms
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,6 +58,7 @@ import com.hasifofficial.hidayah.core.models.Category
 import com.hasifofficial.hidayah.core.models.displayName
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
+import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.delay
@@ -90,9 +92,17 @@ fun AppFormScreen(title: String, onBack: () -> Unit, content: @Composable Column
 /**
  * The green-tinted header card at the top of a form: icon tile, bold title and a grey
  * subtitle.
+ *
+ * @param illustration a 3D illustration shown in place of the [icon] tile.
  */
 @Composable
-fun AppFormHeader(icon: String, title: String, subtitle: String, modifier: Modifier = Modifier) {
+fun AppFormHeader(
+    icon: String,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    @DrawableRes illustration: Int? = null,
+) {
     val colors = AppColors.current
     val shape = RoundedCornerShape(20.dp)
     Row(
@@ -104,11 +114,15 @@ fun AppFormHeader(icon: String, title: String, subtitle: String, modifier: Modif
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Box(
-            Modifier.size(42.dp).background(colors.lightGreen.copy(alpha = 0.14f), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(SymbolIcon.vector(icon), contentDescription = null, tint = colors.lightGreen, modifier = Modifier.size(21.dp))
+        if (illustration != null) {
+            IllustrationImage(illustration, 46.dp)
+        } else {
+            Box(
+                Modifier.size(42.dp).background(colors.lightGreen.copy(alpha = 0.14f), RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(SymbolIcon.vector(icon), contentDescription = null, tint = colors.lightGreen, modifier = Modifier.size(21.dp))
+            }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = colors.title)

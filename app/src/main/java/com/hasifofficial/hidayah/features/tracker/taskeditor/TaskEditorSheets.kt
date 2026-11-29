@@ -42,6 +42,7 @@ import com.hasifofficial.hidayah.core.models.CustomCategory
 import com.hasifofficial.hidayah.core.models.TaskDetails
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.features.tracker.components.TrackerColors
+import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.forms.AppCategoryMenu
 import com.hasifofficial.hidayah.shared.ui.forms.AppDestructiveButton
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormCard
@@ -142,6 +143,7 @@ internal fun CategoryForm(viewModel: AddCategoryViewModel, onSaved: () -> Unit) 
         subtitle = stringResource(
             if (isEditing) R.string.tracker_edit_category_intro_subtitle else R.string.add_category_intro_subtitle,
         ),
+        illustration = if (isEditing) null else Illustration.categoryAdd,
     )
     AppFormCard(title = stringResource(R.string.add_category_category_detail_section_title)) {
         AppTextField(
@@ -193,6 +195,7 @@ fun EditTaskSheet(taskManager: TaskManager, task: TaskDetails, onDismiss: () -> 
             icon = "pencil.circle.fill",
             title = stringResource(R.string.edit_task_intro_title),
             subtitle = stringResource(R.string.edit_task_intro_subtitle),
+            illustration = Illustration.taskEdit,
         )
         AppFormCard(title = stringResource(R.string.edit_task_task_detail_section_title)) {
             AppTextField(

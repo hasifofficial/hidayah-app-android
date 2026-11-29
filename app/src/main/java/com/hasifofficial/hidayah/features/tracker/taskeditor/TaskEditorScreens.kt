@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.forms.AppCategoryMenu
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormCard
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormHeader
@@ -22,6 +23,7 @@ fun AddTaskScreen(onBack: () -> Unit) {
             icon = "plus.circle.fill",
             title = stringResource(R.string.add_task_intro_title),
             subtitle = stringResource(R.string.add_task_intro_subtitle),
+            illustration = Illustration.taskAdd,
         )
         AppFormCard(title = stringResource(R.string.add_task_task_detail_section_title)) {
             AppTextField(
