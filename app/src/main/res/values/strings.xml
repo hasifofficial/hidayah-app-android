@@ -426,8 +426,8 @@
     <string name="qada_error_already_logged">You\'ve already logged a fast on this day.</string>
     <string name="qada_error_future">You can\'t log a fast for a day that hasn\'t come yet.</string>
     <string name="qada_error_nothing_owed">Every Ramadan is already made up.</string>
-    <string name="qada_years_section">Ramadan years</string>
-    <string name="qada_fasts_section">Fasts kept</string>
+    <string name="qada_years_section">Ramadan Years</string>
+    <string name="qada_fasts_section">Fasts Kept</string>
     <string name="qada_year_title">Ramadan %1$d</string>
     <string name="qada_year_progress">%1$d of %2$d made up</string>
     <string name="qada_year_complete">Complete</string>

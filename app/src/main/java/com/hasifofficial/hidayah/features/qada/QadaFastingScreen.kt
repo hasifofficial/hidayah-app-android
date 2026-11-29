@@ -51,6 +51,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -376,12 +377,16 @@ private fun FastRow(viewModel: QadaFastingViewModel, fast: QadaFast, isLast: Boo
 
 @Composable
 private fun SectionTitle(title: String) {
+    // The same title style as Today's Tasks on the Istiqamah tracker.
     Text(
-        title.uppercase(),
-        fontSize = 11.sp,
+        title,
+        fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
-        color = AppColors.current.textGray,
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+        color = AppColors.current.title,
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .padding(top = 4.dp)
+            .semantics { heading() },
     )
 }
 
