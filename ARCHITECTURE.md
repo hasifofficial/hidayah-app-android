@@ -81,7 +81,7 @@ core/
 - A tracker day runs from the chosen reset time (midnight to 6 AM) to the next. `TrackerDayKey` computes day keys (`yyyy-MM-dd`); `TaskManager` rolls over on resume and with a timer at the next reset time.
 - `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.
 - `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms (no exact-alarm permission); `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
-- `ApiClient`, `SurahService` and `FeatureService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used; tests pass `ApiClient` a connection factory. `SurahCatalog` caches the surah list in the cache directory.
+- `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used. `SurahCatalog` caches the surah list in the cache directory.
 - `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
 - `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
@@ -169,8 +169,6 @@ Every schema version is exported to `app/schemas/` and committed. Before changin
 3. Add a `Migration` (or `AutoMigration`) from the previous version to the database builder in `HidayahStore`.
 
 Changing an entity without a new version makes existing databases fail to open.
-
-`HidayahStoreQadaTest` writes a database exactly as version 1 shipped (from `1.json`) and checks that tracker tasks, history and bookmarks survive opening it. Add the same kind of test for each new version.
 
 ### When the store cannot open
 
