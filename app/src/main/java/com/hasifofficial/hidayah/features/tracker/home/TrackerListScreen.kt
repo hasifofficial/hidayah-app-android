@@ -1,25 +1,18 @@
 package com.hasifofficial.hidayah.features.tracker.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -36,8 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -53,8 +44,6 @@ import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.TaskDetails
 import com.hasifofficial.hidayah.features.tracker.components.TrackerCategoryCard
 import com.hasifofficial.hidayah.features.tracker.components.TrackerSummaryCard
-import com.hasifofficial.hidayah.features.tracker.taskeditor.AddCategorySheet
-import com.hasifofficial.hidayah.features.tracker.taskeditor.AddTaskSheet
 import com.hasifofficial.hidayah.features.tracker.taskeditor.EditTaskSheet
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
@@ -63,6 +52,8 @@ import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
+import com.hasifofficial.hidayah.shared.ui.forms.AppSecondaryButton
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.launch
@@ -70,13 +61,18 @@ import java.util.UUID
 
 /**
  * The Tracker tab: today's summary, then a card per category with
- * tasks to tick off. The + button adds a task or a category; calendar, achievements and
- * settings are in the bar. Category cards flow into columns on wide screens.
+ * tasks to tick off. Add Task and Add Category sit under the summary; calendar, achievements and
+ * settings are in the bar. On tablets the list is centred and kept to a readable width.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackerListScreen(
-    onOpenCalendar: () -> Unit, onOpenAchievements: () -> Unit, onOpenLevels: () -> Unit, onOpenSettings: () -> Unit,
+    onOpenCalendar: () -> Unit,
+    onOpenAchievements: () -> Unit,
+    onOpenLevels: () -> Unit,
+    onAddTask: () -> Unit,
+    onAddCategory: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val viewModel = viewModel { TrackerListViewModel(container.taskManager) }
@@ -86,8 +82,6 @@ fun TrackerListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    var showingAddTask by rememberSaveable { mutableStateOf(false) }
-    var showingAddCategory by rememberSaveable { mutableStateOf(false) }
     var editingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -124,12 +118,6 @@ fun TrackerListScreen(
                 },
             )
         },
-        floatingActionButton = {
-            AddMenuButton(
-                onAddTask = { showingAddTask = true },
-                onAddCategory = { showingAddCategory = true },
-            )
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val sections = viewModel.sections
@@ -142,7 +130,7 @@ fun TrackerListScreen(
                     start = 16.dp,
                     end = 16.dp,
                     top = 8.dp,
-                    bottom = padding.calculateBottomPadding() + 100.dp,
+                    bottom = padding.calculateBottomPadding() + 16.dp,
                 ),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalItemSpacing = 16.dp,
@@ -153,6 +141,13 @@ fun TrackerListScreen(
                         taskManager = viewModel.taskManager,
                         onSelectLevel = onOpenLevels,
                         modifier = Modifier.loadAnimation(offset = 14.dp),
+                    )
+                }
+                item(key = "addButtons", span = StaggeredGridItemSpan.FullLine) {
+                    AddButtons(
+                        onAddTask = onAddTask,
+                        onAddCategory = onAddCategory,
+                        modifier = Modifier.loadAnimation(delayMillis = 30),
                     )
                 }
                 item(key = "header", span = StaggeredGridItemSpan.FullLine) {
@@ -203,12 +198,6 @@ fun TrackerListScreen(
         }
     }
 
-    if (showingAddTask) {
-        AddTaskSheet(taskManager = container.taskManager, onDismiss = { showingAddTask = false })
-    }
-    if (showingAddCategory) {
-        AddCategorySheet(taskManager = container.taskManager, onDismiss = { showingAddCategory = false })
-    }
     editingTaskId?.let { id ->
         val task = runCatching { UUID.fromString(id) }.getOrNull()?.let(viewModel::task)
         if (task == null) {
@@ -219,43 +208,23 @@ fun TrackerListScreen(
     }
 }
 
-/** The green + button with its Add Task / Add Category menu. */
+/** Add Task and Add Category, right under the summary card. */
 @Composable
-private fun AddMenuButton(onAddTask: () -> Unit, onAddCategory: () -> Unit) {
-    val colors = AppColors.current
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        FloatingActionButton(
-            onClick = { expanded = true },
-            shape = CircleShape,
-            containerColor = colors.lightGreen,
-            contentColor = Color.White,
-            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-            modifier = Modifier
-                .padding(end = 4.dp, bottom = 8.dp)
-                .size(58.dp)
-                .shadow(12.dp, CircleShape, ambientColor = colors.lightGreen, spotColor = colors.lightGreen),
-        ) {
-            Icon(SymbolIcon.vector("plus"), contentDescription = stringResource(R.string.tracker_add_button), modifier = Modifier.size(26.dp))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.tracker_list_add_task_floating_button)) },
-                leadingIcon = { Icon(SymbolIcon.vector("plus.circle"), contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onAddTask()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.tracker_list_add_category_floating_button)) },
-                leadingIcon = { Icon(SymbolIcon.vector("square.grid.2x2"), contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onAddCategory()
-                },
-            )
-        }
+private fun AddButtons(onAddTask: () -> Unit, onAddCategory: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AppPrimaryButton(
+            title = stringResource(R.string.tracker_list_add_task),
+            icon = "plus.circle",
+            isEnabled = true,
+            onClick = onAddTask,
+            modifier = Modifier.weight(1f),
+        )
+        AppSecondaryButton(
+            title = stringResource(R.string.tracker_list_add_category),
+            icon = "square.grid.2x2",
+            onClick = onAddCategory,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

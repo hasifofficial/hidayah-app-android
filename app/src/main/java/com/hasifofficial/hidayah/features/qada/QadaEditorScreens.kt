@@ -1,4 +1,4 @@
-package com.hasifofficial.hidayah.features.qada.components
+package com.hasifofficial.hidayah.features.qada
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
@@ -28,7 +28,6 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,80 +41,70 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.fasting.QadaYear
 import com.hasifofficial.hidayah.features.tracker.components.TrackerColors
-import com.hasifofficial.hidayah.features.tracker.taskeditor.TrackerFormSheet
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.forms.AppDestructiveButton
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormCard
+import com.hasifofficial.hidayah.shared.ui.forms.AppFormScreen
 import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import java.time.LocalDate
 
 private const val MILLIS_PER_DAY = 86_400_000L
 
-/** Adds a Ramadan with the days owed, or changes or removes one. */
-sealed interface QadaYearEditorMode {
-    /** [years] are the Hijri years that can be added, newest first. */
-    data class Add(val years: List<Int>) : QadaYearEditorMode
-    data class Edit(val year: QadaYear) : QadaYearEditorMode
-}
-
+/**
+ * The Ramadan editor, pushed over the Qada screen: adds a Ramadan with the days owed, or, with
+ * [hijriYear], changes or removes that one.
+ */
 @Composable
-fun QadaYearEditorSheet(
-    mode: QadaYearEditorMode,
-    yearTitle: (Int) -> String,
-    daysText: (Int) -> String,
-    onSave: (hijriYear: Int, owedDays: Int) -> Unit,
-    onRemove: (hijriYear: Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
+fun QadaYearEditorScreen(hijriYear: Int?, onBack: () -> Unit) {
+    val container = LocalAppContainer.current
+    val viewModel = viewModel { QadaYearEditorViewModel(container.qadaManager, container.context.applicationContext, hijriYear) }
     val colors = AppColors.current
-    val editing = mode as? QadaYearEditorMode.Edit
-    var hijriYear by rememberSaveable {
-        mutableIntStateOf(editing?.year?.hijriYear ?: (mode as QadaYearEditorMode.Add).years.firstOrNull() ?: 0)
-    }
-    var owedDays by rememberSaveable { mutableIntStateOf(editing?.year?.owedDays ?: 1) }
-    var confirmsRemoval by remember { mutableStateOf(false) }
-    // Days already made up can't be owed away.
-    val minimumDays = maxOf(editing?.year?.madeUpDays ?: 0, 1)
-    var removeRequested by remember { mutableStateOf(false) }
+    val editing = viewModel.editing
+    var confirmsRemoval by rememberSaveable { mutableStateOf(false) }
 
-    TrackerFormSheet(
-        title = stringResource(if (editing != null) R.string.qada_edit_year else R.string.qada_add_year),
-        onDismiss = {
-            if (removeRequested) onRemove(hijriYear)
-            onDismiss()
-        },
-    ) { close ->
+    if (viewModel.isMissing) {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
+
+    AppFormScreen(
+        title = stringResource(if (viewModel.isEditing) R.string.qada_edit_year else R.string.qada_add_year),
+        onBack = onBack,
+    ) {
         QadaFormHeader(
-            illustration = if (editing?.year?.isComplete == true) Illustration.qadaMoonFull else Illustration.qadaMoon,
-            title = stringResource(if (editing != null) R.string.qada_edit_year_intro_title else R.string.qada_add_year_intro_title),
+            illustration = if (editing?.isComplete == true) Illustration.qadaMoonFull else Illustration.qadaMoon,
+            title = stringResource(if (viewModel.isEditing) R.string.qada_edit_year_intro_title else R.string.qada_add_year_intro_title),
             subtitle = stringResource(R.string.qada_year_intro_subtitle),
         )
 
         AppFormCard(title = stringResource(R.string.qada_year_section)) {
             FieldLabel(stringResource(R.string.qada_year_label)) {
-                when (mode) {
-                    is QadaYearEditorMode.Add -> YearMenu(mode.years, hijriYear, yearTitle) { hijriYear = it }
-                    is QadaYearEditorMode.Edit -> FieldBox { Text(yearTitle(hijriYear), fontSize = 15.sp, color = colors.title) }
+                if (viewModel.isEditing) {
+                    FieldBox { Text(viewModel.yearTitle(viewModel.hijriYear), fontSize = 15.sp, color = colors.title) }
+                } else {
+                    YearMenu(viewModel.addableYears, viewModel.hijriYear, viewModel::yearTitle) { viewModel.hijriYear = it }
                 }
             }
             FieldLabel(stringResource(R.string.qada_days_owed_label)) {
                 FieldBox {
-                    AnimatedContent(targetState = owedDays, label = "qadaOwedDays", modifier = Modifier.weight(1f)) { days ->
-                        Text(daysText(days), fontSize = 15.sp, color = colors.title)
+                    AnimatedContent(targetState = viewModel.owedDays, label = "qadaOwedDays", modifier = Modifier.weight(1f)) { days ->
+                        Text(viewModel.daysText(days), fontSize = 15.sp, color = colors.title)
                     }
                     Stepper(
-                        value = owedDays,
-                        range = minimumDays..QadaYear.MAX_OWED_DAYS,
-                        onValueChange = { owedDays = it },
+                        value = viewModel.owedDays,
+                        range = viewModel.minimumDays..QadaYear.MAX_OWED_DAYS,
+                        onValueChange = { viewModel.owedDays = it },
                     )
                 }
-                editing?.year?.takeIf { it.madeUpDays > 0 }?.let {
+                editing?.takeIf { it.madeUpDays > 0 }?.let {
                     Text(
                         stringResource(R.string.qada_already_made_up, it.madeUpDays),
                         fontSize = 12.sp,
@@ -128,60 +117,54 @@ fun QadaYearEditorSheet(
         AppPrimaryButton(
             title = stringResource(R.string.qada_save_year),
             icon = "checkmark",
-            isEnabled = hijriYear > 0,
+            isEnabled = viewModel.canSave,
             onClick = {
-                onSave(hijriYear, owedDays)
-                close()
+                viewModel.save()
+                onBack()
             },
         )
 
-        if (editing != null) {
+        if (viewModel.isEditing) {
             AppDestructiveButton(
                 title = stringResource(R.string.qada_remove_year),
                 icon = "trash",
                 onClick = { confirmsRemoval = true },
             )
         }
+    }
 
-        if (confirmsRemoval) {
-            AlertDialog(
-                onDismissRequest = { confirmsRemoval = false },
-                title = { Text(stringResource(R.string.qada_remove_year_title, yearTitle(hijriYear))) },
-                text = { Text(stringResource(R.string.qada_remove_year_message)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        confirmsRemoval = false
-                        removeRequested = true
-                        close()
-                    }) {
-                        Text(stringResource(R.string.qada_remove_year), color = TrackerColors.red)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { confirmsRemoval = false }) { Text(stringResource(R.string.qada_cancel)) }
-                },
-            )
-        }
+    if (confirmsRemoval) {
+        AlertDialog(
+            onDismissRequest = { confirmsRemoval = false },
+            title = { Text(stringResource(R.string.qada_remove_year_title, viewModel.yearTitle(viewModel.hijriYear))) },
+            text = { Text(stringResource(R.string.qada_remove_year_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmsRemoval = false
+                    viewModel.remove()
+                    onBack()
+                }) {
+                    Text(stringResource(R.string.qada_remove_year), color = TrackerColors.red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmsRemoval = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
     }
 }
 
-/**
- * Logs a Qada fast, today or on an earlier day.
- *
- * @param onLog logs the fast and returns an error to show, or null on success.
- */
+/** Log a Fast, pushed over the Qada screen: logs a Qada fast today or on an earlier day. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QadaLogFastSheet(
-    today: LocalDate,
-    initialDate: LocalDate,
-    onLog: (LocalDate) -> String?,
-    onDismiss: () -> Unit,
-) {
+fun QadaLogFastScreen(onBack: () -> Unit) {
+    val container = LocalAppContainer.current
+    val viewModel = viewModel { QadaLogFastViewModel(container.qadaManager, container.context.applicationContext) }
     val colors = AppColors.current
+    val today = viewModel.today
     val todayMillis = today.toEpochDay() * MILLIS_PER_DAY
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = minOf(initialDate, today).toEpochDay() * MILLIS_PER_DAY,
+        initialSelectedDateMillis = minOf(viewModel.initialDate, today).toEpochDay() * MILLIS_PER_DAY,
         yearRange = (today.year - 30)..today.year,
         selectableDates = remember(todayMillis) {
             object : SelectableDates {
@@ -194,7 +177,7 @@ fun QadaLogFastSheet(
     val selected = state.selectedDateMillis?.let { LocalDate.ofEpochDay(Math.floorDiv(it, MILLIS_PER_DAY)) }
     LaunchedEffect(selected) { error = null }
 
-    TrackerFormSheet(title = stringResource(R.string.qada_log_fast_title), onDismiss = onDismiss) { close ->
+    AppFormScreen(title = stringResource(R.string.qada_log_fast_title), onBack = onBack) {
         AppFormCard(title = stringResource(R.string.qada_log_date_section)) {
             DatePicker(
                 state = state,
@@ -228,8 +211,8 @@ fun QadaLogFastSheet(
             isEnabled = selected != null,
             onClick = {
                 val date = selected ?: return@AppPrimaryButton
-                val message = onLog(date)
-                if (message != null) error = message else close()
+                val message = viewModel.logFast(date)
+                if (message != null) error = message else onBack()
             },
         )
     }

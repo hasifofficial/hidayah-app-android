@@ -47,8 +47,10 @@ val AppRoute.feature: AppFeature?
         AppRoute.Tasbih -> AppFeature.TASBIH
         AppRoute.Qibla -> AppFeature.QIBLA
         AppRoute.Rakaat -> AppFeature.RAKAAT
-        AppRoute.QadaFasting -> AppFeature.QADA
-        AppRoute.TrackerCalendar, AppRoute.TrackerAchievements, AppRoute.TrackerLevels, is AppRoute.TrackerDay -> AppFeature.TRACKER
+        AppRoute.QadaFasting, AppRoute.QadaLogFast, AppRoute.QadaAddYear, is AppRoute.QadaEditYear -> AppFeature.QADA
+        AppRoute.TrackerCalendar, AppRoute.TrackerAchievements, AppRoute.TrackerLevels, is AppRoute.TrackerDay,
+        AppRoute.TrackerAddTask, AppRoute.TrackerAddCategory,
+        -> AppFeature.TRACKER
     }
 
 /** The main feature this Settings screen belongs to; null for screens every feature shares. */

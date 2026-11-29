@@ -1,6 +1,7 @@
 package com.hasifofficial.hidayah.core.fasting
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.hasifofficial.hidayah.core.models.fasting.QadaFast
@@ -40,6 +41,10 @@ class QadaFastingManager(
     }
 
     var ledger by mutableStateOf(QadaLedger.EMPTY)
+        private set
+
+    /** Bumped each time a fast is logged, so the Qada screen can celebrate one logged from Log a Fast. */
+    var fastsLogged by mutableIntStateOf(0)
         private set
 
     init {
@@ -110,6 +115,7 @@ class QadaFastingManager(
         val year = ledger.yearForNextFast ?: return LogResult.NothingOwed
         store.insertQadaFast(QadaFast(date = date, hijriYear = year))
         reload()
+        fastsLogged += 1
         return LogResult.Logged(year)
     }
 

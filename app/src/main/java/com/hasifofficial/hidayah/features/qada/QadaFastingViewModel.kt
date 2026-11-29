@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.fasting.QadaFastingManager
 import com.hasifofficial.hidayah.core.models.fasting.QadaFast
@@ -15,22 +17,19 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 /**
  * State and wording for the Qada fasting screen. The ledger itself lives in
  * [QadaFastingManager]. [context] is the application context, used only for strings.
+ * Log a Fast and the Ramadan editor are screens of their own, pushed over this one.
  */
 class QadaFastingViewModel(
     val manager: QadaFastingManager,
     private val context: Context,
     private val locale: () -> Locale = Locale::getDefault,
 ) : ViewModel() {
-    sealed interface Sheet {
-        data object AddYear : Sheet
-        data class EditYear(val hijriYear: Int) : Sheet
-        data object LogFast : Sheet
-    }
-
     /** Logged fasts in one calendar month, for the timeline. */
     data class FastSection(val id: YearMonth, val title: String, val fasts: List<QadaFast>)
 
@@ -42,8 +41,6 @@ class QadaFastingViewModel(
 
     data class DayBadge(val day: String, val weekday: String)
 
-    var sheet by mutableStateOf<Sheet?>(null)
-
     /** A fast waiting for the user to confirm its removal. */
     var fastPendingRemoval by mutableStateOf<QadaFast?>(null)
 
@@ -53,6 +50,13 @@ class QadaFastingViewModel(
 
     /** A short dua shown after logging a fast; the screen clears it. */
     var toast by mutableStateOf<String?>(null)
+
+    init {
+        // Fasts are logged on Log a Fast, pushed over this screen; celebrate each one here.
+        viewModelScope.launch {
+            snapshotFlow { manager.fastsLogged }.drop(1).collect { celebrate() }
+        }
+    }
 
     fun onAppear() = manager.reload()
 
@@ -94,19 +98,6 @@ class QadaFastingViewModel(
 
     // region Logging
 
-    /** Logs a fast on [date]. Returns an error to show, or null once the fast is logged. */
-    fun logFast(date: LocalDate): String? = when (manager.logFast(date)) {
-        is QadaFastingManager.LogResult.Logged -> {
-            celebrate()
-            null
-        }
-        QadaFastingManager.LogResult.AlreadyLogged -> string(R.string.qada_error_already_logged)
-        QadaFastingManager.LogResult.InFuture -> string(R.string.qada_error_future)
-        QadaFastingManager.LogResult.NothingOwed -> string(R.string.qada_error_nothing_owed)
-    }
-
-    val today: LocalDate get() = manager.today
-
     private fun celebrate() {
         celebration += 1
         toast = string(if (isAllMadeUp) R.string.qada_toast_complete else R.string.qada_toast_logged)
@@ -127,18 +118,8 @@ class QadaFastingViewModel(
     /** A fast can be logged while any day is still owed. */
     val canLogFast: Boolean get() = ledger.yearForNextFast != null
 
-    /** Where the log sheet's calendar starts: today, or yesterday once today is logged. */
-    val suggestedLogDate: LocalDate
-        get() = if (manager.hasLoggedToday) manager.today.minusDays(1) else manager.today
-
-    /** The floating + menu shows once there's a ledger and it has an item. */
-    val showsAddMenu: Boolean get() = !isEmpty && (canLogFast || canAddYear)
-
-    val addableYears: List<Int> get() = manager.availableYears()
-
-    fun saveYear(hijriYear: Int, owedDays: Int) = manager.setOwedDays(owedDays, hijriYear)
-
-    fun removeYear(hijriYear: Int) = manager.removeYear(hijriYear)
+    /** The Log a Fast and Add Ramadan buttons show once there's a ledger and one of them can be used. */
+    val showsQuickActions: Boolean get() = !isEmpty && (canLogFast || canAddYear)
 
     // endregion
 

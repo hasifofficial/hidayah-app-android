@@ -33,7 +33,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -290,8 +293,11 @@ fun QadaMoon(phase: Double, size: Dp, modifier: Modifier = Modifier, glows: Bool
 @Composable
 private fun QadaSparkleBurst(trigger: Int) {
     val progress = remember { Animatable(1f) }
+    // The last burst played, so coming back to the screen doesn't play it again.
+    var played by rememberSaveable { mutableIntStateOf(trigger) }
     LaunchedEffect(trigger) {
-        if (trigger == 0) return@LaunchedEffect
+        if (trigger == played) return@LaunchedEffect
+        played = trigger
         progress.snapTo(0f)
         progress.animateTo(1f, tween(700))
     }

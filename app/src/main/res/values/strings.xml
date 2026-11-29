@@ -27,8 +27,8 @@
     <string name="bookmark_list_empty_list_subtitle">Tap on bookmark icon when reading to add bookmark</string>
     <string name="tracker_list_tab_bar_title">Tracker</string>
     <string name="tracker_list_header_title">Istiqamah Tracker</string>
-    <string name="tracker_list_add_task_floating_button">Add Task</string>
-    <string name="tracker_list_add_category_floating_button">Add Category</string>
+    <string name="tracker_list_add_task">Add Task</string>
+    <string name="tracker_list_add_category">Add Category</string>
     <string name="surah_description">%1$s means %2$s and consists of %3$s verses. Its compilation order is %4$s. It was revealed in %5$s.</string>
     <string name="surah_recitation_drawer_title">Choose recitation</string>
     <string name="surah_translation_drawer_title">Choose translation</string>
@@ -421,7 +421,6 @@
     <string name="qada_log_fast_menu">Log a Fast</string>
     <string name="qada_log_fast_title">Log a Fast</string>
     <string name="qada_all_made_up">All made up, alhamdulillah</string>
-    <string name="qada_add_menu">Add</string>
     <string name="qada_log_date_section">Day you fasted</string>
     <string name="qada_log_fast">Log fast</string>
     <string name="qada_error_already_logged">You\'ve already logged a fast on this day.</string>
@@ -445,7 +444,6 @@
     <string name="qada_days_owed_label">Days owed</string>
     <string name="qada_already_made_up">%1$d already made up, so you can\'t go lower.</string>
     <string name="qada_save_year">Save</string>
-    <string name="qada_cancel">Cancel</string>
     <string name="qada_remove_year">Remove Ramadan</string>
     <string name="qada_remove_year_title">Remove %1$s?</string>
     <string name="qada_remove_year_message">The days owed and every fast logged for it will be deleted.</string>

@@ -50,7 +50,7 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.CustomCategory
 import com.hasifofficial.hidayah.features.tracker.components.TrackerColors
-import com.hasifofficial.hidayah.features.tracker.taskeditor.AddCategorySheet
+import com.hasifofficial.hidayah.features.tracker.taskeditor.EditCategorySheet
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsSectionHeader
@@ -106,7 +106,7 @@ fun ManageCategoryScreen(
         if (category == null) {
             LaunchedEffect(id) { editingId = null }
         } else {
-            AddCategorySheet(taskManager = viewModel.taskManager, editing = category, onDismiss = { editingId = null })
+            EditCategorySheet(taskManager = viewModel.taskManager, category = category, onDismiss = { editingId = null })
         }
     }
 

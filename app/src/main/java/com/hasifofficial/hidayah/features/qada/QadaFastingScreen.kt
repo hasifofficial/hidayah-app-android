@@ -5,8 +5,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -29,8 +27,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -40,8 +36,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,7 +48,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,12 +63,9 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.fasting.QadaFast
 import com.hasifofficial.hidayah.features.explore.AppFeature
-import com.hasifofficial.hidayah.features.qada.components.QadaLogFastSheet
 import com.hasifofficial.hidayah.features.qada.components.QadaMoonHero
 import com.hasifofficial.hidayah.features.qada.components.QadaPalette
 import com.hasifofficial.hidayah.features.qada.components.QadaYearCard
-import com.hasifofficial.hidayah.features.qada.components.QadaYearEditorMode
-import com.hasifofficial.hidayah.features.qada.components.QadaYearEditorSheet
 import com.hasifofficial.hidayah.features.tracker.components.TrackerColors
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
@@ -81,6 +75,7 @@ import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
+import com.hasifofficial.hidayah.shared.ui.forms.AppSecondaryButton
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.delay
 
@@ -90,7 +85,13 @@ import kotlinx.coroutines.delay
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QadaFastingScreen(onOpenSettings: () -> Unit, onBack: () -> Unit) {
+fun QadaFastingScreen(
+    onLogFast: () -> Unit,
+    onAddYear: () -> Unit,
+    onEditYear: (hijriYear: Int) -> Unit,
+    onOpenSettings: () -> Unit,
+    onBack: () -> Unit,
+) {
     val container = LocalAppContainer.current
     val viewModel = viewModel { QadaFastingViewModel(container.qadaManager, container.context.applicationContext) }
     val colors = AppColors.current
@@ -100,11 +101,18 @@ fun QadaFastingScreen(onOpenSettings: () -> Unit, onBack: () -> Unit) {
         viewModel.onAppear()
         onPauseOrDispose { }
     }
+    // Fasts are logged on Log a Fast, so the celebration usually plays as this screen comes back.
+    // Remembering the last one played keeps it from playing again on later returns.
+    var playedCelebration by rememberSaveable { mutableIntStateOf(viewModel.celebration) }
     LaunchedEffect(viewModel.celebration) {
-        if (viewModel.celebration == 0) return@LaunchedEffect
+        if (viewModel.celebration == playedCelebration) return@LaunchedEffect
+        playedCelebration = viewModel.celebration
         AppHaptics.success(view)
-        delay(2_600)
-        viewModel.toast = null
+        try {
+            delay(2_600)
+        } finally {
+            viewModel.toast = null
+        }
     }
 
     val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -121,16 +129,6 @@ fun QadaFastingScreen(onOpenSettings: () -> Unit, onBack: () -> Unit) {
                     actions = { SettingsButton(onOpenSettings) },
                 )
             },
-            floatingActionButton = {
-                AnimatedVisibility(viewModel.showsAddMenu, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
-                    AddMenuButton(
-                        canLogFast = viewModel.canLogFast,
-                        canAddYear = viewModel.canAddYear,
-                        onLogFast = { viewModel.sheet = QadaFastingViewModel.Sheet.LogFast },
-                        onAddYear = { viewModel.sheet = QadaFastingViewModel.Sheet.AddYear },
-                    )
-                }
-            },
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
                 ContentWidth(modifier = Modifier.fillMaxSize()) {
@@ -139,13 +137,13 @@ fun QadaFastingScreen(onOpenSettings: () -> Unit, onBack: () -> Unit) {
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 16.dp)
-                            .padding(top = 8.dp, bottom = if (viewModel.showsAddMenu) 100.dp else 16.dp)
+                            .padding(top = 8.dp, bottom = 16.dp)
                             .padding(bottom = padding.calculateBottomPadding())
                             .animateContentSize(spring(dampingRatio = 0.85f)),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
                         if (viewModel.isEmpty) {
-                            EmptyState(onAddYear = { viewModel.sheet = QadaFastingViewModel.Sheet.AddYear })
+                            EmptyState(onAddYear = onAddYear)
                         } else {
                             QadaMoonHero(
                                 phase = viewModel.moonPhase,
@@ -156,7 +154,15 @@ fun QadaFastingScreen(onOpenSettings: () -> Unit, onBack: () -> Unit) {
                                 isComplete = viewModel.isAllMadeUp,
                                 celebration = viewModel.celebration,
                             )
-                            YearsSection(viewModel)
+                            if (viewModel.showsQuickActions) {
+                                QuickActions(
+                                    canLogFast = viewModel.canLogFast,
+                                    canAddYear = viewModel.canAddYear,
+                                    onLogFast = onLogFast,
+                                    onAddYear = onAddYear,
+                                )
+                            }
+                            YearsSection(viewModel, onEditYear)
                             if (viewModel.ledger.fasts.isNotEmpty()) FastsSection(viewModel)
                         }
                     }
@@ -170,8 +176,6 @@ fun QadaFastingScreen(onOpenSettings: () -> Unit, onBack: () -> Unit) {
         }
     }
 
-    Sheets(viewModel)
-
     viewModel.fastPendingRemoval?.let { fast ->
         AlertDialog(
             onDismissRequest = { viewModel.fastPendingRemoval = null },
@@ -183,47 +187,9 @@ fun QadaFastingScreen(onOpenSettings: () -> Unit, onBack: () -> Unit) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.fastPendingRemoval = null }) { Text(stringResource(R.string.qada_cancel)) }
+                TextButton(onClick = { viewModel.fastPendingRemoval = null }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
-    }
-}
-
-@Composable
-private fun Sheets(viewModel: QadaFastingViewModel) {
-    val context = LocalContext.current
-    val dismiss = { viewModel.sheet = null }
-    when (val sheet = viewModel.sheet) {
-        QadaFastingViewModel.Sheet.AddYear -> QadaYearEditorSheet(
-            mode = QadaYearEditorMode.Add(viewModel.addableYears),
-            yearTitle = viewModel::yearTitle,
-            daysText = { QadaFastingViewModel.daysText(context, it) },
-            onSave = viewModel::saveYear,
-            onRemove = {},
-            onDismiss = dismiss,
-        )
-        is QadaFastingViewModel.Sheet.EditYear -> {
-            val year = viewModel.ledger.year(sheet.hijriYear)
-            if (year == null) {
-                LaunchedEffect(sheet) { dismiss() }
-            } else {
-                QadaYearEditorSheet(
-                    mode = QadaYearEditorMode.Edit(year),
-                    yearTitle = viewModel::yearTitle,
-                    daysText = { QadaFastingViewModel.daysText(context, it) },
-                    onSave = viewModel::saveYear,
-                    onRemove = viewModel::removeYear,
-                    onDismiss = dismiss,
-                )
-            }
-        }
-        QadaFastingViewModel.Sheet.LogFast -> QadaLogFastSheet(
-            today = viewModel.today,
-            initialDate = viewModel.suggestedLogDate,
-            onLog = viewModel::logFast,
-            onDismiss = dismiss,
-        )
-        null -> Unit
     }
 }
 
@@ -275,52 +241,32 @@ private fun EmptyState(onAddYear: () -> Unit) {
     }
 }
 
-/** The floating + button, matching the tracker's: log a fast or add another Ramadan. */
+/** Log a Fast and Add Ramadan under the card. Each shows only while it can be used. */
 @Composable
-private fun AddMenuButton(canLogFast: Boolean, canAddYear: Boolean, onLogFast: () -> Unit, onAddYear: () -> Unit) {
-    val colors = AppColors.current
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        FloatingActionButton(
-            onClick = { expanded = true },
-            shape = CircleShape,
-            containerColor = colors.lightGreen,
-            contentColor = Color.White,
-            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-            modifier = Modifier
-                .padding(end = 4.dp, bottom = 8.dp)
-                .size(58.dp)
-                .shadow(12.dp, CircleShape, ambientColor = colors.lightGreen, spotColor = colors.lightGreen),
-        ) {
-            Icon(SymbolIcon.vector("plus"), contentDescription = stringResource(R.string.qada_add_menu), modifier = Modifier.size(26.dp))
+private fun QuickActions(canLogFast: Boolean, canAddYear: Boolean, onLogFast: () -> Unit, onAddYear: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (canLogFast) {
+            AppPrimaryButton(
+                title = stringResource(R.string.qada_log_fast_menu),
+                icon = "calendar.badge.plus",
+                isEnabled = true,
+                onClick = onLogFast,
+                modifier = Modifier.weight(1f),
+            )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (canLogFast) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.qada_log_fast_menu)) },
-                    leadingIcon = { Icon(SymbolIcon.vector("calendar.badge.plus"), contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        onLogFast()
-                    },
-                )
-            }
-            if (canAddYear) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.qada_add_year)) },
-                    leadingIcon = { Icon(SymbolIcon.vector("moon.stars"), contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        onAddYear()
-                    },
-                )
-            }
+        if (canAddYear) {
+            AppSecondaryButton(
+                title = stringResource(R.string.qada_add_year),
+                icon = "moon.stars",
+                onClick = onAddYear,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun YearsSection(viewModel: QadaFastingViewModel) {
+private fun YearsSection(viewModel: QadaFastingViewModel, onEditYear: (hijriYear: Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(stringResource(R.string.qada_years_section))
         val nextYear = viewModel.nextYear
@@ -331,7 +277,7 @@ private fun YearsSection(viewModel: QadaFastingViewModel) {
                 detail = viewModel.yearDetail(year),
                 isNext = year.hijriYear == nextYear,
                 nextLabel = stringResource(R.string.qada_next_badge),
-                onClick = { viewModel.sheet = QadaFastingViewModel.Sheet.EditYear(year.hijriYear) },
+                onClick = { onEditYear(year.hijriYear) },
             )
         }
     }

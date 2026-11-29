@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android-only strings for the Istiqamah Tracker. -->
 <resources>
-    <string name="tracker_add_button">Add</string>
     <string name="tracker_calendar_previous_month">Previous month</string>
     <string name="tracker_calendar_next_month">Next month</string>
     <string name="tracker_edit_category_header_title">Edit Category</string>
