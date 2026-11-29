@@ -67,28 +67,64 @@ class FeatureFlagsTest {
     private fun makeFlags(service: FeatureServiceable) = FeatureFlags(storage, service, appVersion = "2.0")
 
     @Test
-    fun init_should_enableEveryFeature_when_nothingDownloadedYet() {
+    fun init_should_enableOnlyTheDefaultFeatures_when_nothingDownloadedYet() {
         // Act
         val sut = makeFlags(StubFeatureService(file("")))
 
+        // Assert: Quran, Al-Mathurat and the tracker are on without the config; the rest wait for it.
+        assertEquals(listOf(AppFeature.QURAN, AppFeature.MATHURAT, AppFeature.TRACKER), AppFeature.entries.filter(sut::isEnabled))
+        assertEquals(
+            setOf(AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA),
+            sut.availability.disabled,
+        )
+    }
+
+    @Test
+    fun isEnabled_should_useTheDefault_when_flagHasTheWrongType() = runBlocking {
+        // Arrange
+        val sut = makeFlags(
+            StubFeatureService(
+                file(
+                    """
+                    { "key": "isQuranEnabled", "type": "bool", "value": "no" },
+                    { "key": "isQadaFastingEnabled", "type": "bool", "value": 1 }
+                    """,
+                ),
+            ),
+        )
+
+        // Act
+        sut.refresh()
+
         // Assert
-        assertTrue(AppFeature.entries.all(sut::isEnabled))
-        assertEquals(FeatureAvailability.ALL, sut.availability)
+        assertTrue(sut.isEnabled(AppFeature.QURAN))
+        assertFalse(sut.isEnabled(AppFeature.QADA))
     }
 
     @Test
     fun refresh_should_applyAndSaveTheFile() = runBlocking {
         // Arrange
-        val sut = makeFlags(StubFeatureService(file("""{ "key": "isQadaFastingEnabled", "type": "bool", "value": false }""")))
+        val sut = makeFlags(
+            StubFeatureService(
+                file(
+                    """
+                    { "key": "isQuranEnabled", "type": "bool", "value": false },
+                    { "key": "isQadaFastingEnabled", "type": "bool", "value": true }
+                    """,
+                ),
+            ),
+        )
 
         // Act
         sut.refresh()
         val relaunched = makeFlags(OfflineFeatureService())
 
         // Assert
-        assertFalse(sut.isEnabled(AppFeature.QADA))
-        assertEquals(setOf(AppFeature.QADA), sut.availability.disabled)
-        assertFalse(relaunched.isEnabled(AppFeature.QADA))
+        assertFalse(sut.isEnabled(AppFeature.QURAN))
+        assertTrue(sut.isEnabled(AppFeature.QADA))
+        assertEquals(setOf(AppFeature.QURAN, AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT), sut.availability.disabled)
+        assertFalse(relaunched.isEnabled(AppFeature.QURAN))
+        assertTrue(relaunched.isEnabled(AppFeature.QADA))
         assertTrue(storage.contains(Storage.Key.featureFlagConfig))
     }
 
@@ -114,16 +150,31 @@ class FeatureFlagsTest {
     @Test
     fun refresh_should_turnFeatureBackOn_when_fileChanges() = runBlocking {
         // Arrange
-        val service = StubFeatureService(file("""{ "key": "isQiblaEnabled", "type": "bool", "value": false }"""))
+        val service = StubFeatureService(file("""{ "key": "isQuranEnabled", "type": "bool", "value": false }"""))
         val sut = makeFlags(service)
         sut.refresh()
 
-        // Act
+        // Act: the flag is removed, so Quran's default (on) applies again.
         service.result = runCatching { StubFeatureService.response(file("")) }
         sut.refresh()
 
         // Assert
-        assertTrue(sut.isEnabled(AppFeature.QIBLA))
+        assertTrue(sut.isEnabled(AppFeature.QURAN))
+    }
+
+    @Test
+    fun refresh_should_turnFeatureBackOff_when_flagIsRemoved() = runBlocking {
+        // Arrange
+        val service = StubFeatureService(file("""{ "key": "isQiblaEnabled", "type": "bool", "value": true }"""))
+        val sut = makeFlags(service)
+        sut.refresh()
+
+        // Act: Qibla is off without the config.
+        service.result = runCatching { StubFeatureService.response(file("")) }
+        sut.refresh()
+
+        // Assert
+        assertFalse(sut.isEnabled(AppFeature.QIBLA))
     }
 
     @Test
