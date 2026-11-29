@@ -231,8 +231,8 @@ private fun QadaNightSky(modifier: Modifier = Modifier) {
 }
 
 /**
- * A moon lit from the right: a shadow disc slides off the lit disc as [phase] grows, so the
- * crescent widens into a full moon.
+ * A moon lit from the left: a shadow disc slides off to the right as [phase] grows, so the
+ * crescent widens into a full moon, opening to the right like the Qada illustrations.
  */
 @Composable
 fun QadaMoon(phase: Double, size: Dp, modifier: Modifier = Modifier, glows: Boolean = false) {
@@ -271,7 +271,7 @@ fun QadaMoon(phase: Double, size: Dp, modifier: Modifier = Modifier, glows: Bool
             drawCircle(
                 Brush.radialGradient(
                     listOf(QadaPalette.moonLight, QadaPalette.moonDeep),
-                    center = Offset(this.size.width * 0.65f, this.size.height * 0.35f),
+                    center = Offset(this.size.width * 0.35f, this.size.height * 0.35f),
                     radius = this.size.minDimension * 0.7f,
                 ),
                 radius,
@@ -279,7 +279,7 @@ fun QadaMoon(phase: Double, size: Dp, modifier: Modifier = Modifier, glows: Bool
             drawCircle(
                 Color.Black,
                 radius,
-                center = Offset(center.x - this.size.width * animatedPhase * 1.02f, center.y),
+                center = Offset(center.x + this.size.width * animatedPhase * 1.02f, center.y),
                 blendMode = BlendMode.DstOut,
             )
         }

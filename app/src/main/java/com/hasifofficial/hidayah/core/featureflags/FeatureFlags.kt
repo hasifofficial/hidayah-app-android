@@ -65,8 +65,8 @@ class FeatureFlags(
 
     // region Reading
 
-    /** Whether a main feature should show. On unless the file turns it off. */
-    fun isEnabled(feature: AppFeature): Boolean = bool(feature.flagKey.name, default = true)
+    /** Whether a main feature should show: its flag, or the feature's built-in default when the file doesn't set it. */
+    fun isEnabled(feature: AppFeature): Boolean = bool(feature.flagKey.name, default = feature.isEnabledByDefault)
 
     /** The features the file turns off. */
     val availability: FeatureAvailability
@@ -154,4 +154,14 @@ val AppFeature.flagKey: FeatureFlagKey
         AppFeature.RAKAAT -> FeatureFlagKey.isRakaatTrackerEnabled
         AppFeature.QADA -> FeatureFlagKey.isQadaFastingEnabled
         AppFeature.TRACKER -> FeatureFlagKey.isIstiqamahTrackerEnabled
+    }
+
+/**
+ * Whether the feature shows when the config doesn't set its flag (key missing or the wrong type, or
+ * no config downloaded yet). Only Quran, Al-Mathurat and the Istiqamah Tracker are on without the config.
+ */
+val AppFeature.isEnabledByDefault: Boolean
+    get() = when (this) {
+        AppFeature.QURAN, AppFeature.MATHURAT, AppFeature.TRACKER -> true
+        AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA -> false
     }
