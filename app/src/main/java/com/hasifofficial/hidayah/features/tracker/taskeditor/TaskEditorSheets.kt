@@ -42,6 +42,7 @@ import com.hasifofficial.hidayah.core.models.CustomCategory
 import com.hasifofficial.hidayah.core.models.TaskDetails
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.features.tracker.components.TrackerColors
+import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.forms.AppCategoryMenu
 import com.hasifofficial.hidayah.shared.ui.forms.AppDestructiveButton
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormCard
@@ -120,91 +121,60 @@ fun TrackerFormSheet(
     }
 }
 
-/** Add Task sheet. */
+/** Edit Category sheet, from Manage Categories: renames a custom category or changes its icon. */
 @Composable
-fun AddTaskSheet(taskManager: TaskManager, onDismiss: () -> Unit) {
-    val viewModel = sheetViewModel { AddTaskViewModel(taskManager) }
-    TrackerFormSheet(title = stringResource(R.string.add_task_header_title), onDismiss = onDismiss) { close ->
-        AppFormHeader(
-            icon = "plus.circle.fill",
-            title = stringResource(R.string.add_task_intro_title),
-            subtitle = stringResource(R.string.add_task_intro_subtitle),
-        )
-        AppFormCard(title = stringResource(R.string.add_task_task_detail_section_title)) {
-            AppTextField(
-                label = stringResource(R.string.add_task_task_detail_task_name),
-                placeholder = stringResource(R.string.add_task_task_name_placeholder),
-                value = viewModel.taskName,
-                onValueChange = { viewModel.taskName = it },
-                focusesOnAppear = true,
-            )
-            AppCategoryMenu(
-                label = stringResource(R.string.add_task_task_detail_category),
-                placeholder = stringResource(R.string.add_task_task_detail_category_placeholder),
-                categories = viewModel.categories,
-                selection = viewModel.selectedCategory,
-                onSelect = { viewModel.selectedCategory = it },
-            )
-        }
-        AppPrimaryButton(
-            title = stringResource(R.string.add_task_task_detail_add_task_button),
-            icon = "plus",
-            isEnabled = viewModel.canSave,
-            onClick = { if (viewModel.save()) close() },
-        )
+fun EditCategorySheet(taskManager: TaskManager, category: CustomCategory, onDismiss: () -> Unit) {
+    val viewModel = sheetViewModel { AddCategoryViewModel(taskManager, category) }
+    TrackerFormSheet(title = stringResource(R.string.tracker_edit_category_header_title), onDismiss = onDismiss) { close ->
+        CategoryForm(viewModel, onSaved = close)
     }
 }
 
 /**
- * Add Category sheet. With [editing], the same form edits that custom
- * category's name and icon.
+ * The category form: the header, name and icon, and the button that saves. Adds a category,
+ * or edits one when [viewModel] is editing.
  */
 @Composable
-fun AddCategorySheet(taskManager: TaskManager, onDismiss: () -> Unit, editing: CustomCategory? = null) {
-    val viewModel = sheetViewModel { AddCategoryViewModel(taskManager, editing) }
+internal fun CategoryForm(viewModel: AddCategoryViewModel, onSaved: () -> Unit) {
     val isEditing = viewModel.isEditing
-    TrackerFormSheet(
-        title = stringResource(if (isEditing) R.string.tracker_edit_category_header_title else R.string.add_category_header_title),
-        onDismiss = onDismiss,
-    ) { close ->
-        AppFormHeader(
-            icon = if (isEditing) "pencil.circle.fill" else "square.grid.2x2.fill",
-            title = stringResource(if (isEditing) R.string.tracker_edit_category_intro_title else R.string.add_category_intro_title),
-            subtitle = stringResource(
-                if (isEditing) R.string.tracker_edit_category_intro_subtitle else R.string.add_category_intro_subtitle,
-            ),
+    AppFormHeader(
+        icon = if (isEditing) "pencil.circle.fill" else "square.grid.2x2.fill",
+        title = stringResource(if (isEditing) R.string.tracker_edit_category_intro_title else R.string.add_category_intro_title),
+        subtitle = stringResource(
+            if (isEditing) R.string.tracker_edit_category_intro_subtitle else R.string.add_category_intro_subtitle,
+        ),
+        illustration = if (isEditing) null else Illustration.categoryAdd,
+    )
+    AppFormCard(title = stringResource(R.string.add_category_category_detail_section_title)) {
+        AppTextField(
+            label = stringResource(R.string.add_category_category_detail_category_name),
+            placeholder = stringResource(R.string.add_category_category_name_placeholder),
+            value = viewModel.categoryName,
+            onValueChange = { viewModel.categoryName = it },
+            focusesOnAppear = !isEditing,
         )
-        AppFormCard(title = stringResource(R.string.add_category_category_detail_section_title)) {
-            AppTextField(
-                label = stringResource(R.string.add_category_category_detail_category_name),
-                placeholder = stringResource(R.string.add_category_category_name_placeholder),
-                value = viewModel.categoryName,
-                onValueChange = { viewModel.categoryName = it },
-                focusesOnAppear = !isEditing,
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.add_category_category_detail_icon),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = AppColors.current.textGray,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(R.string.add_category_category_detail_icon),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = AppColors.current.textGray,
-                )
-                AppIconPicker(
-                    selection = viewModel.iconName,
-                    onSelect = { viewModel.iconName = it },
-                    icons = viewModel.icons,
-                )
-            }
+            AppIconPicker(
+                selection = viewModel.iconName,
+                onSelect = { viewModel.iconName = it },
+                icons = viewModel.icons,
+            )
         }
-        AppPrimaryButton(
-            title = stringResource(
-                if (isEditing) R.string.edit_task_save_button else R.string.add_category_category_detail_add_category_button,
-            ),
-            icon = if (isEditing) "checkmark" else "plus",
-            isEnabled = viewModel.canSave,
-            onClick = { if (viewModel.save()) close() },
-        )
     }
+    AppPrimaryButton(
+        title = stringResource(
+            if (isEditing) R.string.edit_task_save_button else R.string.add_category_category_detail_add_category_button,
+        ),
+        icon = if (isEditing) "checkmark" else "plus",
+        isEnabled = viewModel.canSave,
+        onClick = { if (viewModel.save()) onSaved() },
+    )
 }
 
 /** Edit Task sheet: rename, move to another category or delete. */
@@ -225,6 +195,7 @@ fun EditTaskSheet(taskManager: TaskManager, task: TaskDetails, onDismiss: () -> 
             icon = "pencil.circle.fill",
             title = stringResource(R.string.edit_task_intro_title),
             subtitle = stringResource(R.string.edit_task_intro_subtitle),
+            illustration = Illustration.taskEdit,
         )
         AppFormCard(title = stringResource(R.string.edit_task_task_detail_section_title)) {
             AppTextField(

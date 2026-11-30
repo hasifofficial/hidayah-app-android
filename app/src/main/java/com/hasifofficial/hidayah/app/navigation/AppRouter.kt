@@ -32,11 +32,16 @@ sealed interface AppRoute {
     data object Qibla : AppRoute
     data object Rakaat : AppRoute
     data object QadaFasting : AppRoute
+    data object QadaLogFast : AppRoute
+    data object QadaAddYear : AppRoute
+    data class QadaEditYear(val hijriYear: Int) : AppRoute
     data class SurahDetail(val surahNumber: Int, val title: String?, val bookmarkedAyah: Int?) : AppRoute
     data object TrackerCalendar : AppRoute
     data object TrackerAchievements : AppRoute
     data object TrackerLevels : AppRoute
     data class TrackerDay(val dayKey: String) : AppRoute
+    data object TrackerAddTask : AppRoute
+    data object TrackerAddCategory : AppRoute
     data object BookmarkList : AppRoute
 }
 

@@ -40,6 +40,8 @@ import com.hasifofficial.hidayah.features.explore.ExploreScreen
 import com.hasifofficial.hidayah.features.home.HomeScreen
 import com.hasifofficial.hidayah.features.mathurat.MathuratScreen
 import com.hasifofficial.hidayah.features.qada.QadaFastingScreen
+import com.hasifofficial.hidayah.features.qada.QadaLogFastScreen
+import com.hasifofficial.hidayah.features.qada.QadaYearEditorScreen
 import com.hasifofficial.hidayah.features.qibla.QiblaScreen
 import com.hasifofficial.hidayah.features.rakaat.RakaatScreen
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkListScreen
@@ -60,6 +62,8 @@ import com.hasifofficial.hidayah.features.tracker.home.TrackerListScreen
 import com.hasifofficial.hidayah.features.tracker.levels.TrackerLevelsScreen
 import com.hasifofficial.hidayah.features.tracker.settings.ManageCategoryScreen
 import com.hasifofficial.hidayah.features.tracker.settings.TrackerSettingsScreen
+import com.hasifofficial.hidayah.features.tracker.taskeditor.AddCategoryScreen
+import com.hasifofficial.hidayah.features.tracker.taskeditor.AddTaskScreen
 import com.hasifofficial.hidayah.features.whatsnew.LocalWhatsNewRelease
 import com.hasifofficial.hidayah.features.whatsnew.WhatsNewScreen
 import com.hasifofficial.hidayah.shared.ui.components.LocalActivityViewModelStoreOwner
@@ -174,6 +178,9 @@ private fun TabContent(tab: AppTab) {
     val stack = router.stacks.getValue(tab)
     val openSettings = { router.presentSettings() }
     val back: () -> Unit = { router.pop() }
+    // For forms that go back once saved: only while still on top, so a second tap during the
+    // pop animation doesn't also close the screen underneath.
+    val backFrom = { route: AppRoute -> { if (stack.lastOrNull() == route) router.pop() } }
     val openSurah = { surah: Int, title: String?, ayah: Int? -> router.push(AppRoute.SurahDetail(surah, title, ayah)) }
 
     // Back from a tab's root returns to Home before leaving the app.
@@ -211,6 +218,8 @@ private fun TabContent(tab: AppTab) {
                     onOpenCalendar = { router.push(AppRoute.TrackerCalendar) },
                     onOpenAchievements = { router.push(AppRoute.TrackerAchievements) },
                     onOpenLevels = { router.push(AppRoute.TrackerLevels) },
+                    onAddTask = { router.push(AppRoute.TrackerAddTask) },
+                    onAddCategory = { router.push(AppRoute.TrackerAddCategory) },
                     onOpenSettings = openSettings,
                 )
             }
@@ -242,7 +251,18 @@ private fun TabContent(tab: AppTab) {
             }
             entry<AppRoute.Tasbih> { TasbihScreen(onOpenSettings = openSettings, onBack = back) }
             entry<AppRoute.Qibla> { QiblaScreen(onBack = back) }
-            entry<AppRoute.QadaFasting> { QadaFastingScreen(onOpenSettings = openSettings, onBack = back) }
+            entry<AppRoute.QadaFasting> {
+                QadaFastingScreen(
+                    onLogFast = { router.push(AppRoute.QadaLogFast) },
+                    onAddYear = { router.push(AppRoute.QadaAddYear) },
+                    onEditYear = { router.push(AppRoute.QadaEditYear(it)) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.QadaLogFast> { key -> QadaLogFastScreen(onBack = backFrom(key)) }
+            entry<AppRoute.QadaAddYear> { key -> QadaYearEditorScreen(hijriYear = null, onBack = backFrom(key)) }
+            entry<AppRoute.QadaEditYear> { key -> QadaYearEditorScreen(hijriYear = key.hijriYear, onBack = backFrom(key)) }
             entry<AppRoute.Rakaat> {
                 val showsTasbih = LocalFeatureAvailability.current.isEnabled(AppFeature.TASBIH)
                 RakaatScreen(
@@ -267,6 +287,8 @@ private fun TabContent(tab: AppTab) {
             }
             entry<AppRoute.TrackerLevels> { TrackerLevelsScreen(onBack = back) }
             entry<AppRoute.TrackerDay> { key -> TrackerDayDetailScreen(dayKey = key.dayKey, onBack = back) }
+            entry<AppRoute.TrackerAddTask> { key -> AddTaskScreen(onBack = backFrom(key)) }
+            entry<AppRoute.TrackerAddCategory> { key -> AddCategoryScreen(onBack = backFrom(key)) }
             entry<AppRoute.BookmarkList> {
                 BookmarkListScreen(
                     onSelect = { surah, title, ayah -> openSurah(surah, title, ayah) },

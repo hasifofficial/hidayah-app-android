@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.shared.ui.forms
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,18 +10,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,16 +56,53 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.core.models.Category
 import com.hasifofficial.hidayah.core.models.displayName
+import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
+import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
+import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.delay
 
 /**
- * The green-tinted header card at the top of a form: icon tile, bold title and a grey
- * subtitle.
+ * A form pushed onto a back stack: a bar with [title] and a back button, then [content] in a
+ * scrolling column kept to a readable width on tablets. The column makes room for the keyboard.
  */
 @Composable
-fun AppFormHeader(icon: String, title: String, subtitle: String, modifier: Modifier = Modifier) {
+fun AppFormScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Scaffold(
+        containerColor = AppColors.current.appBackground,
+        topBar = { AppTopBar(title = title, onBack = onBack) },
+    ) { padding ->
+        ContentWidth(
+            maxWidth = 640.dp,
+            modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
+        ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                content = content,
+            )
+        }
+    }
+}
+
+/**
+ * The green-tinted header card at the top of a form: icon tile, bold title and a grey
+ * subtitle.
+ *
+ * @param illustration a 3D illustration shown in place of the [icon] tile.
+ */
+@Composable
+fun AppFormHeader(
+    icon: String,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    @DrawableRes illustration: Int? = null,
+) {
     val colors = AppColors.current
     val shape = RoundedCornerShape(20.dp)
     Row(
@@ -70,11 +114,15 @@ fun AppFormHeader(icon: String, title: String, subtitle: String, modifier: Modif
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Box(
-            Modifier.size(42.dp).background(colors.lightGreen.copy(alpha = 0.14f), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(SymbolIcon.vector(icon), contentDescription = null, tint = colors.lightGreen, modifier = Modifier.size(21.dp))
+        if (illustration != null) {
+            IllustrationImage(illustration, 46.dp)
+        } else {
+            Box(
+                Modifier.size(42.dp).background(colors.lightGreen.copy(alpha = 0.14f), RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(SymbolIcon.vector(icon), contentDescription = null, tint = colors.lightGreen, modifier = Modifier.size(21.dp))
+            }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = colors.title)
@@ -294,6 +342,21 @@ fun AppPrimaryButton(
         contentColor = Color.White,
         background = if (isEnabled) colors.lightGreen else colors.lightGreen.copy(alpha = 0.35f),
         enabled = isEnabled,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+/** A full-width button in the app's green tint, for an action beside an [AppPrimaryButton] that matters less. */
+@Composable
+fun AppSecondaryButton(title: String, icon: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = AppColors.current
+    FormButton(
+        title = title,
+        icon = icon,
+        contentColor = colors.lightGreen,
+        background = colors.lightGreen.copy(alpha = 0.14f),
+        enabled = true,
         onClick = onClick,
         modifier = modifier,
     )
