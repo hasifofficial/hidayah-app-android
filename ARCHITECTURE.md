@@ -117,6 +117,7 @@ Examples:
 - In focus mode, `RakaatViewModel` decides when the counting screen fades to black (3 s after starting, 8 s after a touch) and `RakaatScreen` draws it: the chrome fades out around the count, the display dims and the system bars hide, and all of it is undone when it wakes or the screen closes. The phone lies face up on the mat, so it plays no haptics for rakaat or tashahhud.
 - Focus mode is one setting (`Storage.Key.rakaatFocusScreen`) with two switches: on the Rakaat setup screen and under Rakaat Counter in Settings. `SettingsViewModel` writes it to `Storage`, and `RakaatViewModel` listens for that preference changing, so a change in Settings shows at once on a counter screen open behind it.
 - `SurahDetailScreen` switches between the list reader and `MushafScreen` based on `ReadingPreferences.readingMode`.
+- `MushafScreen` hides the rail or drawer on wide screens. Its spreads turn like a book in `MushafBookPager`, which records each page in a graphics layer; `MushafPageCurl` draws those layers in strips around a cylinder. With TalkBack or animations off, spreads slide in `MushafSpreadPager` instead.
 
 ## Shared
 
