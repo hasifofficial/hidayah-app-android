@@ -25,6 +25,7 @@ import com.hasifofficial.hidayah.core.prayer.PrayerNotificationScheduler
 import com.hasifofficial.hidayah.core.prayer.PrayerRefreshJob
 import com.hasifofficial.hidayah.core.prayer.PrayerTimesManager
 import com.hasifofficial.hidayah.core.prayer.PrayerTimetableLoader
+import com.hasifofficial.hidayah.core.rakaat.RakaatSuggestion
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.core.tracker.TrackerNotificationScheduler
@@ -76,6 +77,9 @@ class AppContainer(val context: Context) {
         dayStartMinutes = { taskManager.dayStartMinutes },
         prayerSchedule = { prayerManager.sharedSchedule },
     )
+
+    /** The prayer the Rakaat counter suggests; here because it outlives its screen. */
+    val rakaatSuggestion = RakaatSuggestion(prayerManager::latestPrayer)
 
     val router = AppRouter()
     val deeplinkManager = DeeplinkManager(router)

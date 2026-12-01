@@ -2,6 +2,7 @@ package com.hasifofficial.hidayah.core.rakaat
 
 import androidx.annotation.StringRes
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.models.prayer.Prayer
 
 /** A prayer the rakaat counter can follow, with how many rakaat it has. */
 sealed interface RakaatPrayer {
@@ -27,6 +28,17 @@ sealed interface RakaatPrayer {
         get() = rakaatCount.let { if (it >= 3) listOf(2, it) else listOf(it) }
 
     val isCustom: Boolean get() = this is Custom
+
+    /** The prayer this counts; null for Custom. */
+    val prayerTime: Prayer?
+        get() = when (this) {
+            Fajr -> Prayer.FAJR
+            Dhuhr -> Prayer.DHUHR
+            Asr -> Prayer.ASR
+            Maghrib -> Prayer.MAGHRIB
+            Isha -> Prayer.ISHA
+            is Custom -> null
+        }
 
     @get:StringRes
     val nameRes: Int
@@ -55,6 +67,9 @@ sealed interface RakaatPrayer {
 
         /** The choices offered in the picker, in order. Custom is offered separately with its own stepper. */
         val presets: List<RakaatPrayer> = listOf(Fajr, Dhuhr, Asr, Maghrib, Isha)
+
+        /** The choice for one of the five prayers; null for any other time. */
+        fun preset(prayer: Prayer): RakaatPrayer? = presets.firstOrNull { it.prayerTime == prayer }
 
         fun fromKey(key: String?): RakaatPrayer? {
             if (key == null) return null
