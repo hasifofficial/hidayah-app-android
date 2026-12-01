@@ -51,8 +51,6 @@ class AppContainer(val context: Context) {
     val taskManager = TaskManager(store, trackerScheduler, storage)
     val qadaManager = QadaFastingManager(store)
 
-    val widgetRefresher = WidgetRefresher(context, dayStartMinutes = { taskManager.dayStartMinutes })
-
     val apiClient = ApiClient()
     val surahService = SurahService(apiClient)
     val surahCatalog = SurahCatalog(File(context.cacheDir, "surah-catalog.json"))
@@ -73,6 +71,12 @@ class AppContainer(val context: Context) {
         scope = appScope,
     )
 
+    val widgetRefresher = WidgetRefresher(
+        context,
+        dayStartMinutes = { taskManager.dayStartMinutes },
+        prayerSchedule = { prayerManager.sharedSchedule },
+    )
+
     val router = AppRouter()
     val deeplinkManager = DeeplinkManager(router)
 
@@ -82,6 +86,7 @@ class AppContainer(val context: Context) {
         router.apply(featureFlags.availability)
         taskManager.onDataSaved = widgetRefresher::trackerChanged
         prayerManager.onChange = {
+            widgetRefresher.prayerChanged()
             PrayerRefreshJob.sync(context, enabled = prayerManager.isEnabled && prayerManager.hasPlace)
         }
         prayerManager.updateEnabled(featureFlags.isEnabled(AppFeature.PRAYER))

@@ -19,6 +19,7 @@ class HidayahApplication : Application(), NotificationResync, PrayerRefreshing {
         container.widgetRefresher.publishPreviewsIfNeeded()
         // Redraw placed Tracker widgets, e.g. ones still showing an older version's layout.
         container.widgetRefresher.trackerChanged()
+        container.widgetRefresher.prayerChanged()
         // On launch and whenever the app comes back to the foreground (not on every activity start,
         // so folding or rotating doesn't download again).
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

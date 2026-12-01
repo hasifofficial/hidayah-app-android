@@ -6,6 +6,7 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,9 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -49,8 +48,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -62,13 +63,18 @@ import androidx.glance.appwidget.GlanceRemoteViews
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
+import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
+import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsSectionHeader
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
+import com.hasifofficial.hidayah.widget.prayer.PrayerWidgetRenderer
 import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahCatalog
 import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahWidgetContent
 import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetRenderer
 import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetState
+import java.time.Instant
 
 /**
  * Settings › Widget Guide: a live preview of each widget, a button that asks the launcher
@@ -78,7 +84,7 @@ import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetState
 @Composable
 fun WidgetGuideScreen(onBack: () -> Unit) {
     val container = LocalAppContainer.current
-    val viewModel = viewModel { WidgetGuideViewModel(container.taskManager) }
+    val viewModel = viewModel { WidgetGuideViewModel(container.taskManager, container.prayerManager) }
     val colors = AppColors.current
     val context = LocalContext.current
     val widgetManager = remember { AppWidgetManager.getInstance(context) }
@@ -118,16 +124,12 @@ fun WidgetGuideScreen(onBack: () -> Unit) {
                     .padding(bottom = 24.dp),
             ) {
                 SettingsSectionHeader(stringResource(R.string.widget_guide_select_title), topPadding = 16.dp)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    WidgetGuideKind.entries.forEachIndexed { index, kind ->
-                        SegmentedButton(
-                            selected = viewModel.selected == kind,
-                            onClick = { viewModel.select(kind) },
-                            shape = SegmentedButtonDefaults.itemShape(index, WidgetGuideKind.entries.size),
-                            colors = SegmentedButtonDefaults.colors(activeContainerColor = colors.lightGreen.copy(alpha = 0.18f)),
-                        ) {
-                            Text(stringResource(kind.titleRes), maxLines = 1)
-                        }
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    viewModel.kinds(LocalFeatureAvailability.current).forEach { kind ->
+                        KindPill(kind, isSelected = viewModel.selected == kind, onClick = { viewModel.select(kind) })
                     }
                 }
 
@@ -141,6 +143,7 @@ fun WidgetGuideScreen(onBack: () -> Unit) {
                 WidgetPreview(
                     kind = viewModel.selected,
                     trackerState = viewModel.trackerState,
+                    prayerSchedule = viewModel.prayerSchedule,
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                 )
 
@@ -184,18 +187,26 @@ fun WidgetGuideScreen(onBack: () -> Unit) {
  */
 @OptIn(ExperimentalGlanceRemoteViewsApi::class)
 @Composable
-private fun WidgetPreview(kind: WidgetGuideKind, trackerState: TrackerWidgetState, modifier: Modifier = Modifier) {
+private fun WidgetPreview(
+    kind: WidgetGuideKind,
+    trackerState: TrackerWidgetState,
+    prayerSchedule: PrayerSchedule,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val size = DpSize(min(maxWidth, 340.dp), 170.dp)
         var remoteViews by remember { mutableStateOf<RemoteViews?>(null) }
-        LaunchedEffect(kind, trackerState, size) {
+        LaunchedEffect(kind, trackerState, prayerSchedule, size) {
             remoteViews = when (kind) {
                 WidgetGuideKind.TRACKER ->
                     TrackerWidgetRenderer.layout(context, trackerState, size.width.value, size.height.value, interactive = false)
                 WidgetGuideKind.QUICK_SURAHS -> GlanceRemoteViews().compose(context, size) {
                     QuickSurahWidgetContent(QuickSurahCatalog.defaultNumbers, interactive = false)
                 }.remoteViews
+                WidgetGuideKind.PRAYER -> PrayerWidgetRenderer.layout(
+                    context, prayerSchedule, Instant.now(), size.width.value, size.height.value, interactive = false,
+                )
             }
         }
         val shape = RoundedCornerShape(16.dp)
@@ -213,6 +224,29 @@ private fun WidgetPreview(kind: WidgetGuideKind, trackerState: TrackerWidgetStat
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun KindPill(kind: WidgetGuideKind, isSelected: Boolean, onClick: () -> Unit) {
+    val colors = AppColors.current
+    Row(
+        Modifier
+            .height(40.dp)
+            .clip(CircleShape)
+            .background(if (isSelected) colors.lightGreen else colors.backgroundGray)
+            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IllustrationImage(kind.illustration, 22.dp)
+        Text(
+            stringResource(kind.titleRes),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (isSelected) Color.White else colors.title,
+        )
     }
 }
 
