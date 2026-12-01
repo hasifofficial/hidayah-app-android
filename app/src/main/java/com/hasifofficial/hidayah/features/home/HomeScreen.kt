@@ -55,6 +55,7 @@ import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.home.components.HomeBookmarksEmptyState
+import com.hasifofficial.hidayah.features.home.components.HomePrayerCard
 import com.hasifofficial.hidayah.features.home.components.HomeQadaCard
 import com.hasifofficial.hidayah.features.home.components.HomeSectionHeader
 import com.hasifofficial.hidayah.features.home.components.HomeSeeMoreCard
@@ -101,6 +102,7 @@ fun HomeScreen(
     onSelectSurah: (surahNumber: Int, title: String?, bookmarkedAyah: Int?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenQada: () -> Unit,
+    onOpenPrayerTimes: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val quranViewModel = rememberSurahListViewModel()
@@ -193,13 +195,16 @@ fun HomeScreen(
                     val showsTracker = availability.isEnabled(AppFeature.TRACKER)
                     // The Qada card shows while fasts are still owed.
                     val showsQada = availability.isEnabled(AppFeature.QADA) && container.qadaManager.ledger.totalRemaining > 0
-                    if (showsTracker || showsQada) {
+                    val showsPrayer = availability.isEnabled(AppFeature.PRAYER)
+                    if (showsPrayer || showsTracker || showsQada) {
                         TodaySection(
                             viewModel = viewModel,
+                            showsPrayer = showsPrayer,
                             showsTracker = showsTracker,
                             showsQada = showsQada,
                             onOpenTracker = onOpenTracker,
                             onOpenQada = onOpenQada,
+                            onOpenPrayerTimes = onOpenPrayerTimes,
                             modifier = Modifier.loadAnimation(delayMillis = 80),
                         )
                     }
@@ -252,16 +257,27 @@ private fun DateHeader(showsGreeting: Boolean, gregorian: String, hijri: String,
 @Composable
 private fun TodaySection(
     viewModel: HomeViewModel,
+    showsPrayer: Boolean,
     showsTracker: Boolean,
     showsQada: Boolean,
     onOpenTracker: () -> Unit,
     onOpenQada: () -> Unit,
+    onOpenPrayerTimes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val qadaManager = LocalAppContainer.current.qadaManager
+    val prayerManager = LocalAppContainer.current.prayerManager
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HomeSectionHeader(stringResource(R.string.home_today_title))
+        if (showsPrayer) {
+            HomePrayerCard(
+                schedule = prayerManager.schedule,
+                hasPlace = prayerManager.hasPlace,
+                isRefreshing = prayerManager.isRefreshing,
+                onClick = onOpenPrayerTimes,
+            )
+        }
         if (showsTracker) {
             HomeTrackerCard(
                 completed = viewModel.completedCount,
