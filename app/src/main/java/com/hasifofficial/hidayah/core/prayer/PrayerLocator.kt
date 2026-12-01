@@ -10,9 +10,12 @@ import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
-import android.os.CancellationSignal
+import android.os.Looper
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
+import androidx.core.location.LocationRequestCompat
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.prayer.PrayerPlace
 import kotlinx.coroutines.CancellationException
@@ -22,7 +25,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.Locale
-import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.abs
@@ -32,6 +34,9 @@ class PrayerLocationException(val reason: Reason) : Exception(reason.name) {
     enum class Reason {
         /** Location is off for the app. */
         DENIED,
+
+        /** Location is off for the whole device. */
+        TURNED_OFF,
 
         /** No fix could be had right now. */
         UNAVAILABLE,
@@ -67,6 +72,9 @@ class AndroidPrayerLocator(
 
     override suspend fun currentPlace(): PrayerPlace {
         if (!hasPermission(context)) throw PrayerLocationException(PrayerLocationException.Reason.DENIED)
+        if (locationManager?.let(LocationManagerCompat::isLocationEnabled) == false) {
+            throw PrayerLocationException(PrayerLocationException.Reason.TURNED_OFF)
+        }
         val location = currentLocation() ?: throw PrayerLocationException(PrayerLocationException.Reason.UNAVAILABLE)
         val latitude = PrayerPlace.rounded(location.latitude)
         val longitude = PrayerPlace.rounded(location.longitude)
@@ -122,8 +130,11 @@ class AndroidPrayerLocator(
 
     // Location
 
-    /** A fix from each usable provider in turn, else the last one known. */
-    @SuppressLint("MissingPermission") // Checked by currentPlace; a permission lost since then is caught.
+    /**
+     * The first fix from any usable provider, else the last one known. They are all asked at once:
+     * with Google's location accuracy off only GPS answers, and from a cold start it can need most
+     * of [FIX_TIMEOUT_MILLIS].
+     */
     private suspend fun currentLocation(): Location? {
         val manager = locationManager ?: return null
         val providers = buildList {
@@ -131,29 +142,47 @@ class AndroidPrayerLocator(
             add(LocationManager.NETWORK_PROVIDER)
             add(LocationManager.GPS_PROVIDER)
         }.filter { it in manager.allProviders }
-        for (provider in providers) {
-            try {
-                if (!manager.isProviderEnabled(provider)) continue
-                withTimeoutOrNull(FIX_TIMEOUT_MILLIS) { fix(manager, provider) }?.let { return it }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // GPS needs the precise permission before Android 12, and providers come and go.
-            }
-        }
-        return providers
-            .mapNotNull { provider -> runCatching { manager.getLastKnownLocation(provider) }.getOrNull() }
-            .maxByOrNull { it.time }
+        val known = lastKnown(manager, providers)
+        if (known != null && age(known) < FRESH_MILLIS) return known
+        return withTimeoutOrNull(FIX_TIMEOUT_MILLIS) { firstFix(manager, providers) }
+            ?: lastKnown(manager, providers)
     }
 
+    @SuppressLint("MissingPermission") // Checked by currentPlace; a permission lost since then is caught.
+    private fun lastKnown(manager: LocationManager, providers: List<String>): Location? = providers
+        .mapNotNull { provider -> runCatching { manager.getLastKnownLocation(provider) }.getOrNull() }
+        .minByOrNull(::age)
+
+    private fun age(location: Location): Long =
+        (SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos) / 1_000_000
+
+    /** Null when no provider can be asked. Otherwise waits until one answers. */
     @SuppressLint("MissingPermission")
-    private suspend fun fix(manager: LocationManager, provider: String): Location? =
+    private suspend fun firstFix(manager: LocationManager, providers: List<String>): Location? =
         suspendCancellableCoroutine { continuation ->
-            val signal = CancellationSignal()
-            continuation.invokeOnCancellation { signal.cancel() }
-            LocationManagerCompat.getCurrentLocation(manager, provider, signal, Executor { it.run() }) { location ->
-                if (continuation.isActive) continuation.resume(location)
+            val listener = object : LocationListenerCompat {
+                override fun onLocationChanged(location: Location) {
+                    runCatching { LocationManagerCompat.removeUpdates(manager, this) }
+                    if (continuation.isActive) continuation.resume(location)
+                }
             }
+            continuation.invokeOnCancellation { runCatching { LocationManagerCompat.removeUpdates(manager, listener) } }
+            // Only for a moment, so let GPS help wherever the network can't place the phone. Android
+            // lowers this to low power while the app has only the approximate permission.
+            val request = LocationRequestCompat.Builder(FIX_INTERVAL_MILLIS)
+                .setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY)
+                .build()
+            val asked = providers.count { provider ->
+                // GPS needs the precise permission before Android 12, and providers come and go.
+                runCatching {
+                    manager.isProviderEnabled(provider).also { enabled ->
+                        if (enabled) {
+                            LocationManagerCompat.requestLocationUpdates(manager, provider, request, listener, Looper.getMainLooper())
+                        }
+                    }
+                }.getOrDefault(false)
+            }
+            if (asked == 0 && continuation.isActive) continuation.resume(null)
         }
 
     // Geocoding
@@ -241,14 +270,23 @@ class AndroidPrayerLocator(
 
     companion object {
         private const val MAX_RESULTS = 10
-        private const val FIX_TIMEOUT_MILLIS = 15_000L
+        private const val FIX_TIMEOUT_MILLIS = 45_000L
+        private const val FIX_INTERVAL_MILLIS = 1_000L
+
+        /** A fix this recent is as good as a new one for prayer times. */
+        private const val FRESH_MILLIS = 5 * 60_000L
         private const val GEOCODE_TIMEOUT_MILLIS = 10_000L
         private const val TIME_ZONE_TIMEOUT_MILLIS = 10_000L
 
-        /** A kilometre is close enough, so the approximate permission is all it needs. */
-        const val PERMISSION = Manifest.permission.ACCESS_COARSE_LOCATION
+        /**
+         * A kilometre is close enough, so the approximate permission is all it needs. Before
+         * Android 12 GPS needs the precise one, and the system asks for both alike.
+         */
+        val PERMISSION: String =
+            if (Build.VERSION.SDK_INT >= 31) Manifest.permission.ACCESS_COARSE_LOCATION else Manifest.permission.ACCESS_FINE_LOCATION
 
         fun hasPermission(context: Context): Boolean =
-            ContextCompat.checkSelfPermission(context, PERMISSION) == PackageManager.PERMISSION_GRANTED
+            listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+                .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
     }
 }

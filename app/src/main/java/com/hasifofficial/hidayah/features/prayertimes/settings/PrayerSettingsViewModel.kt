@@ -230,7 +230,10 @@ class PrayerSettingsViewModel(val manager: PrayerTimesManager, private val conte
     @get:StringRes
     val locationProblemRes: Int?
         get() = when (val problem = manager.problem) {
-            PrayerTimesManager.Problem.LOCATION_DENIED, PrayerTimesManager.Problem.LOCATION_UNAVAILABLE ->
+            PrayerTimesManager.Problem.LOCATION_DENIED,
+            PrayerTimesManager.Problem.LOCATION_TURNED_OFF,
+            PrayerTimesManager.Problem.LOCATION_UNAVAILABLE,
+            ->
                 PrayerTimesFormatter.problem(problem)
             else -> null
         }

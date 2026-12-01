@@ -48,6 +48,9 @@ class PrayerTimesManager(
 ) {
     enum class Problem {
         LOCATION_DENIED,
+
+        /** Location is off for the whole device. */
+        LOCATION_TURNED_OFF,
         LOCATION_UNAVAILABLE,
 
         /** The download failed; times saved earlier still show. */
@@ -279,6 +282,7 @@ class PrayerTimesManager(
 
     private fun problemFor(e: PrayerLocationException): Problem = when (e.reason) {
         PrayerLocationException.Reason.DENIED -> Problem.LOCATION_DENIED
+        PrayerLocationException.Reason.TURNED_OFF -> Problem.LOCATION_TURNED_OFF
         PrayerLocationException.Reason.UNAVAILABLE -> Problem.LOCATION_UNAVAILABLE
     }
 
