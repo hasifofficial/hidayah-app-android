@@ -229,7 +229,7 @@ widget/
 - **Hidden times.** Sunrise, Israk and Dhuha can be hidden; a hidden time doesn't notify but still counts when finding the time of day.
 - **Adjustments** are applied on the device, so changing one needs no download.
 - **Notifications.** `PrayerNotificationScheduler` only ever sets alarms for the next notification, and remembers when that is, so one is neither lost nor posted twice. Alarms are exact when the user allows it, which Prayer Times and its notification settings offer; otherwise Android may be several minutes late.
-- **Sounds.** Android takes a notification's sound from its channel, so `prayer`, `prayer_silent` and each azan recording have their own. No recordings are bundled yet, so only Notification Sound and Silent can be chosen. `AzanSound` explains how to add one.
+- **Sounds.** Android takes a notification's sound from its channel, so `prayer`, `prayer_silent` and each azan recording have their own. `res/raw` has the opening of six recordings from [aladhan.com](https://aladhan.com/download-adhans). `AzanSound` explains how to add one.
 - **Wording.** `PrayerMessageTone` words notifications and early reminders. Gentle and Encouraging have a line per prayer, so a new notifying time needs strings for both.
 - **Rakaat.** `RakaatSuggestion` chooses the latest of the five prayers to have begun (Fajr until Dhuhr) until the user makes their own choice in that prayer's time; a suggestion isn't remembered as the user's choice.
 - **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off empties the widget and clears the alarms, and keeps the settings.

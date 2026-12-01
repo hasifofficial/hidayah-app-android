@@ -65,7 +65,7 @@
     <string name="prayer_setting_reminder_section">Early Reminder</string>
     <string name="prayer_setting_reminder_title">Remind Me Before</string>
     <string name="prayer_setting_azan_section">Azan</string>
-    <string name="prayer_setting_azan_note">Silent still shows the notification. Azan recordings will be added in a later update.</string>
+    <string name="prayer_setting_azan_note">The opening of the azan plays for the five daily prayers. Silent still shows the notification. More azan coming soon.</string>
     <string name="prayer_setting_calculation_section">Calculation</string>
     <string name="prayer_setting_method_title">Method</string>
     <string name="prayer_setting_zone_title">JAKIM Zone</string>
@@ -92,9 +92,12 @@
     <string name="prayer_reminder_format">%1$d minutes before</string>
     <string name="prayer_azan_system">Notification Sound</string>
     <string name="prayer_azan_silent">Silent</string>
-    <string name="prayer_azan_makkah">Azan Makkah</string>
-    <string name="prayer_azan_madinah">Azan Madinah</string>
-    <string name="prayer_azan_al_aqsa">Azan Al-Aqsa</string>
+    <string name="prayer_azan_mishary1">Mishary Alafasy 1</string>
+    <string name="prayer_azan_mishary2">Mishary Alafasy 2</string>
+    <string name="prayer_azan_mishary3">Mishary Alafasy 3</string>
+    <string name="prayer_azan_nafees">Ahmad al-Nafees</string>
+    <string name="prayer_azan_ozcan">Hafiz Mustafa Özcan</string>
+    <string name="prayer_azan_zahrani">Mansour Al-Zahrani</string>
     <string name="prayer_azan_coming_soon">Coming soon</string>
     <string name="push_notification_prayer_body">It’s time for %1$s in %2$s.</string>
     <string name="prayer_setting_message_section">Message</string>

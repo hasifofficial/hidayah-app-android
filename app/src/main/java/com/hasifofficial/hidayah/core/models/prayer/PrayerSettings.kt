@@ -97,9 +97,9 @@ data class PrayerCalculationMethod(val id: Int, val name: String) {
 /**
  * What plays when a prayer begins.
  *
- * The azan recordings aren't in the app yet. To add one, put `azan_<name>.ogg` in `res/raw` (and
- * `azan_<name>_fajr.ogg` beside it for Fajr's azan) and name them here; it becomes selectable by
- * itself. Android fixes a notification channel's sound when the channel is created, so never
+ * The recordings are the azan's opening, which every prayer shares. To add one, put
+ * `azan_<name>.m4a` in `res/raw` (and `azan_<name>_fajr.m4a` beside it if Fajr's differs) and name
+ * them here. Android fixes a notification channel's sound when the channel is created, so never
  * change the recording behind a [key] that has shipped: give it a new key.
  */
 @Serializable
@@ -113,9 +113,12 @@ enum class AzanSound(
     /** The phone's notification sound. */
     @SerialName("system") SYSTEM("system", R.string.prayer_azan_system, isRecording = false),
     @SerialName("silent") SILENT("silent", R.string.prayer_azan_silent, isRecording = false),
-    @SerialName("makkah") MAKKAH("makkah", R.string.prayer_azan_makkah, isRecording = true),
-    @SerialName("madinah") MADINAH("madinah", R.string.prayer_azan_madinah, isRecording = true),
-    @SerialName("alAqsa") AL_AQSA("alAqsa", R.string.prayer_azan_al_aqsa, isRecording = true);
+    @SerialName("mishary1") MISHARY_1("mishary1", R.string.prayer_azan_mishary1, isRecording = true, recording = R.raw.azan_mishary1),
+    @SerialName("mishary2") MISHARY_2("mishary2", R.string.prayer_azan_mishary2, isRecording = true, recording = R.raw.azan_mishary2),
+    @SerialName("mishary3") MISHARY_3("mishary3", R.string.prayer_azan_mishary3, isRecording = true, recording = R.raw.azan_mishary3),
+    @SerialName("nafees") NAFEES("nafees", R.string.prayer_azan_nafees, isRecording = true, recording = R.raw.azan_nafees),
+    @SerialName("ozcan") OZCAN("ozcan", R.string.prayer_azan_ozcan, isRecording = true, recording = R.raw.azan_ozcan),
+    @SerialName("zahrani") ZAHRANI("zahrani", R.string.prayer_azan_zahrani, isRecording = true, recording = R.raw.azan_zahrani);
 
     val isAvailable: Boolean get() = !isRecording || recording != null
 

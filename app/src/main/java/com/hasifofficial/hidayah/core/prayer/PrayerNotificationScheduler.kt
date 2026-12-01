@@ -155,7 +155,9 @@ class PrayerNotificationScheduler(private val context: Context, private val stor
             channel.setSound(null, null)
             channel.enableVibration(false)
         } else if (recording != null) {
-            val uri = Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/$recording")
+            // By name: the channel keeps the URI, and resource ids change between builds.
+            val file = context.resources.getResourceEntryName(recording)
+            val uri = Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/$file")
             val attributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
