@@ -11,6 +11,7 @@ object PrayerTimesFormatter {
     @StringRes
     fun problem(problem: PrayerTimesManager.Problem): Int = when (problem) {
         PrayerTimesManager.Problem.LOCATION_DENIED -> R.string.prayer_problem_location_denied
+        PrayerTimesManager.Problem.LOCATION_TURNED_OFF -> R.string.prayer_problem_location_off
         PrayerTimesManager.Problem.LOCATION_UNAVAILABLE -> R.string.prayer_problem_location_unavailable
         PrayerTimesManager.Problem.DOWNLOAD_FAILED -> R.string.prayer_problem_download
         PrayerTimesManager.Problem.NO_TIMES -> R.string.prayer_problem_no_times

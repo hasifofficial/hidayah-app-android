@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -29,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -39,8 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.prayer.PrayerPlace
-import com.hasifofficial.hidayah.core.prayer.PrayerTimesManager
-import com.hasifofficial.hidayah.features.prayertimes.PrayerSystemSettings
+import com.hasifofficial.hidayah.features.prayertimes.LocationSettingsButton
 import com.hasifofficial.hidayah.features.prayertimes.rememberLocationRequest
 import com.hasifofficial.hidayah.shared.ui.components.SettingsRowIcon
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
@@ -113,7 +110,6 @@ private fun SearchField(text: String, onChange: (String) -> Unit) {
 
 @Composable
 private fun CurrentLocation(viewModel: PrayerSettingsViewModel, onDone: () -> Unit) {
-    val context = LocalContext.current
     val useLocation = rememberLocationRequest(
         onGranted = { viewModel.useCurrentLocation(onDone) },
         onDenied = viewModel.manager::locationDenied,
@@ -135,16 +131,7 @@ private fun CurrentLocation(viewModel: PrayerSettingsViewModel, onDone: () -> Un
     }
     viewModel.locationProblemRes?.let { problem ->
         PrayerSettingsNote(stringResource(problem))
-        if (viewModel.manager.problem == PrayerTimesManager.Problem.LOCATION_DENIED) {
-            TextButton(onClick = { PrayerSystemSettings.openApp(context) }, modifier = Modifier.padding(horizontal = 4.dp)) {
-                Text(
-                    stringResource(R.string.prayer_open_system_settings),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppColors.current.lightGreen,
-                )
-            }
-        }
+        LocationSettingsButton(viewModel.manager.problem, Modifier.padding(horizontal = 4.dp))
     }
     PrayerSettingsNote(stringResource(R.string.prayer_setup_privacy))
 }

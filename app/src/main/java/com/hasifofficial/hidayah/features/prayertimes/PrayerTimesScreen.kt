@@ -44,7 +44,6 @@ import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.prayer.PrayerMoment
 import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
 import com.hasifofficial.hidayah.core.prayer.PrayerTimeText
-import com.hasifofficial.hidayah.core.prayer.PrayerTimesManager
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.prayertimes.components.PrayerHeroCard
 import com.hasifofficial.hidayah.features.prayertimes.components.PrayerTimeRow
@@ -247,7 +246,6 @@ private fun Notice(text: String, actions: (@Composable () -> Unit)? = null) {
 
 @Composable
 private fun SetUp(viewModel: PrayerTimesViewModel, onChoosePlace: () -> Unit) {
-    val context = LocalContext.current
     val useLocation = rememberLocationRequest(onGranted = viewModel::useCurrentLocation, onDenied = viewModel.manager::locationDenied)
     Message(stringResource(R.string.prayer_setup_title), stringResource(R.string.prayer_setup_message)) {
         viewModel.problemRes?.let { Notice(stringResource(it)) }
@@ -258,16 +256,7 @@ private fun SetUp(viewModel: PrayerTimesViewModel, onChoosePlace: () -> Unit) {
             onClick = useLocation,
         )
         AppSecondaryButton(stringResource(R.string.prayer_setup_choose_city), icon = "magnifyingglass", onClick = onChoosePlace)
-        if (viewModel.manager.problem == PrayerTimesManager.Problem.LOCATION_DENIED) {
-            TextButton(onClick = { PrayerSystemSettings.openApp(context) }) {
-                Text(
-                    stringResource(R.string.prayer_open_system_settings),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppColors.current.lightGreen,
-                )
-            }
-        }
+        LocationSettingsButton(viewModel.manager.problem)
         Text(
             stringResource(R.string.prayer_setup_privacy),
             fontSize = 12.sp,

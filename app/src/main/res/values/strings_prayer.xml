@@ -33,11 +33,12 @@
     <string name="prayer_setup_use_location">Use My Location</string>
     <string name="prayer_setup_locating">Finding You…</string>
     <string name="prayer_setup_choose_city">Choose a City</string>
-    <string name="prayer_setup_privacy">Your approximate location, to about a kilometre, is sent to the Aladhan prayer times service to work out the times. In Malaysia, your JAKIM zone is sent to e-Solat, and Aladhan is only used for what e-Solat can’t provide.</string>
+    <string name="prayer_setup_privacy">Your approximate location is used only to work out your prayer times.</string>
     <string name="prayer_unavailable_title">No Prayer Times Yet</string>
     <string name="prayer_try_again">Try Again</string>
     <string name="prayer_open_system_settings">Open Settings</string>
     <string name="prayer_problem_location_denied">Location is off for Hidayah. Turn it on in Settings, or choose a city instead.</string>
+    <string name="prayer_problem_location_off">Location is turned off on your phone. Turn it on in Settings, or choose a city instead.</string>
     <string name="prayer_problem_location_unavailable">Your location couldn’t be found. Try again, or choose a city instead.</string>
     <string name="prayer_problem_download">Prayer times couldn’t be updated. Check your connection and try again.</string>
     <string name="prayer_problem_no_times">The sun doesn’t rise or set normally here today, so there are no reliable times. Try choosing the nearest city that has them.</string>
