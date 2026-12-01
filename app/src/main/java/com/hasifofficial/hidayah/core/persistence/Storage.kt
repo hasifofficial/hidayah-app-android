@@ -27,6 +27,10 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         rakaatLastPrayer,
         rakaatFocusScreen,
         featureFlagConfig,
+        prayerSettings,
+        prayerTimetable,
+        prayerNextAlarm,
+        prayerExactAlarmDismissed,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -54,6 +58,6 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
     companion object {
         /** Not backed up, so flags like What's New reset on reinstall. Keep in sync with the backup rules XML. */
         const val DEVICE_STATE_FILE = "hidayah_device_state"
-        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     }
 }

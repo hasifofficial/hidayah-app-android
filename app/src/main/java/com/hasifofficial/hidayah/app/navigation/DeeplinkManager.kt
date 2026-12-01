@@ -6,7 +6,7 @@ import com.hasifofficial.hidayah.features.explore.AppFeature
 
 /**
  * Maps `hidayahapp://inAppDeeplink/...` links to router destinations:
- * `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `qibla` or `qada`.
+ * `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer`, `qibla` or `qada`.
  */
 class DeeplinkManager(private val router: AppRouter) {
     sealed interface DeepLink {
@@ -17,6 +17,7 @@ class DeeplinkManager(private val router: AppRouter) {
         data class Mathurat(val order: Int?) : DeepLink
         data object Qibla : DeepLink
         data object Qada : DeepLink
+        data object Prayer : DeepLink
 
         /** The main feature the link opens. */
         val feature: AppFeature
@@ -26,6 +27,7 @@ class DeeplinkManager(private val router: AppRouter) {
                 is Mathurat -> AppFeature.MATHURAT
                 Qibla -> AppFeature.QIBLA
                 Qada -> AppFeature.QADA
+                Prayer -> AppFeature.PRAYER
             }
 
         companion object {
@@ -40,6 +42,7 @@ class DeeplinkManager(private val router: AppRouter) {
                     "mathurat" -> Mathurat(parts.getOrNull(1)?.toIntOrNull())
                     "qibla" -> Qibla
                     "qada" -> Qada
+                    "prayer" -> Prayer
                     else -> null
                 }
             }
@@ -64,6 +67,7 @@ class DeeplinkManager(private val router: AppRouter) {
             is DeepLink.Mathurat -> router.openMathurat(link.order)
             DeepLink.Qibla -> router.openHome(listOf(AppRoute.Explore, AppRoute.Qibla))
             DeepLink.Qada -> router.openHome(listOf(AppRoute.Explore, AppRoute.QadaFasting))
+            DeepLink.Prayer -> router.openHome(listOf(AppRoute.PrayerTimes))
             is DeepLink.QuranDetail -> router.openReading(
                 listOf(AppRoute.QuranList, AppRoute.SurahDetail(link.surahNumber, null, link.ayahNumber)),
             )

@@ -111,7 +111,14 @@ class AndroidNotificationScheduler(private val context: Context) : NotificationS
         const val EXTRA_MINUTE = "minute"
         const val EXTRA_DAY_OF_WEEK = "dayOfWeek"
 
-        fun post(context: Context, identifier: String, title: String, body: String, url: String?) {
+        fun post(
+            context: Context,
+            identifier: String,
+            title: String,
+            body: String,
+            url: String?,
+            channelId: String = CHANNEL_ID,
+        ) {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) return
@@ -125,7 +132,7 @@ class AndroidNotificationScheduler(private val context: Context) : NotificationS
                 context, identifier.hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            val notification = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -140,8 +147,15 @@ class AndroidNotificationScheduler(private val context: Context) : NotificationS
 
 /** Posts a scheduled notification and schedules its next occurrence. */
 class NotificationReceiver : BroadcastReceiver() {
+    private val resyncActions = setOf(
+        Intent.ACTION_BOOT_COMPLETED,
+        Intent.ACTION_MY_PACKAGE_REPLACED,
+        // Exact alarms were just allowed, so the next azan can have one.
+        AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+    )
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+        if (intent.action in resyncActions) {
             (context.applicationContext as? NotificationResync)?.resyncNotifications()
             return
         }
@@ -163,7 +177,10 @@ class NotificationReceiver : BroadcastReceiver() {
     }
 }
 
-/** Implemented by the Application so the boot receiver can restore schedules. */
+/** Implemented by the Application so the receivers can restore schedules and post prayer notifications. */
 interface NotificationResync {
     fun resyncNotifications()
+
+    /** The prayer alarm went off. */
+    fun prayerNotificationsDue()
 }

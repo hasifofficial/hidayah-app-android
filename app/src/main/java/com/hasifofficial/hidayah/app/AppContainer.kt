@@ -17,7 +17,15 @@ import com.hasifofficial.hidayah.core.notifications.AndroidNotificationScheduler
 import com.hasifofficial.hidayah.core.notifications.NotificationScheduling
 import com.hasifofficial.hidayah.core.notifications.RepeatingNotification
 import com.hasifofficial.hidayah.core.persistence.HidayahStore
+import com.hasifofficial.hidayah.core.networking.ESolatService
+import com.hasifofficial.hidayah.core.networking.PrayerTimesService
 import com.hasifofficial.hidayah.core.persistence.Storage
+import com.hasifofficial.hidayah.core.prayer.AndroidPrayerLocator
+import com.hasifofficial.hidayah.core.prayer.PrayerNotificationScheduler
+import com.hasifofficial.hidayah.core.prayer.PrayerRefreshJob
+import com.hasifofficial.hidayah.core.prayer.PrayerTimesManager
+import com.hasifofficial.hidayah.core.prayer.PrayerTimetableLoader
+import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.core.tracker.TrackerNotificationScheduler
 import com.hasifofficial.hidayah.widget.WidgetRefresher
@@ -31,6 +39,9 @@ import java.time.DayOfWeek
  * Screens get it through [LocalAppContainer] and pass what they need to their ViewModels.
  */
 class AppContainer(val context: Context) {
+    /** Work that outlives any one screen, on the main thread. */
+    private val appScope = MainScope()
+
     val storage = Storage(context)
     /** Per-install flags, left out of Auto Backup (see res/xml/backup_rules.xml) so a reinstall starts fresh. */
     val deviceStorage = Storage(context, Storage.DEVICE_STATE_FILE)
@@ -39,6 +50,7 @@ class AppContainer(val context: Context) {
     val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)
     val taskManager = TaskManager(store, trackerScheduler, storage)
     val qadaManager = QadaFastingManager(store)
+
     val widgetRefresher = WidgetRefresher(context, dayStartMinutes = { taskManager.dayStartMinutes })
 
     val apiClient = ApiClient()
@@ -51,30 +63,50 @@ class AppContainer(val context: Context) {
      */
     val featureFlags = FeatureFlags(deviceStorage, FeatureService(apiClient))
 
+    private val prayerService = PrayerTimesService(apiClient)
+    val prayerManager = PrayerTimesManager(
+        storage = storage,
+        cache = deviceStorage,
+        loader = PrayerTimetableLoader(prayerService, ESolatService(apiClient)),
+        locator = AndroidPrayerLocator(context, prayerService::getTimeZone),
+        scheduler = PrayerNotificationScheduler(context, deviceStorage),
+        scope = appScope,
+    )
+
     val router = AppRouter()
     val deeplinkManager = DeeplinkManager(router)
-
-    /** Work that outlives any one screen, on the main thread. */
-    private val appScope = MainScope()
 
     init {
         // The flags saved last time, so a link opened at launch already respects them;
         // RootScreen applies each download after that.
         router.apply(featureFlags.availability)
         taskManager.onDataSaved = widgetRefresher::trackerChanged
+        prayerManager.onChange = {
+            PrayerRefreshJob.sync(context, enabled = prayerManager.isEnabled && prayerManager.hasPlace)
+        }
+        prayerManager.updateEnabled(featureFlags.isEnabled(AppFeature.PRAYER))
+        prayerManager.clearIfDisabled()
         store.loadError?.let { error ->
             CrashReporting.record(context, error)
             router.errorMessage = context.getString(R.string.common_error_storage_unavailable)
         }
     }
 
-    /** Downloads the feature flags in the background; called on launch and on returning to the foreground. */
-    fun refreshFeatureFlags() {
-        appScope.launch { featureFlags.refresh() }
+    /**
+     * Downloads the feature flags in the background, then brings prayer times up to date under what
+     * they say; called on launch and on returning to the foreground.
+     */
+    fun refreshFlagsAndPrayerTimes() {
+        appScope.launch {
+            featureFlags.refresh()
+            prayerManager.updateEnabled(featureFlags.isEnabled(AppFeature.PRAYER))
+            prayerManager.refresh()
+        }
     }
 
-    /** Reschedules repeating reminders from the saved preferences. */
+    /** Reschedules repeating reminders and the next azan from the saved preferences. */
     fun syncNotifications() {
+        prayerManager.syncNotifications()
         scheduleKahfReminder()
         trackerScheduler.syncDailyCheer()
     }
