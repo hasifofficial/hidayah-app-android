@@ -13,6 +13,10 @@ import android.os.Looper
 import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.hasifofficial.hidayah.core.models.tracker.TrackerDayKey
+import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
+import com.hasifofficial.hidayah.core.prayer.PrayerNotificationScheduler
+import com.hasifofficial.hidayah.widget.prayer.PrayerWidgetReceiver
+import com.hasifofficial.hidayah.widget.prayer.PrayerWidgetRenderer
 import com.hasifofficial.hidayah.widget.quicksurah.QuickSurahWidgetReceiver
 import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetReceiver
 import com.hasifofficial.hidayah.widget.tracker.TrackerWidgetRenderer
@@ -21,16 +25,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
- * Keeps home screen widgets current: redraws the Tracker widget after tracker data is saved,
- * and wakes it when a new tracker day starts, even if the app isn't running.
+ * Keeps home screen widgets current: redraws the Tracker widget after tracker data is saved and the
+ * Prayer Times widget after its times change, and wakes them when a new tracker day starts or a
+ * prayer begins, even if the app isn't running.
  */
 class WidgetRefresher(
     private val context: Context,
     private val dayStartMinutes: () -> Int,
+    private val prayerSchedule: () -> PrayerSchedule?,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -59,13 +66,45 @@ class WidgetRefresher(
     fun scheduleTrackerDayStart() {
         val next = TrackerDayKey.nextDayStart(LocalDateTime.now(), dayStartMinutes())
         val at = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        context.getSystemService(AlarmManager::class.java)?.setWindow(AlarmManager.RTC, at, 10 * 60 * 1000L, dayStartIntent())
+        context.getSystemService(AlarmManager::class.java)?.setWindow(AlarmManager.RTC, at, 10 * 60 * 1000L, updateIntent(TrackerWidgetReceiver::class.java))
     }
 
-    private fun dayStartIntent(): PendingIntent {
+    private val redrawPrayer = Runnable {
+        PrayerWidgetRenderer.updateAll(context)
+        schedulePrayerChange()
+    }
+
+    /** Call after the shared prayer schedule may have changed, or a prayer began. Main thread. */
+    fun prayerChanged() {
+        if (!hasWidgets(PrayerWidgetReceiver::class.java)) return
+        mainHandler.removeCallbacks(redrawPrayer)
+        mainHandler.postDelayed(redrawPrayer, 300)
+    }
+
+    /**
+     * Asks for a Prayer Times widget update when the next prayer begins or a new day starts; within
+     * 10 minutes after it, without the exact-alarm permission. Not a wake-up alarm, like
+     * [scheduleTrackerDayStart].
+     */
+    fun schedulePrayerChange() {
+        val at = prayerSchedule()?.nextChange(Instant.now())?.toEpochMilli() ?: return
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        val intent = updateIntent(PrayerWidgetReceiver::class.java)
+        try {
+            if (PrayerNotificationScheduler.canScheduleExact(context)) {
+                alarmManager.setExact(AlarmManager.RTC, at, intent)
+                return
+            }
+        } catch (_: SecurityException) {
+            // Access was taken away in between.
+        }
+        alarmManager.setWindow(AlarmManager.RTC, at, 10 * 60 * 1000L, intent)
+    }
+
+    private fun updateIntent(receiver: Class<*>): PendingIntent {
         val manager = AppWidgetManager.getInstance(context)
-        val ids = manager.getAppWidgetIds(ComponentName(context, TrackerWidgetReceiver::class.java))
-        val intent = Intent(context, TrackerWidgetReceiver::class.java)
+        val ids = manager.getAppWidgetIds(ComponentName(context, receiver))
+        val intent = Intent(context, receiver)
             .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
         return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -94,6 +133,16 @@ class WidgetRefresher(
                         Log.i("WidgetRefresher", "Tracker preview not published yet (rate limited)")
                     }
                 }.onFailure { Log.w("WidgetRefresher", "Could not publish the Tracker preview", it) }
+            }
+            if (PrayerWidgetReceiver::class.java.name !in published) {
+                val now = Instant.now()
+                val preview = PrayerWidgetRenderer.layout(context, PrayerSchedule.sample(now), now, 160f, 160f, interactive = false)
+                runCatching {
+                    val provider = ComponentName(context, PrayerWidgetReceiver::class.java)
+                    if (!manager.setWidgetPreview(provider, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, preview)) {
+                        Log.i("WidgetRefresher", "Prayer Times preview not published yet (rate limited)")
+                    }
+                }.onFailure { Log.w("WidgetRefresher", "Could not publish the Prayer Times preview", it) }
             }
             if (QuickSurahWidgetReceiver::class.java.name !in published) {
                 runCatching { glanceManager.setWidgetPreviews(QuickSurahWidgetReceiver::class) }

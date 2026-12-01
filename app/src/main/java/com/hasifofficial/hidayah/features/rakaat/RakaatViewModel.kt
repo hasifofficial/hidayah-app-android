@@ -13,6 +13,7 @@ import com.hasifofficial.hidayah.core.rakaat.ProximitySensing
 import com.hasifofficial.hidayah.core.rakaat.RakaatCounter
 import com.hasifofficial.hidayah.core.rakaat.RakaatEvent
 import com.hasifofficial.hidayah.core.rakaat.RakaatPrayer
+import com.hasifofficial.hidayah.core.rakaat.RakaatSuggestion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 class RakaatViewModel(
     private val sensor: ProximitySensing,
     private val storage: Storage,
+    private val suggestion: RakaatSuggestion,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
     enum class Phase { SETUP, PRAYING, FINISHED }
@@ -80,6 +82,16 @@ class RakaatViewModel(
     fun selectPrayer(prayer: RakaatPrayer) {
         this.prayer = prayer
         storage.putString(Storage.Key.rakaatLastPrayer, prayer.key)
+        suggestion.userChose()
+    }
+
+    /**
+     * Chooses the prayer whose time it is, while nothing is being counted. It isn't remembered as
+     * the user's choice, so without prayer times the screen opens on what was last chosen.
+     */
+    fun suggestCurrentPrayer() {
+        if (phase != Phase.SETUP) return
+        prayer = suggestion.prayer ?: return
     }
 
     fun updateUsesFocusScreen(value: Boolean) {

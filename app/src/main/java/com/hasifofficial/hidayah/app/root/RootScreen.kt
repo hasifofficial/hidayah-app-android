@@ -39,6 +39,11 @@ import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.explore.ExploreScreen
 import com.hasifofficial.hidayah.features.home.HomeScreen
 import com.hasifofficial.hidayah.features.mathurat.MathuratScreen
+import com.hasifofficial.hidayah.features.prayertimes.PrayerTimesScreen
+import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerAdjustmentsScreen
+import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerNotificationSettingsScreen
+import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerPlaceScreen
+import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerSettingsScreen
 import com.hasifofficial.hidayah.features.qada.QadaFastingScreen
 import com.hasifofficial.hidayah.features.qada.QadaLogFastScreen
 import com.hasifofficial.hidayah.features.qada.QadaYearEditorScreen
@@ -96,7 +101,10 @@ fun RootScreen() {
     val whatsNewRelease = featureFlags.whatsNew(WhatsNewRelease.current)
 
     // Closes screens of features the feature flags turn off.
-    LaunchedEffect(availability) { router.apply(availability) }
+    LaunchedEffect(availability) {
+        router.apply(availability)
+        container.prayerManager.updateEnabled(availability.isEnabled(AppFeature.PRAYER))
+    }
 
     CompositionLocalProvider(
         LocalWidthClass provides widthClass,
@@ -204,6 +212,7 @@ private fun TabContent(tab: AppTab) {
                     onSelectSurah = openSurah,
                     onOpenSettings = openSettings,
                     onOpenQada = { router.push(AppRoute.QadaFasting) },
+                    onOpenPrayerTimes = { router.push(AppRoute.PrayerTimes) },
                 )
             }
             entry<AppRoute.Reading> {
@@ -271,6 +280,13 @@ private fun TabContent(tab: AppTab) {
                     onOpenSettings = openSettings,
                 )
             }
+            entry<AppRoute.PrayerTimes> {
+                PrayerTimesScreen(
+                    onChoosePlace = { router.presentSettings(SettingsRoute.PrayerPlace) },
+                    onOpenSettings = { router.presentSettings(SettingsRoute.PrayerSettings) },
+                    onBack = back,
+                )
+            }
             entry<AppRoute.SurahDetail> { key ->
                 SurahDetailScreen(
                     surahNumber = key.surahNumber,
@@ -324,6 +340,7 @@ private fun SettingsDialog() {
                         onOpenTrackerSettings = { router.pushSettings(SettingsRoute.TrackerSettings) },
                         onOpenHomeShortcuts = { router.pushSettings(SettingsRoute.HomeShortcuts) },
                         onOpenWidgetGuide = { router.pushSettings(SettingsRoute.WidgetGuide) },
+                        onOpenPrayerSettings = { router.pushSettings(SettingsRoute.PrayerSettings) },
                         onClose = { router.settingsPresented = false },
                     )
                 }
@@ -337,6 +354,20 @@ private fun SettingsDialog() {
                     )
                 }
                 entry<SettingsRoute.ManageCategories> { ManageCategoryScreen(onBack = { router.popSettings() }) }
+                entry<SettingsRoute.PrayerSettings> {
+                    PrayerSettingsScreen(
+                        onOpenPlace = { router.pushSettings(SettingsRoute.PrayerPlace) },
+                        onOpenNotifications = { router.pushSettings(SettingsRoute.PrayerNotifications) },
+                        onOpenAdjustments = { router.pushSettings(SettingsRoute.PrayerAdjustments) },
+                        onBack = { router.popSettings() },
+                    )
+                }
+                entry<SettingsRoute.PrayerNotifications> { PrayerNotificationSettingsScreen(onBack = { router.popSettings() }) }
+                entry<SettingsRoute.PrayerAdjustments> { PrayerAdjustmentsScreen(onBack = { router.popSettings() }) }
+                // Only while still on top: choosing a place takes a moment, and the user may have left.
+                entry<SettingsRoute.PrayerPlace> { key ->
+                    PrayerPlaceScreen(onBack = { if (router.settingsStack.lastOrNull() == key) router.popSettings() })
+                }
                 entry<SettingsRoute.WidgetGuide> { WidgetGuideScreen(onBack = { router.popSettings() }) }
             },
         )

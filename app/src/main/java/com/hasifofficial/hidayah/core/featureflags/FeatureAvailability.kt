@@ -48,6 +48,7 @@ val AppRoute.feature: AppFeature?
         AppRoute.Qibla -> AppFeature.QIBLA
         AppRoute.Rakaat -> AppFeature.RAKAAT
         AppRoute.QadaFasting, AppRoute.QadaLogFast, AppRoute.QadaAddYear, is AppRoute.QadaEditYear -> AppFeature.QADA
+        AppRoute.PrayerTimes -> AppFeature.PRAYER
         AppRoute.TrackerCalendar, AppRoute.TrackerAchievements, AppRoute.TrackerLevels, is AppRoute.TrackerDay,
         AppRoute.TrackerAddTask, AppRoute.TrackerAddCategory,
         -> AppFeature.TRACKER
@@ -57,6 +58,9 @@ val AppRoute.feature: AppFeature?
 val SettingsRoute.feature: AppFeature?
     get() = when (this) {
         SettingsRoute.TrackerSettings, SettingsRoute.ManageCategories -> AppFeature.TRACKER
+        SettingsRoute.PrayerSettings, SettingsRoute.PrayerNotifications, SettingsRoute.PrayerAdjustments,
+        SettingsRoute.PrayerPlace,
+        -> AppFeature.PRAYER
         SettingsRoute.Settings, SettingsRoute.HomeShortcuts, SettingsRoute.WidgetGuide -> null
     }
 

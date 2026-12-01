@@ -64,7 +64,8 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onOpenWidgetGuide: () -> Unit, onClose: () -> Unit,
+    onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onOpenWidgetGuide: () -> Unit, onOpenPrayerSettings: () -> Unit,
+    onClose: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
@@ -140,6 +141,17 @@ fun SettingsScreen(
                         title = stringResource(R.string.setting_home_shortcuts_title),
                         onClick = onOpenHomeShortcuts,
                     )
+                }
+
+                if (availability.isEnabled(AppFeature.PRAYER)) {
+                    item { SettingsSectionHeader(stringResource(R.string.setting_prayer_section_title)) }
+                    item {
+                        SettingsActionRow(
+                            icon = "clock",
+                            title = stringResource(R.string.setting_prayer_title),
+                            onClick = onOpenPrayerSettings,
+                        )
+                    }
                 }
 
                 if (availability.isEnabled(AppFeature.QURAN)) {

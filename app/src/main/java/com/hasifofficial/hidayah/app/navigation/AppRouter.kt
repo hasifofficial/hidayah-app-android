@@ -31,6 +31,7 @@ sealed interface AppRoute {
     data object Tasbih : AppRoute
     data object Qibla : AppRoute
     data object Rakaat : AppRoute
+    data object PrayerTimes : AppRoute
     data object QadaFasting : AppRoute
     data object QadaLogFast : AppRoute
     data object QadaAddYear : AppRoute
@@ -52,6 +53,10 @@ sealed interface SettingsRoute {
     data object TrackerSettings : SettingsRoute
     data object ManageCategories : SettingsRoute
     data object WidgetGuide : SettingsRoute
+    data object PrayerSettings : SettingsRoute
+    data object PrayerNotifications : SettingsRoute
+    data object PrayerAdjustments : SettingsRoute
+    data object PrayerPlace : SettingsRoute
 }
 
 /**
@@ -154,9 +159,11 @@ class AppRouter {
         mathuratFocusOrder = focusOrder
     }
 
-    fun presentSettings() {
+    /** Opens Settings, straight on [route] with the list behind it when one is given. */
+    fun presentSettings(route: SettingsRoute? = null) {
         settingsStack.clear()
         settingsStack.add(SettingsRoute.Settings)
+        route?.let(settingsStack::add)
         settingsPresented = true
     }
 

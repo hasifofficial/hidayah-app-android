@@ -140,6 +140,7 @@ object WhatsNewImages {
         "whats_new_qibla" -> R.drawable.whats_new_qibla
         "whats_new_rakaat" -> R.drawable.whats_new_rakaat
         "whats_new_qada" -> R.drawable.whats_new_qada
+        "whats_new_prayer" -> R.drawable.whats_new_prayer
         "whats_new_performance" -> R.drawable.whats_new_performance
         else -> null
     }

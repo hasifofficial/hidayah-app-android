@@ -24,6 +24,7 @@ enum class FeatureFlagKey {
     isRakaatTrackerEnabled,
     isQadaFastingEnabled,
     isIstiqamahTrackerEnabled,
+    isPrayerTimeEnabled,
 
     /** json: the surah numbers in Quran Quick Access, in order, such as `[18, 36, 67]`. `[]` hides the section. */
     quranQuickAccessSurahs,
@@ -153,6 +154,7 @@ val AppFeature.flagKey: FeatureFlagKey
         AppFeature.QIBLA -> FeatureFlagKey.isQiblaEnabled
         AppFeature.RAKAAT -> FeatureFlagKey.isRakaatTrackerEnabled
         AppFeature.QADA -> FeatureFlagKey.isQadaFastingEnabled
+        AppFeature.PRAYER -> FeatureFlagKey.isPrayerTimeEnabled
         AppFeature.TRACKER -> FeatureFlagKey.isIstiqamahTrackerEnabled
     }
 
@@ -163,5 +165,5 @@ val AppFeature.flagKey: FeatureFlagKey
 val AppFeature.isEnabledByDefault: Boolean
     get() = when (this) {
         AppFeature.QURAN, AppFeature.MATHURAT, AppFeature.TRACKER -> true
-        AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA -> false
+        AppFeature.PRAYER, AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA -> false
     }

@@ -37,6 +37,8 @@ interface Endpoint {
     val path: String
     val method: String get() = "GET"
     val headers: Map<String, String> get() = emptyMap()
+    /** Sent as a web form when set; [method] should then be POST. */
+    val formBody: String? get() = null
     /** False to always ask the server instead of answering from the HTTP cache. */
     val useCaches: Boolean get() = true
     val connectTimeoutMillis: Int get() = 20_000
@@ -63,8 +65,13 @@ class ApiClient(
             endpoint.headers.forEach { (name, value) -> setRequestProperty(name, value) }
         }
         try {
+            endpoint.formBody?.let { form ->
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+                connection.outputStream.use { it.write(form.toByteArray()) }
+            }
             val code = connection.responseCode
-            if (BuildConfig.DEBUG) Log.d("ApiClient", "${endpoint.method} $url -> $code")
+            if (BuildConfig.DEBUG) Log.d("ApiClient", "${endpoint.method} ${url.host}${url.path} -> $code")
             when (code) {
                 in 200..299 -> Unit
                 401 -> throw RequestException(RequestError.UNAUTHORIZED)

@@ -7,12 +7,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
-import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.widget.shared.WidgetLayouts
 import com.hasifofficial.hidayah.widget.shared.WidgetStyle
 
 /**
@@ -48,31 +47,12 @@ object TrackerWidgetRenderer {
         val ids = manager.getAppWidgetIds(ComponentName(context, TrackerWidgetReceiver::class.java))
         if (ids.isEmpty()) return
         val state = TrackerWidgetState.from(WidgetStyle.container(context).taskManager)
-        ids.forEach { id -> manager.updateAppWidget(id, build(context, state, manager.getAppWidgetOptions(id))) }
-    }
-
-    /**
-     * The widget for every size the launcher reports in [options]: one layout per size on
-     * Android 12+, or a portrait and a landscape layout before that.
-     */
-    fun build(context: Context, state: TrackerWidgetState, options: Bundle): RemoteViews {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            @Suppress("DEPRECATION")
-            val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
-                ?.distinct()
-                ?.take(16) // RemoteViews takes at most 16 sizes.
-            if (!sizes.isNullOrEmpty()) {
-                return RemoteViews(sizes.associateWith { layout(context, state, it.width, it.height, interactive = true) })
+        ids.forEach { id ->
+            val views = WidgetLayouts.forSizes(manager.getAppWidgetOptions(id)) { width, height ->
+                layout(context, state, width, height, interactive = true)
             }
+            manager.updateAppWidget(id, views)
         }
-        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat()
-        val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH).toFloat()
-        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).toFloat()
-        val maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()
-        if (minWidth <= 0f || minHeight <= 0f) return layout(context, state, 160f, 160f, interactive = true)
-        val portrait = layout(context, state, minWidth, maxHeight, interactive = true)
-        val landscape = layout(context, state, maxWidth, minHeight, interactive = true)
-        return RemoteViews(landscape, portrait)
     }
 
     /**

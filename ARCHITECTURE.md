@@ -18,7 +18,7 @@ app/src/main/java/com/hasifofficial/hidayah/
   core/       Models, networking, persistence, tracker domain, notifications, crash reporting, content loaders
   features/   Feature screens, view models and feature components
   shared/     Theme, cross-feature UI, services
-  widget/     Home screen widgets (Tracker: RemoteViews; Quick Surahs: Jetpack Glance) and the Quick Surahs picker
+  widget/     Home screen widgets (Tracker and Prayer Times: RemoteViews; Quick Surahs: Jetpack Glance) and the Quick Surahs picker
   HidayahApplication.kt, MainActivity.kt
 
 app/src/main/res/      Strings, fonts, illustrations, launcher icon, themes
@@ -48,7 +48,7 @@ app/
 ```
 
 - `HidayahApplication` creates one `AppContainer` per process, and restores notification schedules.
-- `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
+- `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `PrayerTimesManager`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
 - `MainActivity` hosts Compose, installs the splash screen, asks for notification permission (only on a fresh start and only while not granted, never when a fold, unfold or rotation recreates it) and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
 - `RootScreen` owns adaptive navigation with `NavigationSuiteScaffold`:
   - bottom bar under 600dp wide
@@ -57,14 +57,14 @@ app/
   - navigation is hidden while Qibla is open
 - `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
 - Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
-- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
 
 ```
 core/
-  models/          Category, TaskDetails, NotificationIdentifier, quran/, tracker/
-  networking/      ApiClient, Endpoint, RequestError, SurahService, SurahCatalog
+  models/          Category, TaskDetails, NotificationIdentifier, quran/, tracker/, prayer/
+  networking/      ApiClient, Endpoint, RequestError, SurahService, SurahCatalog, PrayerTimesService (Aladhan, e-Solat)
   persistence/     HidayahStore, Storage, database/ (Room)
   tracker/         TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
   notifications/   NotificationScheduling, AndroidNotificationScheduler, NotificationReceiver
@@ -72,7 +72,9 @@ core/
   mathurat/        MathuratLoading, AssetMathuratLoader, models
   mushaf/          MushafLoading, AssetMushafLoader
   qibla/           QiblaMath, QiblaSensing, AndroidQiblaSensor
-  rakaat/          RakaatPrayer, RakaatCounter, ProximitySensing, AndroidProximitySensor
+  prayer/          PrayerTimesManager, PrayerTimetableLoader, PrayerNotificationScheduler, PrayerRefreshJob,
+                   PrayerLocating, AndroidPrayerLocator, JakimZone, PrayerTimeText
+  rakaat/          RakaatPrayer, RakaatSuggestion, RakaatCounter, ProximitySensing, AndroidProximitySensor
   fasting/         QadaFastingManager, QadaStore, RamadanCalendar
 ```
 
@@ -80,17 +82,18 @@ core/
 - `TaskManager.history` holds day summaries (counts only). `summary(dayKey)` reads them; `record(dayKey)` loads a past day's task list from the store the first time and caches it.
 - A tracker day runs from the chosen reset time (midnight to 6 AM) to the next. `TrackerDayKey` computes day keys (`yyyy-MM-dd`); `TaskManager` rolls over on resume and with a timer at the next reset time.
 - `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.
-- `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms (no exact-alarm permission); `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
+- `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms; `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
 - `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used. `SurahCatalog` caches the surah list in the cache directory.
 - `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
 - `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
 - `QadaFastingManager` is the Qada fasting facade, one per process in `AppContainer`, shared by the Qada screen and Home. Its `ledger` (`QadaLedger`: days owed per Hijri year and the fasts kept) is Compose snapshot state. A new fast counts against the oldest Ramadan still owed. It reads and writes through `QadaStore`, which `HidayahStore` implements. `RamadanCalendar` answers the Hijri questions (latest Ramadan, days until the next) with java.time's Umm al-Qura chronology, which covers 1300–1600 AH.
+- `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
 - Models are plain Kotlin types with no Compose or Android UI dependencies.
 
 ## Features
 
-One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `tasbih`, `qibla`, `rakaat`, `qada`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
+One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `prayertimes`, `tasbih`, `qibla`, `rakaat`, `qada`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
 
 ### MVVM rules
 
@@ -188,15 +191,18 @@ The first builds kept the tracker and bookmarks in `files/store/tracker.json` an
 
 ```
 widget/
-  WidgetRefresher.kt   Redraws the Tracker widget after tracker saves; day-start alarm; picker previews
-  shared/              WidgetStyle: colours, deep-link actions, progress ring and calligraphy bitmaps
+  WidgetRefresher.kt   Redraws the Tracker and Prayer Times widgets; their alarms; picker previews
+  shared/              WidgetStyle: colours, deep-link actions, progress ring and calligraphy bitmaps;
+                       WidgetLayouts: one RemoteViews layout per size
   tracker/             TrackerWidgetReceiver, TrackerWidgetRenderer, TrackerWidgetState
+  prayer/              PrayerWidgetReceiver, PrayerWidgetRenderer
   quicksurah/          QuickSurahWidget, QuickSurahCatalog, the configure activity and its view model
 ```
 
-- Each widget has a receiver declared in the manifest and an `appwidget-provider` file in `res/xml`. Quick Surahs is a Jetpack Glance widget (`GlanceAppWidget` and `GlanceAppWidgetReceiver`). The Tracker widget is plain RemoteViews (`res/layout/widget_tracker_*.xml`), for the reasons below.
+- Each widget has a receiver declared in the manifest and an `appwidget-provider` file in `res/xml`. Quick Surahs is a Jetpack Glance widget (`GlanceAppWidget` and `GlanceAppWidgetReceiver`). The Tracker and Prayer Times widgets are plain RemoteViews (`res/layout/widget_tracker_*.xml`, `widget_prayer_*.xml`), for the reasons below.
 - **Istiqamah Tracker** (2x2, resizable). Narrow sizes show the progress ring. From 240dp wide it adds the tasks still to do, as many as fit the height (up to the 10 rows in the layout); when some don't fit, the last row says how many more. Tapping a task sends `ACTION_COMPLETE_TASK` to `TrackerWidgetReceiver`, which marks it complete. Tapping elsewhere opens the Tracker tab.
 - **Quick Surahs** (4x2). It shows up to three surahs as square cards, each opening in the reader. The choice is kept per widget in Glance state. `QuickSurahConfigureActivity` changes it, and the launcher opens that activity from the widget's Settings or Customise option. Choosing is optional when adding the widget. `QuickSurahCatalog` bundles every surah's names, so the widget works offline.
+- **Prayer Times** (2x2, resizable). The next prayer and a countdown over its sky; from 240dp wide the day's five too. The countdown is a `Chronometer`, which ticks by itself. `WidgetRefresher` sets an alarm for when the next prayer begins or the day changes; without exact alarms it can be up to 10 minutes late, when the countdown shows below zero. RemoteViews allows few views (no `Space`), and the `widget_prayer_sky_*` colours match `Prayer.skyColors`.
 - Widgets run in the app's process, so they read and write the same `TaskManager` as the app: no shared files or snapshots. `TrackerWidgetReceiver` runs on the main thread, where `TaskManager` lives.
 - `TaskManager.onDataSaved` tells `WidgetRefresher` about every save, from the app or a widget. Bursts of saves cause one redraw.
 - `TrackerWidgetRenderer` is the Tracker widget's only drawing path: it builds the RemoteViews for every size the launcher reports (one layout per size on Android 12+) and hands them to `AppWidgetManager`, synchronously on the main thread. The receiver (placement, the periodic update, resizing, folding), tracker saves, the picker preview and the Widget Guide all go through it, and a tick is saved and redrawn before the tap's broadcast ends. The app also redraws placed widgets at launch.
@@ -208,6 +214,25 @@ widget/
   - Older versions: the static `widget_preview_*` images in `drawable-nodpi`.
 - The Widget Guide (Settings › Widgets) draws the real widgets (`TrackerWidgetRenderer`, and `GlanceRemoteViews` for Quick Surahs), using the user's data. It can ask the launcher to add one (`requestPinAppWidget`).
 
+## Prayer times
+
+`PrayerTimesService` (Aladhan, `api.aladhan.com`) and `ESolatService` (JAKIM, `www.e-solat.gov.my`) go through `ApiClient`. `PrayerTimetableLoader` picks between them and `PrayerTimesManager` owns the rest. It follows the iOS app; keep the two in step (`JakimZone` has the same table).
+
+- **Source.** In Malaysia with Automatic or JAKIM, times are JAKIM's official ones for the place's `JakimZone`. Aladhan fills days e-Solat is missing and the Hanafi Asr, and stands in when e-Solat can't be reached (asked again after an hour, also when few official days are left). Everywhere else is Aladhan. e-Solat answers within one calendar year, so a run over new year is two requests, and its month names are Malay.
+- **Zones.** JAKIM publishes no boundaries, so `JakimZone.nearest` goes by the nearest of a table of towns. Beside a border that can be the neighbouring zone, a minute or two apart; the user can choose the zone in Settings. With JAKIM's times the zone's districts show as the location (`PrayerSchedule.locationName`); notifications keep the short place name.
+- **Place.** Nothing is located or downloaded until the user taps Use My Location or picks a city. Coordinates are rounded to about a kilometre before they are sent. With an automatic place, each return to the foreground follows the device once it has moved 5 km. Only the approximate location permission is asked for.
+- **City search** uses the platform `Geocoder`, which needs a full name (no suggestions while typing) and gives no time zones. A country with one zone has only one answer; for the others the zone is looked up from Aladhan, and if that fails guessed from the longitude.
+- **Timetable.** 45 days are downloaded at a time and kept as `prayerTimetable` (device-only), tagged with the `Basis` (place, method, Asr and high latitude choices) they answer. It downloads again when the basis changes, fewer than 14 days are left or it is a week old. Days whose times don't follow one another, as Aladhan answers near the poles, are dropped. `PrayerRefreshJob` refreshes it twice a day in the background.
+- **JAKIM from Aladhan** is asked for as a custom method with Fajr at 18°, its angle since 2019; Aladhan's own JAKIM method still uses 20°. Automatic in Malaysia counts as JAKIM.
+- **Israk and Dhuha** aren't in Aladhan, and e-Solat has only Dhuha. Otherwise they are 15 and 25 minutes after sunrise (Federal Territories Mufti; JAKIM timetables), can be adjusted, and only notify when turned on.
+- **Hidden times.** Sunrise, Israk and Dhuha can be hidden; a hidden time doesn't notify but still counts when finding the time of day.
+- **Adjustments** are applied on the device, so changing one needs no download.
+- **Notifications.** `PrayerNotificationScheduler` only ever sets alarms for the next notification, and remembers when that is, so one is neither lost nor posted twice. Alarms are exact when the user allows it, which Prayer Times and its notification settings offer; otherwise Android may be several minutes late.
+- **Sounds.** Android takes a notification's sound from its channel, so `prayer`, `prayer_silent` and each azan recording have their own. No recordings are bundled yet, so only Notification Sound and Silent can be chosen. `AzanSound` explains how to add one.
+- **Wording.** `PrayerMessageTone` words notifications and early reminders. Gentle and Encouraging have a line per prayer, so a new notifying time needs strings for both.
+- **Rakaat.** `RakaatSuggestion` chooses the latest of the five prayers to have begun (Fajr until Dhuhr) until the user makes their own choice in that prayer's time; a suggestion isn't remembered as the user's choice.
+- **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off empties the widget and clears the alarms, and keeps the settings.
+
 ## Bundled content
 
 - `assets/mathurat/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both.
@@ -217,7 +242,7 @@ widget/
 ## Localization
 
 - UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `qada_`, `whats_new_`, `widget_`).
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `prayer_`, `qada_`, `whats_new_`, `widget_`).
 - Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
 - Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
 - Arabic Quran/dhikr content, user-created names and numeric values are data, not UI chrome.
@@ -239,10 +264,11 @@ There is no DI framework. `AppContainer` is the composition root: it constructs 
 
 | Permission | Why |
 |---|---|
-| `INTERNET` | Surah text, translations and recitation audio from api.alquran.cloud |
-| `POST_NOTIFICATIONS` | Al-Kahf and Istiqamah reminders (asked at launch on Android 13+ until granted; Android stops showing the prompt after two refusals) |
+| `INTERNET` | Surah text, translations and recitation audio from api.alquran.cloud; prayer times from api.aladhan.com and www.e-solat.gov.my |
+| `POST_NOTIFICATIONS` | Al-Kahf and Istiqamah reminders, and the azan (asked at launch on Android 13+ until granted; Android stops showing the prompt after two refusals) |
 | `RECEIVE_BOOT_COMPLETED` | Restore reminder schedules after a reboot |
-| `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Qibla direction (asked when Qibla opens) |
+| `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Qibla direction (asked when Qibla opens) and nearby prayer times (approximate; asked by Use My Location). Coordinates to about a kilometre go to Aladhan; declare *Approximate location* in the Data safety form |
+| `SCHEDULE_EXACT_ALARM` | The azan on time (off by default on Android 14+; the app offers to open the setting) |
 | `VIBRATE` | Haptic feedback |
 
 The app has no analytics or tracking. It uses Firebase Crashlytics to report crashes, and one handled error: the database failing to open (`CrashReporting.record`). Reports carry the stack trace, device model, Android version and a random installation ID, and nothing the user typed or saved. Declare them under *Crash logs* and *Diagnostics* in the Play Console's Data safety form.

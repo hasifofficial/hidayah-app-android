@@ -101,6 +101,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
@@ -114,6 +115,7 @@ import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.components.illustration
 import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderHeaderCard
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
@@ -134,11 +136,16 @@ private const val FOCUS_BRIGHTNESS = 0.05f
 @Composable
 fun RakaatScreen(onBack: () -> Unit, onOpenTasbih: (() -> Unit)? = null, onOpenSettings: (() -> Unit)? = null) {
     val container = LocalAppContainer.current
-    val viewModel = viewModel { RakaatViewModel(AndroidProximitySensor(container.context), container.storage) }
+    val viewModel = viewModel { RakaatViewModel(AndroidProximitySensor(container.context), container.storage, container.rakaatSuggestion) }
     val view = LocalView.current
     val colors = AppColors.current
     var showingGuide by rememberSaveable { mutableStateOf(false) }
 
+    // A new prayer may have begun while away.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.suggestCurrentPrayer()
+        onPauseOrDispose { }
+    }
     // Leaving the screen ends the prayer. Coming back after Tasbih, or later, starts from setup.
     // While praying, the screen stays on between sujood.
     DisposableEffect(viewModel) {
@@ -470,15 +477,32 @@ private fun PrayerPill(prayer: RakaatPrayer, isSelected: Boolean, modifier: Modi
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            name,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (isSelected) Color.White else colors.title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
+        Row(
+            Modifier.padding(horizontal = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The prayer's scene from Prayer Times, or sliders for Custom.
+            val time = prayer.prayerTime
+            if (time != null) {
+                IllustrationImage(time.illustration, 24.dp)
+            } else {
+                Icon(
+                    SymbolIcon.vector("slider.horizontal.3"),
+                    contentDescription = null,
+                    tint = if (isSelected) Color.White else colors.lightGreen,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Text(
+                name,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isSelected) Color.White else colors.title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

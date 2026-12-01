@@ -27,6 +27,12 @@
     <string name="widget_quick_access_save">Save</string>
     <string name="widget_quick_access_selected_title">In Your Widget</string>
 
+    <!-- Prayer Times widget -->
+    <string name="widget_prayer_title">Prayer Times</string>
+    <string name="widget_prayer_description">See the next prayer and today’s prayer times.</string>
+    <string name="widget_prayer_empty">Set up Prayer Times in Hidayah.</string>
+    <string name="widget_prayer_stale">Open Hidayah to update prayer times.</string>
+
     <!-- Widget Guide -->
     <string name="setting_widgets_section_title">Widgets</string>
     <string name="setting_widgets_action_title">Widget Guide</string>
@@ -34,19 +40,21 @@
     <string name="widget_guide_tracker_body">Track daily progress and tick off upcoming tasks. Resize it to see your task list.</string>
     <string name="widget_guide_quick_title">Quick Surahs</string>
     <string name="widget_guide_quick_body">Open your chosen surahs instantly.</string>
+    <string name="widget_guide_prayer_title">Prayer Times</string>
+    <string name="widget_guide_prayer_body">See the next prayer and how long is left. Resize it to see today’s five prayers.</string>
     <string name="widget_guide_add_button">Add to Home Screen</string>
     <string name="widget_guide_add_unsupported">Your home screen doesn\'t support adding widgets from apps. Follow the steps below instead.</string>
     <string name="widget_guide_add_title">How to Add a Widget</string>
     <string name="widget_guide_add_step_1">Touch and hold an empty area of your Home screen.</string>
     <string name="widget_guide_add_step_2">Tap Widgets.</string>
-    <string name="widget_guide_add_step_3">Find Hidayah and choose Istiqamah Tracker or Quick Surahs.</string>
+    <string name="widget_guide_add_step_3">Find Hidayah and choose a widget.</string>
     <string name="widget_guide_add_step_4">Drag the widget to where you want it, then let go.</string>
     <string name="widget_guide_configure_title">Customise Quick Surahs</string>
     <string name="widget_guide_configure_body">After adding Quick Surahs, choose which surahs appear in it.</string>
     <string name="widget_guide_configure_step_1">Touch and hold the Quick Surahs widget.</string>
     <string name="widget_guide_configure_step_2">Tap Settings or Customise, depending on your phone.</string>
     <string name="widget_guide_configure_step_3">Choose up to three surahs, then tap Save.</string>
-    <string name="widget_guide_footer">Widgets update automatically as your tracker progress changes.</string>
+    <string name="widget_guide_footer">Widgets update automatically as your tracker progress and prayer times change.</string>
     <string name="widget_guide_select_title">Choose a widget</string>
     <string name="widget_guide_preview">Preview</string>
 </resources>

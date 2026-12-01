@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.*
@@ -107,6 +108,19 @@ object SymbolIcon {
         "location.north.circle.fill" -> Icons.Filled.Explore
         "location.circle" -> Icons.Filled.MyLocation
         "location.slash" -> Icons.Filled.LocationOff
+        // Prayer Times
+        "clock" -> Icons.Outlined.Schedule
+        "clock.fill" -> Icons.Filled.Schedule
+        "location" -> Icons.Outlined.LocationOn
+        "location.fill" -> Icons.Filled.NearMe
+        "mappin.circle" -> Icons.Outlined.Place
+        "map" -> Icons.Outlined.Map
+        "function" -> Icons.Filled.Functions
+        "globe.europe.africa" -> Icons.Filled.Public
+        "plus.forwardslash.minus" -> Icons.Outlined.Exposure
+        "iphone.radiowaves.left.and.right" -> Icons.Outlined.Vibration
+        "speaker.slash" -> Icons.AutoMirrored.Filled.VolumeOff
+        "speaker.wave.2" -> Icons.AutoMirrored.Filled.VolumeUp
         // Rakaat
         "figure.mind.and.body" -> Icons.Filled.SelfImprovement
         "iphone" -> Icons.Filled.Smartphone
@@ -126,7 +140,9 @@ object SymbolIcon {
         "gear", "gearshape" -> Icons.Filled.Settings
         // Settings & forms
         "globe" -> Icons.Filled.Language
-        "bell", "bell.fill" -> Icons.Outlined.Notifications
+        "bell" -> Icons.Outlined.Notifications
+        "bell.fill" -> Icons.Filled.Notifications
+        "bell.slash" -> Icons.Outlined.NotificationsOff
         "trash", "trash.fill" -> Icons.Outlined.Delete
         "minus.circle.fill" -> Icons.Filled.RemoveCircle
         "line.3.horizontal" -> Icons.Filled.DragHandle
