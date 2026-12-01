@@ -33,7 +33,7 @@
     <string name="prayer_setup_use_location">Use My Location</string>
     <string name="prayer_setup_locating">Finding You…</string>
     <string name="prayer_setup_choose_city">Choose a City</string>
-    <string name="prayer_setup_privacy">Your approximate location, to about a kilometre, is sent to the Aladhan prayer times service to work out the times. In Malaysia, your JAKIM zone is sent to e-Solat, and Aladhan is only used for what e-Solat can’t provide.</string>
+    <string name="prayer_setup_privacy">Your approximate location is used only to work out your prayer times.</string>
     <string name="prayer_unavailable_title">No Prayer Times Yet</string>
     <string name="prayer_try_again">Try Again</string>
     <string name="prayer_open_system_settings">Open Settings</string>
