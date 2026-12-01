@@ -75,7 +75,9 @@ import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafToolbar
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafVerticalPager
 import com.hasifofficial.hidayah.features.quran.mushaf.components.juzAndHizbLabel
 import com.hasifofficial.hidayah.shared.services.AppHaptics
+import com.hasifofficial.hidayah.shared.ui.components.LocalWidthClass
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.components.WidthClass
 import com.hasifofficial.hidayah.shared.ui.modifiers.rememberReduceMotion
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -86,10 +88,10 @@ object MushafLoaderFactory {
 
 /**
  * A spread needs room for two readable pages: at least 600dp across, on a screen not much taller
- * than wide. A phone held upright keeps one page.
+ * than wide. A phone or a 16:10 tablet held upright keeps one page.
  */
 fun mushafShowsSpread(width: Dp, height: Dp): Boolean =
-    height > 0.dp && width >= 600.dp && width / height >= 0.6f
+    height > 0.dp && width >= 600.dp && width / height >= 0.65f
 
 /** Room kept free above the page for the floating bar. When the bar hides, the page grows into it. */
 private val toolbarReserve = 60.dp
@@ -136,6 +138,14 @@ fun MushafScreen(
         scrollsVertically = storage.getBoolean(Storage.Key.mushafScrollsVertically, false)
         storage.prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { storage.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    // Beside a rail or drawer the book would be cramped, and an unfolded foldable would have no
+    // room for a spread; the page has the whole width instead. Phones keep the bar.
+    val hidesNavigation = LocalWidthClass.current != WidthClass.COMPACT
+    DisposableEffect(hidesNavigation) {
+        if (hidesNavigation) container.router.screenHidesNavigation = true
+        onDispose { if (hidesNavigation) container.router.screenHidesNavigation = false }
     }
 
     var showingNavigator by rememberSaveable { mutableStateOf(false) }
