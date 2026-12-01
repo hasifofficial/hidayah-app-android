@@ -65,6 +65,7 @@ import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.mushaf.AssetMushafLoader
 import com.hasifofficial.hidayah.core.mushaf.MushafLoading
 import com.hasifofficial.hidayah.core.persistence.Storage
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafBookPager
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafNavigatorSheet
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafPagePager
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafPaper
@@ -75,6 +76,7 @@ import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafVertical
 import com.hasifofficial.hidayah.features.quran.mushaf.components.juzAndHizbLabel
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.modifiers.rememberReduceMotion
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /** Builds the Mushaf loader; one per process, so the layout is parsed once. */
@@ -94,7 +96,7 @@ private val toolbarReserve = 60.dp
 
 /**
  * The Quran as Mushaf pages, framed like a printed copy and swiped right to left. On a wide
- * screen it shows two pages side by side like an open book. Readers can also scroll the pages
+ * screen it shows two pages side by side like an open book, whose leaves turn over the spine. Readers can also scroll the pages
  * one under another (`Storage.Key.mushafScrollsVertically`).
  *
  * The page has the screen to itself: a floating bar replaces the top app bar, and tapping the
@@ -147,6 +149,7 @@ fun MushafScreen(
     val screenReaderOn = remember {
         (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
     }
+    val reduceMotion = rememberReduceMotion()
     val hidesChrome = viewModel.isChromeHidden && !screenReaderOn
     StatusBarVisibility(hidden = hidesChrome)
 
@@ -181,7 +184,12 @@ fun MushafScreen(
                             MushafVerticalPager(layout, viewModel, onToggleBookmark)
                         }
                         isSpread -> key("spread") {
-                            MushafSpreadPager(layout, viewModel, onToggleBookmark)
+                            // TalkBack and reduced motion keep the sliding spreads.
+                            if (screenReaderOn || reduceMotion) {
+                                MushafSpreadPager(layout, viewModel, onToggleBookmark)
+                            } else {
+                                MushafBookPager(layout, viewModel, onToggleBookmark)
+                            }
                         }
                         else -> key("page") {
                             MushafPagePager(layout, viewModel, onToggleBookmark)
