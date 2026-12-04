@@ -24,9 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.prayer.Prayer
-import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
+import com.hasifofficial.hidayah.shared.ui.components.PrayerSceneArt
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.components.illustration
 import com.hasifofficial.hidayah.shared.ui.components.tabularStyle
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -60,7 +59,7 @@ fun PrayerTimeRow(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IllustrationImage(prayer.illustration, 48.dp)
+            PrayerSceneArt(prayer, Modifier.size(48.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(prayer.nameRes), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = colors.title)
                 if (isCurrent) {
