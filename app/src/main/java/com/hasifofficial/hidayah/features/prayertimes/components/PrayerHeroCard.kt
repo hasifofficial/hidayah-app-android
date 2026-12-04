@@ -41,7 +41,8 @@ import com.hasifofficial.hidayah.shared.ui.components.tabularStyle
 @Composable
 fun PrayerHeroCard(schedule: PrayerSchedule, next: PrayerMoment, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val phase by rememberPrayerScenePhase(next.prayer)
+    // The day plays from Fajr up to the next prayer as the screen opens.
+    val phase by rememberPrayerScenePhase(next.prayer, sweepsFromFajr = true)
     Box(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).semantics(mergeDescendants = true) { }) {
         PrayerSceneBackground(phase, Modifier.matchParentSize())
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

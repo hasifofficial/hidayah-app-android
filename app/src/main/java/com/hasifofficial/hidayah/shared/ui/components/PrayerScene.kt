@@ -3,6 +3,7 @@ package com.hasifofficial.hidayah.shared.ui.components
 import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
@@ -15,7 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -44,6 +47,7 @@ import com.hasifofficial.hidayah.core.prayer.PrayerTimeText
 import com.hasifofficial.hidayah.shared.ui.modifiers.rememberReduceMotion
 import kotlinx.coroutines.delay
 import java.time.Instant
+import kotlin.math.min
 
 /** The scene drawn for this time of day, as a picture, for the widget and still icons in settings. */
 @get:DrawableRes
@@ -80,21 +84,36 @@ val Prayer.skyColors: List<Color>
 fun <T> prayerSceneChange(): FiniteAnimationSpec<T> = tween(durationMillis = 2_000, easing = FastOutSlowInEasing)
 
 /**
+ * The day played from Fajr up to the next prayer when a screen opens: longer the further it goes,
+ * and after a moment so the screen has settled first.
+ */
+private fun prayerSceneSweep(steps: Float): AnimationSpec<Float> =
+    tween(durationMillis = (min(1f + steps * 0.3f, 3f) * 1_000).toInt(), delayMillis = 300, easing = FastOutSlowInEasing)
+
+/**
  * The scene phase for [prayer]. When the prayer changes, the phase moves forward through the day
- * instead of jumping, so the sun, moon and sky travel to their new places. Animations turned off
- * skip straight there.
+ * instead of jumping, so the sun, moon and sky travel to their new places.
+ *
+ * With [sweepsFromFajr], it first plays the day from Fajr up to [prayer], once per visit: coming
+ * back from a screen pushed on top doesn't replay it. Animations turned off skip straight there.
  */
 @Composable
-fun rememberPrayerScenePhase(prayer: Prayer): State<Float> {
+fun rememberPrayerScenePhase(prayer: Prayer, sweepsFromFajr: Boolean = false): State<Float> {
     val reduceMotion = rememberReduceMotion()
-    val phase = remember { Animatable(prayer.scenePhase) }
+    var hasSwept by rememberSaveable { mutableStateOf(false) }
+    val start = if (sweepsFromFajr && !hasSwept && !reduceMotion) Prayer.FAJR.scenePhase else prayer.scenePhase
+    val phase = remember { Animatable(start) }
     // Where the phase is heading, so a change mid-animation carries on from there.
-    var target by remember { mutableFloatStateOf(prayer.scenePhase) }
+    var target by remember { mutableFloatStateOf(start) }
     LaunchedEffect(prayer) {
-        target = scenePhaseAfter(target, prayer)
+        val sweeping = sweepsFromFajr && !hasSwept
+        hasSwept = true
+        val from = target
+        target = scenePhaseAfter(from, prayer)
         when {
             target == phase.value -> Unit
             reduceMotion -> phase.snapTo(target)
+            sweeping -> phase.animateTo(target, prayerSceneSweep(target - from))
             else -> phase.animateTo(target, prayerSceneChange())
         }
     }
