@@ -19,12 +19,7 @@ import kotlinx.coroutines.launch
 data class TasbihPhrase(@StringRes val nameRes: Int, val arabic: String)
 
 /** The haptic an action should play; the screen plays it through `AppHaptics`. */
-enum class TasbihHaptic {
-    TAP, SELECTION, SUCCESS,
-
-    /** Free count reached a multiple of the vibrate interval; a strong buzz in place of the tap. */
-    MILESTONE,
-}
+enum class TasbihHaptic { TAP, SELECTION, SUCCESS }
 
 /**
  * The digital tasbih: 33 of each phrase, then the next, with a
@@ -97,8 +92,9 @@ class TasbihViewModel(private val storage: Storage? = null) : ViewModel() {
         if (isCompleting) return null
         if (isFreeCount) {
             freeCount += 1
+            // Reaching the vibrate interval plays the same buzz as finishing a round.
             val interval = vibrateInterval
-            return if (interval != null && freeCount % interval == 0) TasbihHaptic.MILESTONE else TasbihHaptic.TAP
+            return if (interval != null && freeCount % interval == 0) TasbihHaptic.SUCCESS else TasbihHaptic.TAP
         }
         count += 1
         if (count < target) return TasbihHaptic.TAP
