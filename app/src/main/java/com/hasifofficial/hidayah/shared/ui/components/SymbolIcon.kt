@@ -77,15 +77,19 @@ object SymbolIcon {
         "flag" -> Icons.Outlined.Flag
         "calendar.badge.plus" -> Icons.Filled.EditCalendar
         "exclamationmark.circle.fill" -> Icons.Filled.Error
+        "exclamationmark.circle" -> Icons.Outlined.ErrorOutline
         "calendar" -> Icons.Filled.CalendarMonth
+        "calendar.badge.clock" -> Icons.Outlined.EventRepeat
         "alarm" -> Icons.Filled.Alarm
         "drop" -> Icons.Outlined.WaterDrop
+        "drop.fill" -> Icons.Filled.WaterDrop
         "figure.walk" -> Icons.AutoMirrored.Filled.DirectionsWalk
         "hands.and.sparkles", "sparkles" -> Icons.Filled.AutoAwesome
         // Tracker & status
         "flame", "flame.fill" -> Icons.Filled.LocalFireDepartment
         "trophy", "trophy.fill" -> Icons.Filled.EmojiEvents
         "lock.fill" -> Icons.Filled.Lock
+        "lock" -> Icons.Outlined.Lock
         "seal.fill" -> Icons.Filled.Verified
         "bolt.fill" -> Icons.Filled.Bolt
         "checkmark" -> Icons.Filled.Check
