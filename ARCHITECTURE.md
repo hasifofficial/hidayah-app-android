@@ -127,7 +127,8 @@ shared/
   ui/
     theme/           HidayahTheme, AppColors, AppFonts
     components/      AppTopBar, SettingsButton, AppGradientBackground, Illustration, LevelColor,
-                     SettingsRows, SymbolIcon, Layout (width classes), ViewModels (sharedViewModel)
+                     PrayerScene, PrayerSceneArt, SettingsRows, SymbolIcon, Layout (width classes),
+                     ViewModels (sharedViewModel)
     cards/           FeatureCard, FeatureIcon
     forms/           Form controls, SelectionView/SelectionSheet, ReadingPreferences, ReadingSettingsSheet
     loading/         ShimmerBar, ListRowPlaceholder
@@ -231,6 +232,7 @@ widget/
 - **Notifications.** `PrayerNotificationScheduler` only ever sets alarms for the next notification, and remembers when that is, so one is neither lost nor posted twice. Alarms are exact when the user allows it, which Prayer Times and its notification settings offer; otherwise Android may be several minutes late.
 - **Sounds.** Android takes a notification's sound from its channel, so `prayer`, `prayer_silent` and each azan recording have their own. `res/raw` has the opening of six recordings from [aladhan.com](https://aladhan.com/download-adhans). `AzanSound` explains how to add one.
 - **Wording.** `PrayerMessageTone` words notifications and early reminders. Gentle and Encouraging have a line per prayer, so a new notifying time needs strings for both.
+- **Scene.** `PrayerSceneArt` draws the prayer illustration in code from the same shapes as the PNGs: one mosque, with each time of day a `PrayerSceneStyle` (sun and moon, sky and mosque colours, stars, clouds). A fractional phase blends two neighbouring times, so when the next prayer changes `rememberPrayerScenePhase` animates the sun across the sky, always forward (Isha to Fajr carries on through the night). The Home card, the Prayer Times hero card, their blurred backgrounds and the prayer rows use it; the hero card plays the day from Fajr once per visit. Animations turned off skip straight there. The widget and settings keep the PNGs. It follows the iOS `PrayerScene.swift`; keep the two in step.
 - **Rakaat.** `RakaatSuggestion` chooses the latest of the five prayers to have begun (Fajr until Dhuhr) until the user makes their own choice in that prayer's time; a suggestion isn't remembered as the user's choice.
 - **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off empties the widget and clears the alarms, and keeps the settings.
 

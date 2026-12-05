@@ -1,5 +1,7 @@
 package com.hasifofficial.hidayah.features.home.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.prayer.Prayer
 import com.hasifofficial.hidayah.core.models.prayer.PrayerDay
@@ -40,10 +43,13 @@ import com.hasifofficial.hidayah.core.prayer.PrayerTimeText
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.PrayerCountdownText
+import com.hasifofficial.hidayah.shared.ui.components.PrayerIllustration
+import com.hasifofficial.hidayah.shared.ui.components.PrayerSceneArt
 import com.hasifofficial.hidayah.shared.ui.components.PrayerSceneBackground
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.components.illustration
+import com.hasifofficial.hidayah.shared.ui.components.prayerSceneChange
 import com.hasifofficial.hidayah.shared.ui.components.rememberNow
+import com.hasifofficial.hidayah.shared.ui.components.rememberPrayerScenePhase
 import com.hasifofficial.hidayah.shared.ui.components.tabularStyle
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -73,8 +79,9 @@ fun HomePrayerCard(
             .semantics(mergeDescendants = true) { },
     ) {
         if (schedule != null && day != null && next != null) {
-            PrayerSceneBackground(next.prayer, Modifier.matchParentSize(), trailingShade = 0.4f)
-            Times(schedule, day, next)
+            val phase by rememberPrayerScenePhase(next.prayer)
+            PrayerSceneBackground(phase, Modifier.matchParentSize(), trailingShade = 0.4f)
+            Times(schedule, day, next, phase)
         } else {
             val prompt = when {
                 !hasPlace -> R.string.home_prayer_setup
@@ -87,11 +94,11 @@ fun HomePrayerCard(
 }
 
 @Composable
-private fun Times(schedule: PrayerSchedule, day: PrayerDay, next: PrayerMoment) {
+private fun Times(schedule: PrayerSchedule, day: PrayerDay, next: PrayerMoment, phase: Float) {
     val context = LocalContext.current
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            IllustrationImage(next.prayer.illustration, 64.dp)
+            PrayerIllustration(phase, 64.dp)
             // Takes exactly the room between the illustration and the arrow, so long names can't push the card wider.
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
@@ -101,10 +108,13 @@ private fun Times(schedule: PrayerSchedule, day: PrayerDay, next: PrayerMoment) 
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White.copy(alpha = 0.8f),
                 )
-                ShrinkingText(
-                    "${stringResource(next.prayer.nameRes)} · ${PrayerTimeText.time(context, next.date, schedule.zone)}",
-                    size = 19.sp,
-                )
+                // Fades to the next prayer as the scene moves on.
+                Crossfade(next, animationSpec = prayerSceneChange()) { moment ->
+                    ShrinkingText(
+                        "${stringResource(moment.prayer.nameRes)} · ${PrayerTimeText.time(context, moment.date, schedule.zone)}",
+                        size = 19.sp,
+                    )
+                }
                 PrayerCountdownText(next.date, fontSize = 14.sp)
                 Text(
                     schedule.locationName,
@@ -128,10 +138,12 @@ private fun Times(schedule: PrayerSchedule, day: PrayerDay, next: PrayerMoment) 
                 val time = day.time(prayer)
                 // After Isha the next Fajr is tomorrow's, so none of today's is.
                 val isNext = next == PrayerMoment(prayer, time)
+                // The highlight moves on with the scene.
+                val highlight by animateFloatAsState(if (isNext) 1f else 0f, prayerSceneChange(), label = "highlight")
                 Column(
                     Modifier
                         .weight(1f)
-                        .background(Color.White.copy(alpha = if (isNext) 0.22f else 0.08f), RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = lerp(0.08f, 0.22f, highlight)), RoundedCornerShape(12.dp))
                         .padding(horizontal = 2.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -140,9 +152,9 @@ private fun Times(schedule: PrayerSchedule, day: PrayerDay, next: PrayerMoment) 
                         stringResource(prayer.nameRes),
                         size = 11.sp,
                         weight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = if (isNext) 1f else 0.8f),
+                        color = Color.White.copy(alpha = lerp(0.8f, 1f, highlight)),
                     )
-                    IllustrationImage(prayer.illustration, 30.dp)
+                    PrayerSceneArt(prayer, Modifier.size(30.dp))
                     ShrinkingText(PrayerTimeText.compactTime(context, time, schedule.zone), size = 12.sp)
                 }
             }

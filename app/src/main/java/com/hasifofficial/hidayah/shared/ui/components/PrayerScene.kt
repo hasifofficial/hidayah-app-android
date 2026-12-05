@@ -2,29 +2,40 @@ package com.hasifofficial.hidayah.shared.ui.components
 
 import android.os.Build
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -33,10 +44,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.prayer.Prayer
 import com.hasifofficial.hidayah.core.prayer.PrayerTimeText
+import com.hasifofficial.hidayah.shared.ui.modifiers.rememberReduceMotion
 import kotlinx.coroutines.delay
 import java.time.Instant
+import kotlin.math.min
 
-/** The scene drawn for this time of day. */
+/** The scene drawn for this time of day, as a picture, for the widget and still icons in settings. */
 @get:DrawableRes
 val Prayer.illustration: Int
     get() = when (this) {
@@ -52,7 +65,8 @@ val Prayer.illustration: Int
 
 /**
  * The sky behind a prayer's card, matching its illustration and dark enough for white text. The
- * widget's `widget_prayer_sky_*` drawables have the same colours.
+ * widget's `widget_prayer_sky_*` drawables have the same colours, and [PrayerSceneStyle] blends
+ * between them as the scene moves on.
  */
 val Prayer.skyColors: List<Color>
     get() = when (this) {
@@ -66,22 +80,67 @@ val Prayer.skyColors: List<Color>
         Prayer.ISHA -> listOf(Color(0xFF0B1238), Color(0xFF2A3F85))
     }
 
+/** How one prayer's scene moves on to the next: long enough to watch the sun travel. */
+fun <T> prayerSceneChange(): FiniteAnimationSpec<T> = tween(durationMillis = 2_000, easing = FastOutSlowInEasing)
+
 /**
- * The prayer's scene, blurred into its sky, with a shade toward the text so white stays readable
- * over a bright sun. Blurring needs Android 12; before it the sky shows alone.
+ * The day played from Fajr up to the next prayer when a screen opens: longer the further it goes,
+ * and after a moment so the screen has settled first.
+ */
+private fun prayerSceneSweep(steps: Float): AnimationSpec<Float> =
+    tween(durationMillis = (min(1f + steps * 0.3f, 3f) * 1_000).toInt(), delayMillis = 300, easing = FastOutSlowInEasing)
+
+/**
+ * The scene phase for [prayer]. When the prayer changes, the phase moves forward through the day
+ * instead of jumping, so the sun, moon and sky travel to their new places.
+ *
+ * With [sweepsFromFajr], it first plays the day from Fajr up to [prayer], once per visit: coming
+ * back from a screen pushed on top doesn't replay it. Animations turned off skip straight there.
+ */
+@Composable
+fun rememberPrayerScenePhase(prayer: Prayer, sweepsFromFajr: Boolean = false): State<Float> {
+    val reduceMotion = rememberReduceMotion()
+    var hasSwept by rememberSaveable { mutableStateOf(false) }
+    val start = if (sweepsFromFajr && !hasSwept && !reduceMotion) Prayer.FAJR.scenePhase else prayer.scenePhase
+    val phase = remember { Animatable(start) }
+    // Where the phase is heading, so a change mid-animation carries on from there.
+    var target by remember { mutableFloatStateOf(start) }
+    LaunchedEffect(prayer) {
+        val sweeping = sweepsFromFajr && !hasSwept
+        hasSwept = true
+        val from = target
+        target = scenePhaseAfter(from, prayer)
+        when {
+            target == phase.value -> Unit
+            reduceMotion -> phase.snapTo(target)
+            sweeping -> phase.animateTo(target, prayerSceneSweep(target - from))
+            else -> phase.animateTo(target, prayerSceneChange())
+        }
+    }
+    return phase.asState()
+}
+
+/** The next prayer's scene, drawn at [phase]; see [rememberPrayerScenePhase]. */
+@Composable
+fun PrayerIllustration(phase: Float, size: Dp, modifier: Modifier = Modifier) {
+    PrayerSceneArt(phase, modifier.size(size))
+}
+
+/**
+ * The prayer's scene at [phase], blurred into its sky, with a shade toward the text so white stays
+ * readable over a bright sun. Blurring needs Android 12; before it the sky shows alone.
  *
  * @param trailingShade how dark the trailing edge is; darker when text reaches it.
  */
 @Composable
-fun PrayerSceneBackground(prayer: Prayer, modifier: Modifier = Modifier, trailingShade: Float = 0.2f) {
-    Box(modifier.clipToBounds().background(Brush.linearGradient(prayer.skyColors))) {
+fun PrayerSceneBackground(phase: Float, modifier: Modifier = Modifier, trailingShade: Float = 0.2f) {
+    val card = PrayerSceneStyle.at(phase).card
+    Box(modifier.clipToBounds().background(Brush.linearGradient(card))) {
         if (Build.VERSION.SDK_INT >= 31) {
-            Image(
-                painterResource(prayer.illustration),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alpha = 0.75f,
-                modifier = Modifier.fillMaxSize().scale(1.35f).blur(22.dp),
+            PrayerSceneArt(
+                phase,
+                Modifier.fillMaxSize().scale(1.35f).blur(22.dp).alpha(0.75f),
+                fill = true,
             )
         }
         Box(
