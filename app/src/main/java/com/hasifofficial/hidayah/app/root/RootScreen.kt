@@ -44,6 +44,11 @@ import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerAdjustments
 import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerNotificationSettingsScreen
 import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerPlaceScreen
 import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerSettingsScreen
+import com.hasifofficial.hidayah.features.haid.HaidEditorScreen
+import com.hasifofficial.hidayah.features.haid.HaidEndScreen
+import com.hasifofficial.hidayah.features.haid.HaidScreen
+import com.hasifofficial.hidayah.features.haid.HaidStartScreen
+import com.hasifofficial.hidayah.features.haid.calendar.HaidCalendarScreen
 import com.hasifofficial.hidayah.features.qada.QadaFastingScreen
 import com.hasifofficial.hidayah.features.qada.QadaLogFastScreen
 import com.hasifofficial.hidayah.features.qada.QadaYearEditorScreen
@@ -272,6 +277,29 @@ private fun TabContent(tab: AppTab) {
             entry<AppRoute.QadaLogFast> { key -> QadaLogFastScreen(onBack = backFrom(key)) }
             entry<AppRoute.QadaAddYear> { key -> QadaYearEditorScreen(hijriYear = null, onBack = backFrom(key)) }
             entry<AppRoute.QadaEditYear> { key -> QadaYearEditorScreen(hijriYear = key.hijriYear, onBack = backFrom(key)) }
+            entry<AppRoute.Haid> {
+                HaidScreen(
+                    onStart = { router.push(AppRoute.HaidStart(it)) },
+                    onEnd = { router.push(AppRoute.HaidEnd) },
+                    onEdit = { router.push(AppRoute.HaidEdit(it.toString())) },
+                    onOpenCalendar = { router.push(AppRoute.HaidCalendar) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.HaidCalendar> {
+                HaidCalendarScreen(
+                    onAdd = { router.push(AppRoute.HaidAdd(it.toEpochDay())) },
+                    onEdit = { router.push(AppRoute.HaidEdit(it.toString())) },
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.HaidStart> { key -> HaidStartScreen(initialKind = key.kind, onBack = backFrom(key)) }
+            entry<AppRoute.HaidEnd> { key -> HaidEndScreen(onBack = backFrom(key)) }
+            entry<AppRoute.HaidAdd> { key ->
+                HaidEditorScreen(periodId = null, startDate = java.time.LocalDate.ofEpochDay(key.startEpochDay), onBack = backFrom(key))
+            }
+            entry<AppRoute.HaidEdit> { key -> HaidEditorScreen(periodId = key.periodId, startDate = null, onBack = backFrom(key)) }
             entry<AppRoute.Rakaat> {
                 val showsTasbih = LocalFeatureAvailability.current.isEnabled(AppFeature.TASBIH)
                 RakaatScreen(

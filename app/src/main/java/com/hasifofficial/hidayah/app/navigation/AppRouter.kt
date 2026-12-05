@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.featureflags.FeatureAvailability
+import com.hasifofficial.hidayah.core.models.haid.BleedingKind
 import com.hasifofficial.hidayah.features.explore.AppFeature
 
 enum class AppTab(@StringRes val titleRes: Int, val icon: String, val selectedIcon: String, val root: AppRoute) {
@@ -36,6 +37,15 @@ sealed interface AppRoute {
     data object QadaLogFast : AppRoute
     data object QadaAddYear : AppRoute
     data class QadaEditYear(val hijriYear: Int) : AppRoute
+    data object Haid : AppRoute
+    data object HaidCalendar : AppRoute
+    /** Pick the day a period started, with [kind] chosen first. */
+    data class HaidStart(val kind: BleedingKind) : AppRoute
+    /** Pick the last day of the ongoing period. */
+    data object HaidEnd : AppRoute
+    /** Log a whole past period, starting on [startEpochDay]. */
+    data class HaidAdd(val startEpochDay: Long) : AppRoute
+    data class HaidEdit(val periodId: String) : AppRoute
     data class SurahDetail(val surahNumber: Int, val title: String?, val bookmarkedAyah: Int?) : AppRoute
     data object TrackerCalendar : AppRoute
     data object TrackerAchievements : AppRoute

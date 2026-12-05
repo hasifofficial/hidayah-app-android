@@ -48,6 +48,8 @@ val AppRoute.feature: AppFeature?
         AppRoute.Qibla -> AppFeature.QIBLA
         AppRoute.Rakaat -> AppFeature.RAKAAT
         AppRoute.QadaFasting, AppRoute.QadaLogFast, AppRoute.QadaAddYear, is AppRoute.QadaEditYear -> AppFeature.QADA
+        AppRoute.Haid, AppRoute.HaidCalendar, is AppRoute.HaidStart, AppRoute.HaidEnd, is AppRoute.HaidAdd, is AppRoute.HaidEdit,
+        -> AppFeature.HAID
         AppRoute.PrayerTimes -> AppFeature.PRAYER
         AppRoute.TrackerCalendar, AppRoute.TrackerAchievements, AppRoute.TrackerLevels, is AppRoute.TrackerDay,
         AppRoute.TrackerAddTask, AppRoute.TrackerAddCategory,

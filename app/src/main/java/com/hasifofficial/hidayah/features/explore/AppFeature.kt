@@ -20,6 +20,7 @@ enum class AppFeature(
     QIBLA("qibla", R.string.qibla_header_title, R.string.explore_qibla_subtitle, "location.north.circle.fill", R.drawable.illustration_qibla),
     RAKAAT("rakaat", R.string.rakaat_header_title, R.string.explore_rakaat_subtitle, "figure.mind.and.body", R.drawable.illustration_rakaat),
     QADA("qada", R.string.qada_header_title, R.string.explore_qada_subtitle, "moon.stars.fill", R.drawable.illustration_qada),
+    HAID("haid", R.string.haid_header_title, R.string.explore_haid_subtitle, "drop.fill", R.drawable.illustration_haid),
     TRACKER("tracker", R.string.tracker_list_header_title, R.string.explore_tracker_subtitle, "checklist.checked", R.drawable.illustration_tracker);
 
     /** A shorter name for tight spaces such as the Home shortcut tiles. */
@@ -49,6 +50,7 @@ enum class AppFeature(
             QIBLA -> Destination.Route(AppRoute.Qibla)
             RAKAAT -> Destination.Route(AppRoute.Rakaat)
             QADA -> Destination.Route(AppRoute.QadaFasting)
+            HAID -> Destination.Route(AppRoute.Haid)
             TRACKER -> Destination.Tab(AppTab.TRACKER)
         }
 
