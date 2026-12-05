@@ -25,4 +25,14 @@ object AppHaptics {
             if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS,
         )
     }
+
+    /**
+     * A strong, long buzz that stands apart from the per-tap click, so it can be felt without
+     * looking at the screen. Goes through the view like the others, so it follows the system haptics setting.
+     */
+    fun milestone(view: View) {
+        view.performHapticFeedback(
+            if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS,
+        )
+    }
 }
