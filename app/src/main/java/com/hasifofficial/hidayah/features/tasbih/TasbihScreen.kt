@@ -32,7 +32,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
@@ -59,6 +63,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -188,6 +193,7 @@ private fun CountingContent(
             ) {
                 Spacer(Modifier.weight(1f))
                 CountView(viewModel, pulse, onIncrement, compact)
+                VibrateMenu(viewModel, Modifier.padding(top = 16.dp))
                 Spacer(Modifier.weight(1f))
                 TapInstruction()
                 Spacer(Modifier.height(12.dp))
@@ -227,6 +233,131 @@ private fun CountingContent(
             }
         }
     }
+}
+
+/** Free count only: picks the count at which each tap plays a strong buzz in place of the click. */
+@Composable
+private fun VibrateMenu(viewModel: TasbihViewModel, modifier: Modifier = Modifier) {
+    val colors = AppColors.current
+    var menuOpen by remember { mutableStateOf(false) }
+    var enteringCustom by remember { mutableStateOf(false) }
+    val interval = viewModel.vibrateInterval
+    val on = interval != null
+    val content = if (on) colors.title else colors.textGray
+
+    Box(modifier) {
+        Row(
+            Modifier
+                .clip(CircleShape)
+                .background(if (on) colors.lightGreen.copy(alpha = 0.14f) else colors.backgroundGray)
+                .border(
+                    1.dp,
+                    if (on) colors.lightGreen.copy(alpha = 0.35f) else colors.textGray.copy(alpha = 0.08f),
+                    CircleShape,
+                )
+                .clickable(role = Role.Button) { menuOpen = true }
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                SymbolIcon.vector(if (on) "iphone.radiowaves.left.and.right" else "iphone.slash"),
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(13.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (interval != null) {
+                    stringResource(R.string.tasbih_vibrate_every_format, interval)
+                } else {
+                    stringResource(R.string.tasbih_vibrate_off_label)
+                },
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = content,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                SymbolIcon.vector("chevron.up.chevron.down"),
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(12.dp),
+            )
+        }
+
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            VibrateMenuItem(stringResource(R.string.tasbih_vibrate_off), selected = interval == null) {
+                menuOpen = false
+                viewModel.updateVibrateInterval(null)
+            }
+            viewModel.vibrateIntervalOptions.forEach { option ->
+                VibrateMenuItem(stringResource(R.string.tasbih_vibrate_every_format, option), selected = option == interval) {
+                    menuOpen = false
+                    viewModel.updateVibrateInterval(option)
+                }
+            }
+            VibrateMenuItem(stringResource(R.string.tasbih_vibrate_custom), selected = false) {
+                menuOpen = false
+                enteringCustom = true
+            }
+        }
+    }
+
+    if (enteringCustom) {
+        CustomIntervalDialog(
+            initial = interval,
+            onSave = {
+                enteringCustom = false
+                viewModel.updateVibrateInterval(it)
+            },
+            onDismiss = { enteringCustom = false },
+        )
+    }
+}
+
+@Composable
+private fun VibrateMenuItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        onClick = onClick,
+        // Every row keeps the same inset so labels line up whether or not they're ticked.
+        leadingIcon = {
+            Box(Modifier.size(18.dp)) {
+                if (selected) Icon(SymbolIcon.vector("checkmark"), contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        },
+    )
+}
+
+@Composable
+private fun CustomIntervalDialog(initial: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf(initial?.toString().orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.tasbih_vibrate_custom_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.tasbih_vibrate_custom_message))
+                OutlinedTextField(
+                    value = text,
+                    // Digits only, and short enough that it can't overflow an Int; the view model caps the value.
+                    onValueChange = { new -> text = new.filter(Char::isDigit).take(7) },
+                    placeholder = { Text(stringResource(R.string.tasbih_vibrate_custom_placeholder)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(text.toIntOrNull()) }) {
+                Text(stringResource(R.string.tasbih_vibrate_custom_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
 }
 
 @Composable

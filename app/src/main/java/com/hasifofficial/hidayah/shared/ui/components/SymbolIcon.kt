@@ -119,6 +119,7 @@ object SymbolIcon {
         "globe.europe.africa" -> Icons.Filled.Public
         "plus.forwardslash.minus" -> Icons.Outlined.Exposure
         "iphone.radiowaves.left.and.right" -> Icons.Outlined.Vibration
+        "iphone.slash" -> Icons.Outlined.MobileOff
         "speaker.slash" -> Icons.AutoMirrored.Filled.VolumeOff
         "speaker.wave.2" -> Icons.AutoMirrored.Filled.VolumeUp
         // Rakaat
