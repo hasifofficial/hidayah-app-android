@@ -5,6 +5,9 @@ import android.util.Log
 import androidx.room.Room
 import com.hasifofficial.hidayah.core.models.Category
 import com.hasifofficial.hidayah.core.fasting.QadaStore
+import com.hasifofficial.hidayah.core.haid.HaidStore
+import com.hasifofficial.hidayah.core.models.haid.BleedingKind
+import com.hasifofficial.hidayah.core.models.haid.HaidPeriod
 import com.hasifofficial.hidayah.core.models.CustomCategory
 import com.hasifofficial.hidayah.core.models.DefaultCategory
 import com.hasifofficial.hidayah.core.models.TaskDetails
@@ -16,6 +19,7 @@ import com.hasifofficial.hidayah.core.persistence.database.HidayahDatabase
 import com.hasifofficial.hidayah.core.persistence.database.LegacyJsonImport
 import com.hasifofficial.hidayah.core.persistence.database.StoredBookmark
 import com.hasifofficial.hidayah.core.persistence.database.StoredCategory
+import com.hasifofficial.hidayah.core.persistence.database.StoredHaidPeriod
 import com.hasifofficial.hidayah.core.persistence.database.StoredQadaFast
 import com.hasifofficial.hidayah.core.persistence.database.StoredTask
 import com.hasifofficial.hidayah.core.persistence.database.toStoredDay
@@ -36,7 +40,7 @@ data class TrackerStorageSnapshot(
 
 /**
  * Owns persisted user data in a Room database: tracker
- * tasks, custom categories, day records, bookmarks and the Qada fasting ledger. Small preferences stay in [Storage].
+ * tasks, custom categories, day records, bookmarks, the Qada fasting ledger and Haid & Nifas periods. Small preferences stay in [Storage].
  *
  * All database work runs in order on one background thread. Writes return straight away;
  * reads wait for that thread, so they always see earlier writes and never touch the database
@@ -46,7 +50,7 @@ data class TrackerStorageSnapshot(
  * [loadError], [isPersistent] is false, and the store runs on an in-memory database so the app
  * stays usable while the file on disk is left untouched. [reconnectIfNeeded] tries again.
  */
-class HidayahStore(private val context: Context, private val storage: Storage) : QadaStore {
+class HidayahStore(private val context: Context, private val storage: Storage) : QadaStore, HaidStore {
     private val executor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "HidayahStore") }
 
     /** The pre-Room JSON files, imported once. */
@@ -162,7 +166,7 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
         startDayKey?.let { storage.putString(Storage.Key.trackerStartDayKey, it) }
     }
 
-    /** Clears the tracker. Bookmarks and the Qada ledger are kept. */
+    /** Clears the tracker. Bookmarks, the Qada ledger and Haid & Nifas are kept. */
     fun resetTracker() {
         write { database.trackerDao().resetTracker() }
         if (!isPersistent) return
@@ -221,6 +225,39 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
     }
 
     override fun deleteQadaFast(id: UUID) = write { database.qadaDao().deleteFast(id.toString()) }
+
+    // endregion
+
+    // region Haid & Nifas
+
+    override fun loadHaidPeriods(): List<HaidPeriod> = read {
+        database.haidDao().periods().mapNotNull { stored ->
+            val id = runCatching { UUID.fromString(stored.id) }.getOrNull() ?: return@mapNotNull null
+            val kind = BleedingKind.fromKey(stored.kind) ?: return@mapNotNull null
+            HaidPeriod(
+                kind = kind,
+                startDate = LocalDate.ofEpochDay(stored.startEpochDay),
+                endDate = stored.endEpochDay?.let(LocalDate::ofEpochDay),
+                qadaResolvedYears = stored.qadaResolvedYears.split(",").mapNotNull { it.trim().toIntOrNull() },
+                isGhuslAcknowledged = stored.isGhuslAcknowledged,
+                id = id,
+            )
+        }
+    }
+
+    override fun saveHaidPeriod(period: HaidPeriod) {
+        val row = StoredHaidPeriod(
+            id = period.id.toString(),
+            kind = period.kind.key,
+            startEpochDay = period.startDate.toEpochDay(),
+            endEpochDay = period.endDate?.toEpochDay(),
+            qadaResolvedYears = period.qadaResolvedYears.joinToString(","),
+            isGhuslAcknowledged = period.isGhuslAcknowledged,
+        )
+        write { database.haidDao().upsert(row) }
+    }
+
+    override fun deleteHaidPeriod(id: UUID) = write { database.haidDao().delete(id.toString()) }
 
     // endregion
 

@@ -22,6 +22,7 @@ import androidx.room.Upsert
  *  1. Tracker tasks, categories, days and bookmarks.
  *  2. Adds the Qada fasting ledger (qada_years, qada_fasts). New tables only, so the
  *     auto-migration carries every version 1 row over as it is.
+ *  3. Adds Haid & Nifas (haid_periods). A new table only, carried over by an auto-migration.
  */
 
 @Entity(tableName = "tasks", indices = [Index("sortOrder")])
@@ -87,6 +88,21 @@ data class StoredQadaFast(
     /** The day the fast was kept, as `LocalDate.toEpochDay()`. */
     val epochDay: Long,
     val hijriYear: Int,
+)
+
+/** One Haid & Nifas period. Kept on the device only; resetting the tracker never touches it. */
+@Entity(tableName = "haid_periods", indices = [Index("startEpochDay")])
+data class StoredHaidPeriod(
+    @PrimaryKey val id: String,
+    /** `BleedingKind.key`: "haid" or "nifas". */
+    val kind: String,
+    /** The first day, as `LocalDate.toEpochDay()`. */
+    val startEpochDay: Long,
+    /** The last day, inclusive; null while ongoing. */
+    val endEpochDay: Long?,
+    /** Hijri years whose Qada offer she has answered, comma separated. */
+    val qadaResolvedYears: String,
+    val isGhuslAcknowledged: Boolean,
 )
 
 @Dao
@@ -218,22 +234,36 @@ interface QadaDao {
     fun deleteFast(id: String)
 }
 
+/** Haid & Nifas periods. Resetting the tracker never touches this table. */
+@Dao
+interface HaidDao {
+    @Query("SELECT * FROM haid_periods ORDER BY startEpochDay")
+    fun periods(): List<StoredHaidPeriod>
+
+    @Upsert
+    fun upsert(period: StoredHaidPeriod)
+
+    @Query("DELETE FROM haid_periods WHERE id = :id")
+    fun delete(id: String)
+}
+
 @Database(
     entities = [
         StoredTask::class, StoredCategory::class, StoredDay::class, StoredBookmark::class,
-        StoredQadaYear::class, StoredQadaFast::class,
+        StoredQadaYear::class, StoredQadaFast::class, StoredHaidPeriod::class,
     ],
     version = HidayahDatabase.VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class HidayahDatabase : RoomDatabase() {
     abstract fun trackerDao(): TrackerDao
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun qadaDao(): QadaDao
+    abstract fun haidDao(): HaidDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val FILE_NAME = "hidayah.db"
     }
 }
