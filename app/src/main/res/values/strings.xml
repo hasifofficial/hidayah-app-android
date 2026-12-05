@@ -246,6 +246,14 @@
     <string name="setting_manage_category_section_title">Custom Categories</string>
     <string name="tasbih_free_count">Free count</string>
     <string name="tasbih_free_count_active">Free count active</string>
+    <string name="tasbih_vibrate_off">Off</string>
+    <string name="tasbih_vibrate_off_label">Vibrate off</string>
+    <string name="tasbih_vibrate_every_format">Vibrate every %1$d</string>
+    <string name="tasbih_vibrate_custom">Custom…</string>
+    <string name="tasbih_vibrate_custom_title">Vibrate Every</string>
+    <string name="tasbih_vibrate_custom_message">Enter how many counts between each vibration.</string>
+    <string name="tasbih_vibrate_custom_placeholder">e.g. 500</string>
+    <string name="tasbih_vibrate_custom_save">Save</string>
     <string name="tasbih_count_of_format">of %1$d</string>
     <string name="tasbih_tap_instruction">Tap anywhere to count</string>
     <string name="tasbih_reset">Reset</string>

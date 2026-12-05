@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -23,7 +25,13 @@ enum class TasbihHaptic { TAP, SELECTION, SUCCESS }
  * The digital tasbih: 33 of each phrase, then the next, with a
  * completion prompt after the third. App-wide, so the count survives leaving the screen.
  */
-class TasbihViewModel : ViewModel() {
+class TasbihViewModel(private val storage: Storage? = null) : ViewModel() {
+    companion object {
+        /** Quick picks offered for the free-count vibration. Any other positive number can be typed in. */
+        val VIBRATE_INTERVAL_PRESETS = listOf(33, 99, 100, 1000)
+        const val MAX_VIBRATE_INTERVAL = 100_000
+    }
+
     val target = 33
     val phrases = listOf(
         TasbihPhrase(R.string.tasbih_phrase_1_title, "سُبْحَانَ ٱللَّٰهِ"),
@@ -44,6 +52,19 @@ class TasbihViewModel : ViewModel() {
     var showCompletion by mutableStateOf(false)
         private set
 
+    /**
+     * In free count, vibrate each time the count reaches a multiple of this number.
+     * `null` turns the vibration off. Saved straight away and kept across Start Again.
+     */
+    var vibrateInterval by mutableStateOf(
+        storage?.getInt(Storage.Key.tasbihFreeCountVibrateInterval, 0)?.takeIf { it > 0 },
+    )
+        private set
+
+    /** The numbers listed in the vibrate menu, smallest first: the presets plus the saved custom number. */
+    val vibrateIntervalOptions: List<Int>
+        get() = (VIBRATE_INTERVAL_PRESETS + listOfNotNull(vibrateInterval)).distinct().sorted()
+
     private var completionJob: Job? = null
 
     val currentPhrase: TasbihPhrase get() = phrases[phraseIndex]
@@ -59,11 +80,21 @@ class TasbihViewModel : ViewModel() {
         isFreeCount = !isFreeCount
     }
 
+    /** Sets the free-count vibration; `null`, zero or less turns it off. */
+    fun updateVibrateInterval(interval: Int?) {
+        val value = interval?.takeIf { it > 0 }?.coerceAtMost(MAX_VIBRATE_INTERVAL)
+        if (value == vibrateInterval) return
+        vibrateInterval = value
+        storage?.putInt(Storage.Key.tasbihFreeCountVibrateInterval, value ?: 0)
+    }
+
     fun increment(): TasbihHaptic? {
         if (isCompleting) return null
         if (isFreeCount) {
             freeCount += 1
-            return TasbihHaptic.TAP
+            // Reaching the vibrate interval plays the same buzz as finishing a round.
+            val interval = vibrateInterval
+            return if (interval != null && freeCount % interval == 0) TasbihHaptic.SUCCESS else TasbihHaptic.TAP
         }
         count += 1
         if (count < target) return TasbihHaptic.TAP
@@ -119,4 +150,7 @@ class TasbihViewModel : ViewModel() {
 
 /** The app-wide [TasbihViewModel]. */
 @Composable
-fun rememberTasbihViewModel(): TasbihViewModel = sharedViewModel { TasbihViewModel() }
+fun rememberTasbihViewModel(): TasbihViewModel {
+    val storage = LocalAppContainer.current.storage
+    return sharedViewModel { TasbihViewModel(storage) }
+}

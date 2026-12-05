@@ -113,7 +113,7 @@ Screen parameters are navigation callbacks only (`onBack`, `onOpenSettings`, `on
 
 Examples:
 
-- `TasbihScreen` owns animation and gesture presentation; `TasbihViewModel` owns counting, phrase state and completion. View models cannot hold a `View`, so actions return which haptic to play and the screen plays it.
+- `TasbihScreen` owns animation and gesture presentation; `TasbihViewModel` owns counting, phrase state, completion and the free-count vibrate interval. View models cannot hold a `View`, so actions return which haptic to play and the screen plays it. In free count the user can pick a number (`vibrateInterval`; `null` is off, saved under `Storage.Key.tasbihFreeCountVibrateInterval`); each count that reaches a multiple of it returns `TasbihHaptic.SUCCESS`, the same buzz as finishing a round, in place of the tap.
 - In focus mode, `RakaatViewModel` decides when the counting screen fades to black (3 s after starting, 8 s after a touch) and `RakaatScreen` draws it: the chrome fades out around the count, the display dims and the system bars hide, and all of it is undone when it wakes or the screen closes. The phone lies face up on the mat, so it plays no haptics for rakaat or tashahhud.
 - Focus mode is one setting (`Storage.Key.rakaatFocusScreen`) with two switches: on the Rakaat setup screen and under Rakaat Counter in Settings. `SettingsViewModel` writes it to `Storage`, and `RakaatViewModel` listens for that preference changing, so a change in Settings shows at once on a counter screen open behind it.
 - `SurahDetailScreen` switches between the list reader and `MushafScreen` based on `ReadingPreferences.readingMode`.
