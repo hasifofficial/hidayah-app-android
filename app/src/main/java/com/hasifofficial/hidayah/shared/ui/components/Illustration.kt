@@ -45,12 +45,29 @@ object Illustration {
     @DrawableRes val all = R.drawable.illustration_all
 
     /**
+     * Haid & Nifas: a rose drop and crescent for the feature, a heart inside the nifas ring, teal
+     * drops on the ghusl card, and a rose calendar for the estimate and the calendar row.
+     */
+    @DrawableRes val haid = R.drawable.illustration_haid
+    @DrawableRes val nifas = R.drawable.illustration_nifas
+    @DrawableRes val ghusl = R.drawable.illustration_ghusl
+    @DrawableRes val haidCalendar = R.drawable.illustration_haid_calendar
+
+    /**
      * Task editor headers: the tracker's clipboard with a new row or a pencil, and the tiles with
      * an empty slot for a new category.
      */
     @DrawableRes val taskAdd = R.drawable.illustration_task_add
     @DrawableRes val taskEdit = R.drawable.illustration_task_edit
     @DrawableRes val categoryAdd = R.drawable.illustration_category_add
+
+    /**
+     * Quran notes: a green spiral notepad for the Notes list, with a plus or a pencil for the note
+     * editor's header.
+     */
+    @DrawableRes val note = R.drawable.illustration_note
+    @DrawableRes val noteAdd = R.drawable.illustration_note_add
+    @DrawableRes val noteEdit = R.drawable.illustration_note_edit
 
     /** The size of an illustration in an empty state. */
     val emptyStateSize: Dp = 96.dp

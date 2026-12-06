@@ -9,6 +9,9 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.StickyNote2
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
@@ -77,15 +80,19 @@ object SymbolIcon {
         "flag" -> Icons.Outlined.Flag
         "calendar.badge.plus" -> Icons.Filled.EditCalendar
         "exclamationmark.circle.fill" -> Icons.Filled.Error
+        "exclamationmark.circle" -> Icons.Outlined.ErrorOutline
         "calendar" -> Icons.Filled.CalendarMonth
+        "calendar.badge.clock" -> Icons.Outlined.EventRepeat
         "alarm" -> Icons.Filled.Alarm
         "drop" -> Icons.Outlined.WaterDrop
+        "drop.fill" -> Icons.Filled.WaterDrop
         "figure.walk" -> Icons.AutoMirrored.Filled.DirectionsWalk
         "hands.and.sparkles", "sparkles" -> Icons.Filled.AutoAwesome
         // Tracker & status
         "flame", "flame.fill" -> Icons.Filled.LocalFireDepartment
         "trophy", "trophy.fill" -> Icons.Filled.EmojiEvents
         "lock.fill" -> Icons.Filled.Lock
+        "lock" -> Icons.Outlined.Lock
         "seal.fill" -> Icons.Filled.Verified
         "bolt.fill" -> Icons.Filled.Bolt
         "checkmark" -> Icons.Filled.Check
@@ -149,6 +156,10 @@ object SymbolIcon {
         "line.3.horizontal" -> Icons.Filled.DragHandle
         "envelope", "envelope.fill" -> Icons.Outlined.Email
         "square.and.pencil", "pencil" -> Icons.Outlined.Edit
+        // Quran notes
+        "note.text" -> Icons.AutoMirrored.Outlined.StickyNote2
+        "note.text.fill" -> Icons.AutoMirrored.Filled.StickyNote2
+        "note.text.badge.plus" -> Icons.AutoMirrored.Outlined.NoteAdd
         else -> Icons.Filled.Circle
     }
 }

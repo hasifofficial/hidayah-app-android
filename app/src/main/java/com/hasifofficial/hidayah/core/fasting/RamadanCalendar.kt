@@ -15,6 +15,14 @@ object RamadanCalendar {
 
     fun hijriYear(date: LocalDate): Int = HijrahDate.from(date).get(ChronoField.YEAR)
 
+    /** The Hijri year when [date] is in Ramadan, otherwise null (also outside the calendar's table). */
+    fun ramadanYear(date: LocalDate): Int? = try {
+        val hijri = HijrahDate.from(date)
+        if (hijri.get(ChronoField.MONTH_OF_YEAR) == RAMADAN_MONTH) hijri.get(ChronoField.YEAR) else null
+    } catch (_: DateTimeException) {
+        null
+    }
+
     /** The most recent Ramadan that has started by [date]: this Hijri year's once Ramadan begins, otherwise last year's. */
     fun latestRamadanYear(asOf: LocalDate): Int {
         val hijri = HijrahDate.from(asOf)

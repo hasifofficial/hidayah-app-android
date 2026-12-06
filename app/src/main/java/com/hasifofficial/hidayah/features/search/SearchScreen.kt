@@ -59,6 +59,8 @@ import com.hasifofficial.hidayah.features.quran.components.QuranEmptyState
 import com.hasifofficial.hidayah.features.quran.components.QuranListLoadingState
 import com.hasifofficial.hidayah.features.quran.components.SurahListRowView
 import com.hasifofficial.hidayah.features.quran.components.surahListSubtitle
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteItem
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteRow
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
@@ -67,7 +69,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
  * The Search tab: a large title with a
- * pinned search field, then matching bookmarks, surahs and Al-Mathurat entries.
+ * pinned search field, then matching bookmarks, notes, surahs and Al-Mathurat entries.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -182,16 +184,18 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
 /** The search results, only from features the feature flags leave on. */
 private data class SearchResultLists(
     val bookmarks: List<BookmarkedSurah>,
+    val notes: List<QuranNoteItem>,
     val surahs: List<SurahListResponse>,
     val mathurat: List<MathuratEntry>,
 ) {
-    val isEmpty: Boolean get() = bookmarks.isEmpty() && surahs.isEmpty() && mathurat.isEmpty()
+    val isEmpty: Boolean get() = bookmarks.isEmpty() && notes.isEmpty() && surahs.isEmpty() && mathurat.isEmpty()
 
     companion object {
         fun of(viewModel: SearchViewModel, availability: FeatureAvailability): SearchResultLists {
             val showsQuran = availability.isEnabled(AppFeature.QURAN)
             return SearchResultLists(
                 bookmarks = if (showsQuran) viewModel.filteredBookmarkedSurahs else emptyList(),
+                notes = if (showsQuran) viewModel.filteredNotes else emptyList(),
                 surahs = if (showsQuran) viewModel.filteredSurahList else emptyList(),
                 mathurat = if (availability.isEnabled(AppFeature.MATHURAT)) viewModel.filteredMathurat else emptyList(),
             )
@@ -225,6 +229,15 @@ private fun SearchResults(
                     onClick = {
                         onSelectSurah(item.bookmark.surahNumber, item.surah.englishName, item.bookmark.numberInSurah)
                     },
+                )
+            }
+        }
+        if (results.notes.isNotEmpty()) {
+            sectionHeader("notes", R.string.search_note_section_title)
+            items(results.notes, key = { "n-${it.id}" }) { item ->
+                QuranNoteRow(
+                    item = item,
+                    onClick = { onSelectSurah(item.note.surahNumber, item.surahName, item.note.numberInSurah) },
                 )
             }
         }

@@ -8,6 +8,7 @@ import com.hasifofficial.hidayah.app.navigation.DeeplinkManager
 import com.hasifofficial.hidayah.core.diagnostics.CrashReporting
 import com.hasifofficial.hidayah.core.fasting.QadaFastingManager
 import com.hasifofficial.hidayah.core.featureflags.FeatureFlags
+import com.hasifofficial.hidayah.core.haid.HaidManager
 import com.hasifofficial.hidayah.core.models.NotificationIdentifier
 import com.hasifofficial.hidayah.core.networking.ApiClient
 import com.hasifofficial.hidayah.core.networking.FeatureService
@@ -51,6 +52,7 @@ class AppContainer(val context: Context) {
     val trackerScheduler = TrackerNotificationScheduler(context, notificationCenter, storage)
     val taskManager = TaskManager(store, trackerScheduler, storage)
     val qadaManager = QadaFastingManager(store)
+    val haidManager = HaidManager(store, qadaManager, storage)
 
     val apiClient = ApiClient()
     val surahService = SurahService(apiClient)

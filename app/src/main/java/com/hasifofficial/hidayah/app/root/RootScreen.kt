@@ -44,12 +44,19 @@ import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerAdjustments
 import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerNotificationSettingsScreen
 import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerPlaceScreen
 import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerSettingsScreen
+import com.hasifofficial.hidayah.features.haid.HaidEditorScreen
+import com.hasifofficial.hidayah.features.haid.HaidEndScreen
+import com.hasifofficial.hidayah.features.haid.HaidScreen
+import com.hasifofficial.hidayah.features.haid.HaidStartScreen
+import com.hasifofficial.hidayah.features.haid.calendar.HaidCalendarScreen
 import com.hasifofficial.hidayah.features.qada.QadaFastingScreen
 import com.hasifofficial.hidayah.features.qada.QadaLogFastScreen
 import com.hasifofficial.hidayah.features.qada.QadaYearEditorScreen
 import com.hasifofficial.hidayah.features.qibla.QiblaScreen
 import com.hasifofficial.hidayah.features.rakaat.RakaatScreen
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkListScreen
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteEditorScreen
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteListScreen
 import com.hasifofficial.hidayah.features.quran.detail.SurahDetailScreen
 import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurahNumbers
 import com.hasifofficial.hidayah.features.quran.list.SurahListScreen
@@ -246,6 +253,8 @@ private fun TabContent(tab: AppTab) {
                 SurahListScreen(
                     onSelectSurah = { number, title -> openSurah(number, title, null) },
                     onOpenBookmarks = { router.push(AppRoute.BookmarkList) },
+                    onOpenNotes = { router.push(AppRoute.QuranNoteList) },
+                    onOpenLastRead = { surah, title, ayah -> openSurah(surah, title, ayah) },
                     onOpenSettings = openSettings,
                     onBack = back,
                 )
@@ -272,6 +281,29 @@ private fun TabContent(tab: AppTab) {
             entry<AppRoute.QadaLogFast> { key -> QadaLogFastScreen(onBack = backFrom(key)) }
             entry<AppRoute.QadaAddYear> { key -> QadaYearEditorScreen(hijriYear = null, onBack = backFrom(key)) }
             entry<AppRoute.QadaEditYear> { key -> QadaYearEditorScreen(hijriYear = key.hijriYear, onBack = backFrom(key)) }
+            entry<AppRoute.Haid> {
+                HaidScreen(
+                    onStart = { router.push(AppRoute.HaidStart(it)) },
+                    onEnd = { router.push(AppRoute.HaidEnd) },
+                    onEdit = { router.push(AppRoute.HaidEdit(it.toString())) },
+                    onOpenCalendar = { router.push(AppRoute.HaidCalendar) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.HaidCalendar> {
+                HaidCalendarScreen(
+                    onAdd = { router.push(AppRoute.HaidAdd(it.toEpochDay())) },
+                    onEdit = { router.push(AppRoute.HaidEdit(it.toString())) },
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.HaidStart> { key -> HaidStartScreen(initialKind = key.kind, onBack = backFrom(key)) }
+            entry<AppRoute.HaidEnd> { key -> HaidEndScreen(onBack = backFrom(key)) }
+            entry<AppRoute.HaidAdd> { key ->
+                HaidEditorScreen(periodId = null, startDate = java.time.LocalDate.ofEpochDay(key.startEpochDay), onBack = backFrom(key))
+            }
+            entry<AppRoute.HaidEdit> { key -> HaidEditorScreen(periodId = key.periodId, startDate = null, onBack = backFrom(key)) }
             entry<AppRoute.Rakaat> {
                 val showsTasbih = LocalFeatureAvailability.current.isEnabled(AppFeature.TASBIH)
                 RakaatScreen(
@@ -293,6 +325,7 @@ private fun TabContent(tab: AppTab) {
                     title = key.title,
                     bookmarkedAyah = key.bookmarkedAyah,
                     onBack = back,
+                    onOpenNote = { surah, ayah, arabic -> router.push(AppRoute.QuranNoteEditor(surah, ayah, arabic)) },
                 )
             }
             entry<AppRoute.TrackerCalendar> {
@@ -305,6 +338,22 @@ private fun TabContent(tab: AppTab) {
             entry<AppRoute.TrackerDay> { key -> TrackerDayDetailScreen(dayKey = key.dayKey, onBack = back) }
             entry<AppRoute.TrackerAddTask> { key -> AddTaskScreen(onBack = backFrom(key)) }
             entry<AppRoute.TrackerAddCategory> { key -> AddCategoryScreen(onBack = backFrom(key)) }
+            entry<AppRoute.QuranNoteList> {
+                QuranNoteListScreen(
+                    onSelect = { surah, title, ayah -> openSurah(surah, title, ayah) },
+                    onEdit = { surah, ayah -> router.push(AppRoute.QuranNoteEditor(surah, ayah)) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.QuranNoteEditor> { key ->
+                QuranNoteEditorScreen(
+                    surahNumber = key.surahNumber,
+                    numberInSurah = key.numberInSurah,
+                    arabic = key.arabic,
+                    onBack = backFrom(key),
+                )
+            }
             entry<AppRoute.BookmarkList> {
                 BookmarkListScreen(
                     onSelect = { surah, title, ayah -> openSurah(surah, title, ayah) },

@@ -1,6 +1,6 @@
 # hidayah-app-android
 
-Android app for Hidayah (Quran reader, Mushaf, bookmarks, Al-Mathurat, Prayer Times, Tasbih, Qibla, the rakaat
+Android app for Hidayah (Quran reader, Mushaf, bookmarks, notes and continue reading, Al-Mathurat, Prayer Times, Tasbih, Qibla, the rakaat
 counter, the Qada fasting tracker and the Istiqamah tracker), for phones and tablets, with Istiqamah Tracker, Quick Surahs
 and Prayer Times home screen widgets.
 

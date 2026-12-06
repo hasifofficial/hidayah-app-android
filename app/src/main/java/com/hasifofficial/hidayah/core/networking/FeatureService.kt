@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.core.networking
 
+import com.hasifofficial.hidayah.BuildConfig
 import com.hasifofficial.hidayah.core.models.featureflags.FeatureFlagResponse
 
 sealed class FeatureFlagEndpoints(override val path: String) : Endpoint {
@@ -14,7 +15,13 @@ sealed class FeatureFlagEndpoints(override val path: String) : Endpoint {
     override val connectTimeoutMillis: Int get() = 10_000
     override val readTimeoutMillis: Int get() = 10_000
 
-    data object GetFeatureFlags : FeatureFlagEndpoints("/experiments/config.json")
+    /**
+     * Debug builds read the staging file, so flags can be tried there first; release builds
+     * (Play testing tracks and the Play Store) read the live one.
+     */
+    data object GetFeatureFlags : FeatureFlagEndpoints(
+        if (BuildConfig.DEBUG) "/experiments/staging/config.json" else "/experiments/config.json",
+    )
 }
 
 interface FeatureServiceable {

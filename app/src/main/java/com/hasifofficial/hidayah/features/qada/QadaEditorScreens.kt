@@ -36,13 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,9 +53,10 @@ import com.hasifofficial.hidayah.shared.ui.forms.AppDestructiveButton
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormCard
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormScreen
 import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
+import com.hasifofficial.hidayah.shared.ui.modifiers.DATE_PICKER_WIDTH
+import com.hasifofficial.hidayah.shared.ui.modifiers.scaleToFitWidth
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 private const val MILLIS_PER_DAY = 86_400_000L
 
@@ -221,32 +218,6 @@ fun QadaLogFastScreen(onBack: () -> Unit) {
                 if (message != null) error = message else onBack()
             },
         )
-    }
-}
-
-/** Material's date picker is laid out at this fixed width; narrower and its last column is cut off. */
-private val DATE_PICKER_WIDTH = 360.dp
-
-/**
- * Lays the content out at [width] and, when there's less room (small phones, larger display size),
- * scales it down to fit instead of clipping it. Touches follow the scaled layer.
- */
-private fun Modifier.scaleToFitWidth(width: Dp): Modifier = layout { measurable, constraints ->
-    val naturalWidth = width.roundToPx()
-    if (!constraints.hasBoundedWidth || constraints.maxWidth >= naturalWidth) {
-        val placeable = measurable.measure(constraints)
-        return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-    }
-    val scale = constraints.maxWidth.toFloat() / naturalWidth
-    val placeable = measurable.measure(
-        constraints.copy(minWidth = naturalWidth, maxWidth = naturalWidth, minHeight = 0, maxHeight = Constraints.Infinity),
-    )
-    layout(constraints.maxWidth, (placeable.height * scale).roundToInt()) {
-        placeable.placeWithLayer(0, 0) {
-            scaleX = scale
-            scaleY = scale
-            transformOrigin = TransformOrigin(0f, 0f)
-        }
     }
 }
 

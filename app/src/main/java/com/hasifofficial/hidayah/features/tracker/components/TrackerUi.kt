@@ -87,6 +87,7 @@ fun TrackerRing(
     lineWidth: Dp = 8.dp,
     color: Color = AppColors.current.lightGreen,
     trackAlpha: Float = 0.16f,
+    trackColor: Color = color,
     animationMillis: Int = 350,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -101,7 +102,7 @@ fun TrackerRing(
             val inset = stroke / 2
             val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
             drawArc(
-                color = color.copy(alpha = trackAlpha),
+                color = trackColor.copy(alpha = trackAlpha),
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,

@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.quran.EditionResponse
+import com.hasifofficial.hidayah.core.models.quran.QuranNote
 import com.hasifofficial.hidayah.core.models.quran.Surah
 import com.hasifofficial.hidayah.core.models.quran.SurahBookmark
 import com.hasifofficial.hidayah.core.models.quran.TextDirection
@@ -36,8 +37,8 @@ data class SurahDetailAyah(
 
 /**
  * The list reader for one surah: loads the Arabic text with the
- * chosen recitation and translation, plays each ayah's recitation, bookmarks ayahs and scrolls
- * to a bookmarked ayah.
+ * chosen recitation and translation, plays each ayah's recitation, bookmarks ayahs, holds the
+ * reader's notes on them, scrolls to a bookmarked ayah and records where the reader stopped.
  *
  * Audio plays through a [MediaPlayer] owned here and released in [onCleared]. A
  * recitation stops at the end of its ayah.
@@ -74,6 +75,10 @@ class SurahDetailViewModel(
     var isLoading by mutableStateOf(false)
         private set
 
+    /** The reader's notes in this surah, by ayah number. */
+    var notesByAyah by mutableStateOf<Map<Int, QuranNote>>(emptyMap())
+        private set
+
     /** The ayah whose recitation is playing (or preparing), if any. */
     var playingAyahId by mutableStateOf<Int?>(null)
         private set
@@ -98,6 +103,7 @@ class SurahDetailViewModel(
     private var hasLoaded = false
     private var hasLoadedEditions = false
     private var hasScrolledToBookmark = false
+    private var hasRecordedOpening = false
     private var loadJob: Job? = null
     private var player: MediaPlayer? = null
 
@@ -180,7 +186,16 @@ class SurahDetailViewModel(
             )
         }
         bookmarkedAyahs = bookmarkedNumbers()
+        refreshNotes()
         hasLoaded = true
+
+        // Opening a surah counts as reading it, from the ayah it opens on. Scrolling then moves
+        // the position along (see [onTopVisibleAyah]). A reload for a new edition keeps it.
+        if (!hasRecordedOpening) {
+            hasRecordedOpening = true
+            val opening = bookmarkedAyah?.takeIf { target -> ayahs.any { it.numberInSurah == target } }
+            (opening ?: ayahs.firstOrNull()?.numberInSurah)?.let(::recordLastRead)
+        }
 
         val target = bookmarkedAyah ?: return
         if (hasScrolledToBookmark) return
@@ -252,6 +267,25 @@ class SurahDetailViewModel(
         val bookmarks = store.toggleBookmark(SurahBookmark(surahNumber, ayah.numberInSurah))
         bookmarkedAyahs = bookmarks.filter { it.surahNumber == surahNumber }.map { it.numberInSurah }.toSet()
     }
+
+    // region Notes and last read
+
+    fun note(ayah: SurahDetailAyah): QuranNote? = notesByAyah[ayah.numberInSurah]
+
+    /** Re-reads notes, which the editor and the Notes list change. */
+    fun refreshNotes() {
+        notesByAyah = store.quranNotes(surahNumber).associateBy { it.numberInSurah }
+    }
+
+    /** The ayah at the top of the screen changed as the reader scrolled. */
+    fun onTopVisibleAyah(numberInSurah: Int) = recordLastRead(numberInSurah)
+
+    private fun recordLastRead(numberInSurah: Int) {
+        if (ayahs.isEmpty()) return
+        store.saveQuranLastRead(surahNumber, numberInSurah)
+    }
+
+    // endregion
 
     // region Audio
 

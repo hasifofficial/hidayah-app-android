@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
@@ -111,6 +112,7 @@ fun MushafScreen(
     onBack: () -> Unit,
     onOpenReadingSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenNote: ((surahNumber: Int, numberInSurah: Int) -> Unit)? = null,
 ) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
@@ -153,6 +155,12 @@ fun MushafScreen(
     LaunchedEffect(Unit) {
         viewModel.loadIfNeeded()
         viewModel.refreshBookmarks()
+    }
+
+    // Notes change in the editor; re-read them each time the Mushaf shows again.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshNotes()
+        onPauseOrDispose { }
     }
 
     // TalkBack users keep the bar: there is no page to tap.
@@ -234,6 +242,12 @@ fun MushafScreen(
                         onBack = onBack,
                         onOpenNavigator = { showingNavigator = true },
                         onOpenSettings = onOpenReadingSettings,
+                        hasNote = viewModel.hasNote(current),
+                        onOpenNote = onOpenNote?.let { open ->
+                            {
+                                viewModel.readingPosition(viewModel.currentPage)?.let { (surah, ayah) -> open(surah, ayah) }
+                            }
+                        },
                     )
                 }
             }

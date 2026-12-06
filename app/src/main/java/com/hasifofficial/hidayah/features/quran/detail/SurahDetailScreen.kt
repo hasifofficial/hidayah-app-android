@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,11 +54,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.quran.QuranReadingMode
 import com.hasifofficial.hidayah.features.quran.mushaf.MushafScreen
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteCard
 import com.hasifofficial.hidayah.shared.services.QuranEditions
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
@@ -78,6 +81,7 @@ import com.hasifofficial.hidayah.shared.ui.reader.ReaderSelectionButton
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderTextBlock
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** The basmala shown in the surah header card. */
 private const val BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
@@ -93,7 +97,11 @@ private enum class DetailSelection { RECITATION, TRANSLATION }
  */
 @Composable
 fun SurahDetailScreen(
-    surahNumber: Int, title: String?, bookmarkedAyah: Int?, onBack: () -> Unit,
+    surahNumber: Int,
+    title: String?,
+    bookmarkedAyah: Int?,
+    onBack: () -> Unit,
+    onOpenNote: (surahNumber: Int, numberInSurah: Int, arabic: String?) -> Unit,
 ) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
@@ -122,6 +130,7 @@ fun SurahDetailScreen(
             onBack = onBack,
             onOpenReadingSettings = openReadingSettings,
             onShare = { shareText(context, it) },
+            onOpenNote = { ayah -> onOpenNote(surahNumber, ayah.numberInSurah, ayah.arabic) },
         )
         QuranReadingMode.MUSHAF -> {
             // Leaving the list reader stops its recitation.
@@ -131,6 +140,7 @@ fun SurahDetailScreen(
                 ayahNumber = bookmarkedAyah,
                 onBack = onBack,
                 onOpenReadingSettings = openReadingSettings,
+                onOpenNote = { surah, ayah -> onOpenNote(surah, ayah, null) },
             )
         }
     }
@@ -152,12 +162,28 @@ private fun SurahListReader(
     onBack: () -> Unit,
     onOpenReadingSettings: () -> Unit,
     onShare: (String) -> Unit,
+    onOpenNote: (SurahDetailAyah) -> Unit,
 ) {
     val colors = AppColors.current
     val listState = rememberLazyListState()
     var activeSelection by rememberSaveable { mutableStateOf<DetailSelection?>(null) }
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
+
+    // Notes change in the editor; re-read them each time the reader shows again.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshNotes()
+        onPauseOrDispose { }
+    }
+
+    // The ayah at the top of the screen is where the reader is; the header card is item 0.
+    LaunchedEffect(listState, viewModel) {
+        snapshotFlow { listState.firstVisibleItemIndex }
+            .distinctUntilChanged()
+            .collect { index ->
+                viewModel.ayahs.getOrNull(index - 1)?.let { viewModel.onTopVisibleAyah(it.numberInSurah) }
+            }
+    }
 
     val target = viewModel.scrollToAyah
     LaunchedEffect(target, viewModel.ayahs) {
@@ -218,6 +244,7 @@ private fun SurahListReader(
                                 viewModel = viewModel,
                                 preferences = preferences,
                                 onShare = onShare,
+                                onOpenNote = { onOpenNote(ayah) },
                                 modifier = Modifier.loadAnimation(delayMillis = minOf(index * 20, 300), offset = 12.dp),
                             )
                         }
@@ -292,11 +319,13 @@ private fun AyahRow(
     viewModel: SurahDetailViewModel,
     preferences: ReadingPreferences,
     onShare: (String) -> Unit,
+    onOpenNote: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = AppColors.current
     val isPlaying = viewModel.playingAyahId == ayah.id
     val isBookmarked = viewModel.isBookmarked(ayah)
+    val note = viewModel.note(ayah)
     val shareLabel = stringResource(R.string.surah_detail_share_ayah)
 
     Column(modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -353,6 +382,15 @@ private fun AyahRow(
                 ),
                 onClick = { viewModel.toggleBookmark(ayah) },
             )
+
+            ReaderCircleButton(
+                icon = if (note == null) "note.text.badge.plus" else "note.text",
+                isActive = note != null,
+                contentDescription = stringResource(
+                    if (note == null) R.string.surah_detail_add_note_ayah else R.string.surah_detail_edit_note_ayah,
+                ),
+                onClick = onOpenNote,
+            )
         }
 
         ReaderTextBlock(
@@ -361,6 +399,13 @@ private fun AyahRow(
             translation = if (preferences.showTranslation) ayah.translation else null,
             translationIsRTL = ayah.translationIsRTL,
         )
+        if (preferences.showNotes && note != null) {
+            QuranNoteCard(
+                text = note.text,
+                onClick = onOpenNote,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            )
+        }
         ReaderRowDivider()
     }
 }

@@ -7,15 +7,20 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.core.models.quran.QuranLastRead
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
 import com.hasifofficial.hidayah.core.networking.SurahServiceable
 import com.hasifofficial.hidayah.core.networking.requestErrorMessageRes
+import com.hasifofficial.hidayah.core.persistence.HidayahStore
 import com.hasifofficial.hidayah.features.quran.components.quickAccessSurahs
 import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+
+/** The last-read position with the surah it is in. */
+data class LastReadSurah(val surah: SurahListResponse, val position: QuranLastRead)
 
 /**
  * The surah list, shared app-wide: the Quran list, Home and Search
@@ -27,11 +32,16 @@ import kotlinx.coroutines.launch
 class SurahListViewModel(
     private val surahService: SurahServiceable,
     private val catalog: SurahCatalog,
+    private val store: HidayahStore,
     private val onError: (messageRes: Int) -> Unit,
 ) : ViewModel() {
     var surahs by mutableStateOf<List<SurahListResponse>>(emptyList())
         private set
     var isLoading by mutableStateOf(true)
+        private set
+
+    /** Where the reader last stopped, once the surah list is known. */
+    var lastRead by mutableStateOf<LastReadSurah?>(null)
         private set
 
     /** True while a pull-to-refresh is running. */
@@ -51,11 +61,19 @@ class SurahListViewModel(
         if (catalog.isLoaded) {
             surahs = catalog.surahs
             isLoading = false
+            refreshLastRead()
             // Keep the cached copy fresh without bothering the user if offline.
             load(silent = true)
             return
         }
         load(silent = false)
+    }
+
+    /** Re-reads the last-read position, which the reader moves along. Call each time the list appears. */
+    fun refreshLastRead() {
+        val position = store.quranLastRead()
+        val surah = position?.let { surah(it.surahNumber) }
+        lastRead = if (position != null && surah != null) LastReadSurah(surah, position) else null
     }
 
     /** Reloads from the network (pull to refresh). */
@@ -88,6 +106,7 @@ class SurahListViewModel(
             } finally {
                 isLoading = false
                 isRefreshing = false
+                refreshLastRead()
             }
         }
     }
@@ -101,6 +120,7 @@ fun rememberSurahListViewModel(): SurahListViewModel {
         SurahListViewModel(
             surahService = container.surahService,
             catalog = container.surahCatalog,
+            store = container.store,
             onError = { res -> container.router.errorMessage = container.context.getString(res) },
         )
     }

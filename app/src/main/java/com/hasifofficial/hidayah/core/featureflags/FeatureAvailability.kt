@@ -42,12 +42,15 @@ data class FeatureAvailability(val disabled: Set<AppFeature> = emptySet()) {
 val AppRoute.feature: AppFeature?
     get() = when (this) {
         AppRoute.Home, AppRoute.Reading, AppRoute.TrackerList, AppRoute.Search, AppRoute.Explore -> null
-        AppRoute.QuranList, is AppRoute.SurahDetail, AppRoute.BookmarkList -> AppFeature.QURAN
+        AppRoute.QuranList, is AppRoute.SurahDetail, AppRoute.BookmarkList, AppRoute.QuranNoteList, is AppRoute.QuranNoteEditor,
+        -> AppFeature.QURAN
         AppRoute.Mathurat -> AppFeature.MATHURAT
         AppRoute.Tasbih -> AppFeature.TASBIH
         AppRoute.Qibla -> AppFeature.QIBLA
         AppRoute.Rakaat -> AppFeature.RAKAAT
         AppRoute.QadaFasting, AppRoute.QadaLogFast, AppRoute.QadaAddYear, is AppRoute.QadaEditYear -> AppFeature.QADA
+        AppRoute.Haid, AppRoute.HaidCalendar, is AppRoute.HaidStart, AppRoute.HaidEnd, is AppRoute.HaidAdd, is AppRoute.HaidEdit,
+        -> AppFeature.HAID
         AppRoute.PrayerTimes -> AppFeature.PRAYER
         AppRoute.TrackerCalendar, AppRoute.TrackerAchievements, AppRoute.TrackerLevels, is AppRoute.TrackerDay,
         AppRoute.TrackerAddTask, AppRoute.TrackerAddCategory,

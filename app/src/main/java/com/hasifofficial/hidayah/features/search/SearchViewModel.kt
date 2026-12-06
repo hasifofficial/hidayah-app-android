@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.mathurat.AssetMathuratLoader
 import com.hasifofficial.hidayah.core.mathurat.MathuratEntry
@@ -18,13 +19,14 @@ import com.hasifofficial.hidayah.core.networking.SurahServiceable
 import com.hasifofficial.hidayah.core.networking.requestErrorMessageRes
 import com.hasifofficial.hidayah.core.persistence.HidayahStore
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkedSurah
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteItem
 import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 /**
- * Searches surahs, bookmarked ayahs and the current Al-Mathurat session by name.
+ * Searches surahs, bookmarked ayahs, the reader's notes and the current Al-Mathurat session.
  * Shared app-wide so the keyword survives tab switches; get it
  * with [rememberSearchViewModel].
  */
@@ -34,6 +36,7 @@ class SearchViewModel(
     private val store: HidayahStore,
     private val mathuratLoader: MathuratLoading,
     private val onError: (messageRes: Int) -> Unit,
+    private val surahFallbackName: (surahNumber: Int) -> String,
     private val now: () -> LocalDateTime = LocalDateTime::now,
 ) : ViewModel() {
     var keyword by mutableStateOf("")
@@ -47,6 +50,10 @@ class SearchViewModel(
     var filteredBookmarkedSurahs by mutableStateOf<List<BookmarkedSurah>>(emptyList())
         private set
 
+    /** Notes matching by text, surah or a reference such as "18:10". */
+    var filteredNotes by mutableStateOf<List<QuranNoteItem>>(emptyList())
+        private set
+
     /** Matching entries of the Al-Mathurat session for the current time of day. */
     var filteredMathurat by mutableStateOf<List<MathuratEntry>>(emptyList())
         private set
@@ -56,13 +63,15 @@ class SearchViewModel(
 
     /** True when a keyword is typed but nothing matches it. */
     val hasNoResults: Boolean
-        get() = filteredSurahList.isEmpty() && filteredBookmarkedSurahs.isEmpty() && filteredMathurat.isEmpty()
+        get() = filteredSurahList.isEmpty() && filteredBookmarkedSurahs.isEmpty() && filteredNotes.isEmpty() &&
+            filteredMathurat.isEmpty()
 
     private var bookmarkedSurahs: List<BookmarkedSurah> = emptyList()
+    private var notes: List<QuranNoteItem> = emptyList()
     private val mathuratEntries = mutableMapOf<MathuratTime, List<MathuratEntry>>()
     private var hasLoaded = false
 
-    /** Call each time Search appears: loads once, then re-reads bookmarks (they change in the reader). */
+    /** Call each time Search appears: loads once, then re-reads bookmarks and notes (they change in the reader). */
     fun loadIfNeeded() {
         if (hasLoaded) {
             refreshBookmarks()
@@ -98,6 +107,7 @@ class SearchViewModel(
     }
 
     fun refreshBookmarks() {
+        notes = QuranNoteItem.make(store.quranNotes(), surahList.ifEmpty { catalog.surahs }, surahFallbackName)
         val byNumber = surahList.associateBy { it.number }
         bookmarkedSurahs = if (surahList.isEmpty()) {
             emptyList()
@@ -119,11 +129,13 @@ class SearchViewModel(
         if (query.isEmpty()) {
             filteredSurahList = emptyList()
             filteredBookmarkedSurahs = emptyList()
+            filteredNotes = emptyList()
             filteredMathurat = emptyList()
             return
         }
         filteredSurahList = surahList.filter { it.englishName?.contains(query, ignoreCase = true) == true }
         filteredBookmarkedSurahs = bookmarkedSurahs.filter { it.surah.englishName?.contains(query, ignoreCase = true) == true }
+        filteredNotes = notes.filter { it.matches(query) }
         filteredMathurat = currentMathuratEntries().filter { it.title?.contains(query, ignoreCase = true) == true }
     }
 
@@ -152,6 +164,7 @@ fun rememberSearchViewModel(): SearchViewModel {
             store = container.store,
             mathuratLoader = AssetMathuratLoader(container.context),
             onError = { res -> container.router.errorMessage = container.context.getString(res) },
+            surahFallbackName = { container.context.getString(R.string.quran_mushaf_surah_fallback, it) },
         )
     }
 }

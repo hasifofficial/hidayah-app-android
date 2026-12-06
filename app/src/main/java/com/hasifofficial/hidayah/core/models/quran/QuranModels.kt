@@ -68,3 +68,22 @@ enum class Format { @SerialName("text") TEXT, @SerialName("audio") AUDIO }
 
 @Serializable
 data class SurahBookmark(val surahNumber: Int, val numberInSurah: Int)
+
+/** Free text the reader wrote on one ayah. Each ayah holds at most one note; writing again edits it. */
+data class QuranNote(
+    val id: String,
+    val surahNumber: Int,
+    val numberInSurah: Int,
+    val text: String,
+    /** Epoch milliseconds. */
+    val createdAt: Long,
+    /** Epoch milliseconds. */
+    val updatedAt: Long,
+) {
+    /** "18:10", the way readers cite an ayah. */
+    val reference: String get() = "$surahNumber:$numberInSurah"
+}
+
+/** Where the reader last stopped, in List or Mushaf mode. */
+@Serializable
+data class QuranLastRead(val surahNumber: Int, val numberInSurah: Int, val updatedAt: Long)

@@ -28,6 +28,7 @@ import com.hasifofficial.hidayah.core.persistence.Storage
 class ReadingPreferences private constructor(private val storage: Storage) {
     private var fontSizeState by mutableFloatStateOf(storage.getFloat(Storage.Key.quranArabicFontSize, DEFAULT_ARABIC_FONT_SIZE))
     private var showTranslationState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTranslation, true))
+    private var showNotesState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowNotes, true))
     private var readingModeState by mutableStateOf(QuranReadingMode.fromRawValue(storage.getString(Storage.Key.quranReadingMode)))
     private var showsSpreadState by mutableStateOf(storage.getBoolean(Storage.Key.mushafShowsSpread, true))
     private var scrollsVerticallyState by mutableStateOf(storage.getBoolean(Storage.Key.mushafScrollsVertically, false))
@@ -47,6 +48,17 @@ class ReadingPreferences private constructor(private val storage: Storage) {
         set(value) {
             showTranslationState = value
             storage.putBoolean(Storage.Key.quranShowTranslation, value)
+        }
+
+    /**
+     * Whether the list reader shows the reader's notes under their ayahs. The note button stays
+     * either way, so notes can still be opened. Default true.
+     */
+    var showNotes: Boolean
+        get() = showNotesState
+        set(value) {
+            showNotesState = value
+            storage.putBoolean(Storage.Key.quranShowNotes, value)
         }
 
     /** List or Mushaf. Default list. */
@@ -77,6 +89,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
     fun reset() {
         arabicFontSize = DEFAULT_ARABIC_FONT_SIZE
         showTranslation = true
+        showNotes = true
         readingMode = QuranReadingMode.LIST
         mushafShowsSpread = true
         mushafScrollsVertically = false
@@ -89,6 +102,8 @@ class ReadingPreferences private constructor(private val storage: Storage) {
                 fontSizeState = storage.getFloat(Storage.Key.quranArabicFontSize, DEFAULT_ARABIC_FONT_SIZE)
             Storage.Key.quranShowTranslation.name ->
                 showTranslationState = storage.getBoolean(Storage.Key.quranShowTranslation, true)
+            Storage.Key.quranShowNotes.name ->
+                showNotesState = storage.getBoolean(Storage.Key.quranShowNotes, true)
             Storage.Key.quranReadingMode.name ->
                 readingModeState = QuranReadingMode.fromRawValue(storage.getString(Storage.Key.quranReadingMode))
             Storage.Key.mushafShowsSpread.name ->

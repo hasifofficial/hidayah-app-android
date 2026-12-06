@@ -76,6 +76,7 @@ core/
                    PrayerLocating, AndroidPrayerLocator, JakimZone, PrayerTimeText
   rakaat/          RakaatPrayer, RakaatSuggestion, RakaatCounter, ProximitySensing, AndroidProximitySensor
   fasting/         QadaFastingManager, QadaStore, RamadanCalendar
+  haid/            HaidManager, HaidStore, HaidRules, HaidEstimator
 ```
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler, preferences and clock (`now: () -> LocalDateTime`) through its constructor. Its state (`tasks`, `customCategories`, `history`, `activeDayKey`, `dayStartMinutes`) is Compose snapshot state, so screens that read it recompose when it changes. It is main-thread only.
@@ -84,16 +85,18 @@ core/
 - `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.
 - `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms; `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
 - `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used. `SurahCatalog` caches the surah list in the cache directory.
+- `FeatureService` downloads the feature flag file from `hidayah.hasifofficial.com`: `/experiments/staging/config.json` in debug builds, `/experiments/config.json` in release.
 - `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
 - `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
 - `QadaFastingManager` is the Qada fasting facade, one per process in `AppContainer`, shared by the Qada screen and Home. Its `ledger` (`QadaLedger`: days owed per Hijri year and the fasts kept) is Compose snapshot state. A new fast counts against the oldest Ramadan still owed. It reads and writes through `QadaStore`, which `HidayahStore` implements. `RamadanCalendar` answers the Hijri questions (latest Ramadan, days until the next) with java.time's Umm al-Qura chronology, which covers 1300–1600 AH.
 - `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
+- `HaidManager` is the Haid & Nifas facade, one per process in `AppContainer` (see Haid & Nifas).
 - Models are plain Kotlin types with no Compose or Android UI dependencies.
 
 ## Features
 
-One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `prayertimes`, `tasbih`, `qibla`, `rakaat`, `qada`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
+One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `prayertimes`, `tasbih`, `qibla`, `rakaat`, `qada`, `haid`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
 
 ### MVVM rules
 
@@ -117,6 +120,8 @@ Examples:
 - In focus mode, `RakaatViewModel` decides when the counting screen fades to black (3 s after starting, 8 s after a touch) and `RakaatScreen` draws it: the chrome fades out around the count, the display dims and the system bars hide, and all of it is undone when it wakes or the screen closes. The phone lies face up on the mat, so it plays no haptics for rakaat or tashahhud.
 - Focus mode is one setting (`Storage.Key.rakaatFocusScreen`) with two switches: on the Rakaat setup screen and under Rakaat Counter in Settings. `SettingsViewModel` writes it to `Storage`, and `RakaatViewModel` listens for that preference changing, so a change in Settings shows at once on a counter screen open behind it.
 - `SurahDetailScreen` switches between the list reader and `MushafScreen` based on `ReadingPreferences.readingMode`.
+- Both readers record where the reader stopped: the list reader the ayah at the top of the screen, the Mushaf the ayah each page stands for (the opened ayah, else the page's first). The Quran list shows it in `ContinueReadingCard`.
+- Notes: each ayah can hold one note, written in `QuranNoteEditorScreen` (the `QuranNoteEditor` route, pushed from the list reader's note button, the Mushaf toolbar or the Notes list). A Mushaf page note goes on the ayah the page stands for, so it shows under that ayah in List mode. `QuranNoteListScreen` lists and searches them (text, surah, or a reference such as `18:10`, via `QuranNoteItem.matches`), and Search has a Notes section. Screens that show notes re-read them on resume.
 - `MushafScreen` hides the rail or drawer on wide screens. Its spreads turn like a book in `MushafBookPager`, which records each page in a graphics layer; `MushafPageCurl` draws those layers in strips around a cylinder. With TalkBack or animations off, spreads slide in `MushafSpreadPager` instead.
 
 ## Shared
@@ -139,7 +144,7 @@ shared/
 - `HidayahTheme` provides the Material 3 colour scheme and `AppColors` (the brand palette: `lightGreen`, `appBackground`, `backgroundGray`, `sheetBackground`, `title`, `textGray`, `placeholderGray`, `mushafGold`) in light and dark.
 - `AppFonts` holds the bundled Amiri, Kitab, Uthmanic Douri and surah-name fonts. `AppFonts.surahNameLigature(n)` gives the text the surah-name font draws as calligraphy.
 - `SymbolIcon` maps the icon names used across the app (and saved for custom tracker categories) to Material icons. Add a mapping there rather than using `Icons.*` directly for named icons.
-- `ReadingPreferences` holds the reader settings (Arabic font size, translation, reading mode, Mushaf spread and scrolling) as Compose state backed by `Storage`.
+- `ReadingPreferences` holds the reader settings (Arabic font size, translation, notes under ayahs, reading mode, Mushaf spread and scrolling) as Compose state backed by `Storage`.
 - `QuranEditions` reads and saves the selected recitation and translation; use it rather than raw `Storage` keys.
 - Background: Home and Tasbih use `AppGradientBackground`; other screens use the plain `appBackground`.
 - Title bars: tab roots use `AppTopBar(large = true)` (bold, collapses on scroll); pushed screens use the small centred bar (semibold).
@@ -159,9 +164,9 @@ Every screen must work from 360dp phones to large tablets, in portrait and lands
 
 ## Persistence
 
-- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in six tables: `tasks`, `categories`, `days`, `bookmarks`, and the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration). Resetting the tracker leaves bookmarks and the Qada ledger alone.
+- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in eight tables: `tasks`, `categories`, `days`, `bookmarks`, the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration), Haid & Nifas in `haid_periods` (version 3, also an auto-migration), and Quran notes in `quran_notes` (version 4, also an auto-migration; one note per ayah, blank text deletes it). Resetting the tracker leaves bookmarks, Quran notes, the Qada ledger and Haid & Nifas alone.
 - `days` keeps each day's counts in columns and the full `TrackerDayRecord` (with task snapshots) as JSON in `payload`. Startup loads only the counts.
-- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts. The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version.
+- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts, and the Quran last-read ayah (`Storage.Key.quranLastRead`, written by `HidayahStore.saveQuranLastRead` as the reader scrolls or turns pages). The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version.
 - `HidayahStore` runs all database work in order on one background thread. Reads wait for it and writes are queued, so a read always sees earlier writes and the database is never touched on the main thread. Room keeps its own internal executors; do not pass the store's executor to Room (that deadlocks).
 - No automatic destructive reset is allowed. Clearing tracker data requires an explicit user action in Tracker Settings.
 
@@ -236,6 +241,16 @@ widget/
 - **Rakaat.** `RakaatSuggestion` chooses the latest of the five prayers to have begun (Fajr until Dhuhr) until the user makes their own choice in that prayer's time; a suggestion isn't remembered as the user's choice.
 - **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off empties the widget and clears the alarms, and keeps the settings.
 
+## Haid & Nifas
+A woman logs haid (period) and nifas (postpartum bleeding) so that Ramadan days missed can be added to Qada Fasting, she is reminded of ghusl when one ends, she sees when a period falls outside her madhab's limits, and roughly when the next haid is due. An ibadah aid, not a health app: no symptoms or fertile windows. It follows the iOS app (`Core/Haid`, `Features/Haid`); keep the two in step, including `HaidRules`' table and the `haid_` strings.
+- **A regular feature.** Listed in Explore and can be pinned to Home, like the others. `isHaidTrackerEnabled` turns it on remotely (default off, so it stays hidden until the config sets it); turning it off keeps every period.
+- **Discreet.** Not on widgets, no deep link, no notifications. Stored only in Room; never logged or sent to Crashlytics.
+- **Data.** `HaidPeriod`: kind, first day, last day (null while ongoing), the Ramadans whose Qada offer she answered, and whether the ghusl card was dismissed. "Bleeding came back" (`reopenLatest`) reopens the latest period while within the madhab maximum, so a stop and restart stays one period.
+- **Madhab.** Chosen in the first-time setup sheet (`Storage.Key.haidMadhab`, Shafi'i by default) and changed from the privacy line. It only decides which notices show; the app never decides a ruling.
+- **Estimate.** `HaidEstimator` averages the last 6 start-to-start gaps (21–45 days only) after at least 2 haid, shows a ± 2 day window (± 4 when cycles vary by over a week), never before the minimum purity after the last one, and pauses after nifas until 2 haid are logged again. While a haid is ongoing, `expectedEnd` is its usual last day.
+- **Qada.** When a period that overlaps Ramadan has ended (or that Ramadan is over), the screen offers to add those days to `QadaFastingManager`; the number is editable and she can skip. Either answer is saved on the period so it is never offered twice. `HaidViewModel` hides the offers while the config turns Qada Fasting off; they come back unanswered once it is on.
+- **Screens.** `HaidScreen` (status, guidance, notices, the ghusl reminder in the theme green with an info sheet on how to do ghusl, Qada offers, estimate, history), the start, end and period editor forms (`HaidFormScreens`), and `HaidCalendarScreen`. Section titles sit above their cards (`HaidSection`), like Qada Fasting. In `HaidCalendarScreen`, haid and nifas days filled, the expected window dashed, Ramadan outlined; tapping a day starts or ends a period there, logs a past one or edits it.
+
 ## Bundled content
 
 - `assets/mathurat/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both.
@@ -245,7 +260,7 @@ widget/
 ## Localization
 
 - UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `prayer_`, `qada_`, `whats_new_`, `widget_`).
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `prayer_`, `qada_`, `haid_`, `whats_new_`, `widget_`).
 - Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
 - Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
 - Arabic Quran/dhikr content, user-created names and numeric values are data, not UI chrome.
