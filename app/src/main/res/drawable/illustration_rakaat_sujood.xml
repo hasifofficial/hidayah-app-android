@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rakaat counter: a side view of sujood, the forehead coming down over the phone's sensor. Converted from design/illustrations/RakaatSujood.svg in the iOS repo. -->
+<!-- Rakaat counter: a side view of sujood, the forehead coming down over the phone's sensor. Converted from the iOS app's IllustrationRakaatSujood.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="200dp"

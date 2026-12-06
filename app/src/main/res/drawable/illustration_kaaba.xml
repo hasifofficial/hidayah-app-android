@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Kaaba, shown on the Qibla screen once you face it. Seen from the left, so the
      door wall faces you and the Black Stone shows in its silver frame on the corner.
-     Converted from design/illustrations/Kaaba.svg in the iOS repo. -->
+     Converted from the iOS app's IllustrationKaaba.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="120dp"
