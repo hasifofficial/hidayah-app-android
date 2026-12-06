@@ -31,8 +31,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-// One mosque through the day, drawn in code from the same shapes as the illustrations
-// (`design/illustrations/gen.py` in the iOS repository). Each time of day is a set of values
+// One mosque through the day, drawn in code from the same shapes as the prayer illustrations
+// (the iOS app's PrayerScene.swift draws the same scene). Each time of day is a set of values
 // (where the sun and moon are, the sky's colours, how many stars) rather than a picture, so
 // moving between two times can move the sun across the sky instead of swapping images.
 

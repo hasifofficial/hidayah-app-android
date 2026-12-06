@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rakaat counter: the prayer mat from above, with the phone face up between the hands and its top edge at the forehead spot. Converted from design/illustrations/RakaatPlacement.svg in the iOS repo. -->
+<!-- Rakaat counter: the prayer mat from above, with the phone face up between the hands and its top edge at the forehead spot. Converted from the iOS app's IllustrationRakaatPlacement.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="200dp"

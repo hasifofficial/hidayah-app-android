@@ -24,11 +24,21 @@ sealed interface WhatsNewText {
 }
 
 data class WhatsNewFeature(
-    /** Light and dark versions live in drawable-nodpi and drawable-night-nodpi. */
-    @DrawableRes val illustration: Int,
+    /**
+     * Light and dark versions live in drawable-nodpi and drawable-night-nodpi. Null for a config
+     * page that only has an image URL.
+     */
+    @DrawableRes val illustration: Int?,
     val title: WhatsNewText,
     val body: WhatsNewText,
+    /** The illustration hosted by the backend, from the config's `imageUrl`. Preferred over [illustration] once it has loaded. */
+    val imageUrl: String? = null,
+    /** The dark theme version, from `imageUrlDark`. [imageUrl] is used in the dark theme too when it's missing. */
+    val darkImageUrl: String? = null,
 ) {
+    /** The hosted illustration to show, if there is one. */
+    fun imageUrl(isDark: Boolean): String? = if (isDark) darkImageUrl ?: imageUrl else imageUrl
+
     constructor(
         @DrawableRes illustration: Int,
         @StringRes titleRes: Int,
@@ -66,7 +76,10 @@ data class WhatsNewRelease(
          *
          * ```
          * { "version": "2.1",
-         *   "pages": [ { "image": "WhatsNewQada", "title": "…", "description": "…",
+         *   "pages": [ { "image": "WhatsNewQada",
+         *                "imageUrl": "https://…/whatsnew_qada_light.png",
+         *                "imageUrlDark": "https://…/whatsnew_qada_dark.png",
+         *                "title": "…", "description": "…",
          *                "position": 1, "os": ["android"] } ] }
          * ```
          *
@@ -74,8 +87,13 @@ data class WhatsNewRelease(
          * `version` or `pages`, or lists pages none of which can show. `"pages": []` is kept as an
          * empty release: no What's New. Pages are sorted by `position` (pages without one go last, in
          * file order). `os` (an array, or one string) limits a page to those platforms; without it
-         * the page shows everywhere. A page is also skipped when it is missing its image, title or
-         * description, or when its image isn't in this build (see [WhatsNewImages]).
+         * the page shows everywhere. A page is also skipped when it is missing its title or description,
+         * or has no image it can show: neither an `image` in this build (see [WhatsNewImages]) nor an
+         * https `imageUrl`.
+         *
+         * `imageUrl` and `imageUrlDark` are optional and newer than `image`. Builds before them read
+         * only `image`, so keep `image` on pages whose illustration is bundled; a page with only
+         * `imageUrl` is skipped by those builds.
          */
         fun fromConfig(
             config: JsonElement?,
@@ -87,13 +105,23 @@ data class WhatsNewRelease(
 
             val pages = items.mapIndexedNotNull { offset, item ->
                 val page = item as? JsonObject ?: return@mapIndexedNotNull null
-                val illustration = page["image"].stringOrNull()?.let(imageFor) ?: return@mapIndexedNotNull null
                 val title = page["title"].stringOrNull()?.takeIf { it.isNotEmpty() } ?: return@mapIndexedNotNull null
                 val description = page["description"].stringOrNull() ?: return@mapIndexedNotNull null
                 if (!isForThisPlatform(page["os"])) return@mapIndexedNotNull null
 
+                val illustration = page["image"].stringOrNull()?.let(imageFor)
+                val imageUrl = hostedImageUrl(page["imageUrl"])
+                if (illustration == null && imageUrl == null) return@mapIndexedNotNull null
+
                 val position = page["position"]?.numberOrNull()?.toWholeInt() ?: Int.MAX_VALUE
-                Triple(position, offset, WhatsNewFeature(illustration, WhatsNewText.Config(title), WhatsNewText.Config(description)))
+                val feature = WhatsNewFeature(
+                    illustration = illustration,
+                    title = WhatsNewText.Config(title),
+                    body = WhatsNewText.Config(description),
+                    imageUrl = imageUrl,
+                    darkImageUrl = imageUrl?.let { hostedImageUrl(page["imageUrlDark"]) },
+                )
+                Triple(position, offset, feature)
             }
 
             if (pages.isEmpty() && items.isNotEmpty()) return null
@@ -115,32 +143,34 @@ data class WhatsNewRelease(
             else -> false
         }
 
+        /** An https URL from the config, or null. */
+        internal fun hostedImageUrl(value: JsonElement?): String? {
+            val raw = value.stringOrNull()?.trim() ?: return null
+            val uri = runCatching { java.net.URI(raw) }.getOrNull() ?: return null
+            return raw.takeIf { uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrEmpty() }
+        }
+
         private fun JsonElement?.stringOrNull(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
     }
 }
 
 /**
- * The illustrations a What's New config can name. Names are matched with an explicit `when`, so
- * resource shrinking keeps working; a name not listed (an illustration only another platform or a
- * later version has) skips its page.
+ * The What's New illustrations bundled in the app. The pages' art is hosted (each config page's
+ * `imageUrl`); only the fallback release's page and the placeholder shown while hosted art loads
+ * are bundled. Names are matched with an explicit `when`, so resource shrinking keeps working; a
+ * name not listed gives null, and the page then needs an `imageUrl` to show.
  */
 object WhatsNewImages {
+    /** Shown while a page's hosted illustration loads, or if it fails: a phone with skeleton content. */
+    @DrawableRes
+    val placeholder: Int = R.drawable.whats_new_placeholder
+
     /**
-     * The drawable for [name], given as the drawable name (`whats_new_qada`) or the shared asset
-     * name (`WhatsNewQada`).
+     * The drawable for [name], given as the drawable name (`whats_new_performance`) or the shared
+     * asset name (`WhatsNewPerformance`).
      */
     @DrawableRes
     fun drawable(name: String): Int? = when (resourceName(name)) {
-        "whats_new_refresh" -> R.drawable.whats_new_refresh
-        "whats_new_mushaf" -> R.drawable.whats_new_mushaf
-        "whats_new_mathurat" -> R.drawable.whats_new_mathurat
-        "whats_new_tasbih" -> R.drawable.whats_new_tasbih
-        "whats_new_tracker" -> R.drawable.whats_new_tracker
-        "whats_new_widgets" -> R.drawable.whats_new_widgets
-        "whats_new_qibla" -> R.drawable.whats_new_qibla
-        "whats_new_rakaat" -> R.drawable.whats_new_rakaat
-        "whats_new_qada" -> R.drawable.whats_new_qada
-        "whats_new_prayer" -> R.drawable.whats_new_prayer
         "whats_new_performance" -> R.drawable.whats_new_performance
         else -> null
     }

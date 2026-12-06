@@ -57,6 +57,7 @@ app/
   - navigation is hidden while Qibla is open
 - `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
 - Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
+- What's New pages come from the `androidWhatsNewPagesConfig` flag. Their illustrations are hosted as 960×660 PNGs, light and dark (`https://hidayah.hasifofficial.com/mobile/assets/whatsnew/`, with a folder per release from 2.1, such as `2.1/`), shared with iOS and named by each page's `imageUrl` and `imageUrlDark`, and loaded by `WhatsNewImageLoader`, which keeps them in memory and in the cache directory for a week. Only `whats_new_performance` (the fallback page when the config has none) and `whats_new_placeholder` (shown while hosted art loads, or if it fails) are bundled. The art is drawn by scripts kept in the iOS repo's history; see "Illustrations" in its ARCHITECTURE.md.
 - `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
