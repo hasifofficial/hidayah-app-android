@@ -85,6 +85,7 @@ core/
 - `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.
 - `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms; `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
 - `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used. `SurahCatalog` caches the surah list in the cache directory.
+- `FeatureService` downloads the feature flag file from `hidayah.hasifofficial.com`: `/experiments/staging/config.json` in debug builds, `/experiments/config.json` in release.
 - `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
 - `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
