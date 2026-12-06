@@ -1,6 +1,8 @@
 package com.hasifofficial.hidayah.features.whatsnew
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,12 +28,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -65,6 +69,15 @@ fun WhatsNewScreen(
     val isLastPage = pagerState.currentPage == release.features.lastIndex
 
     LaunchedEffect(release.version) { release.markSeen(storage) }
+
+    // Fetch every page's hosted illustration up front, so later pages are ready when swiped to.
+    val context = LocalContext.current
+    val isDark = colors.isDark
+    LaunchedEffect(release, isDark) {
+        release.features.mapNotNull { it.imageUrl(isDark) }.distinct().forEach { url ->
+            launch { WhatsNewImageLoader.load(context, url) }
+        }
+    }
 
     Column(
         modifier
@@ -128,11 +141,9 @@ private fun FeaturePage(feature: WhatsNewFeature) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
         ) {
-            Image(
-                painter = painterResource(feature.illustration),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
+            FeatureIllustration(
+                feature,
+                Modifier
                     .widthIn(max = 380.dp)
                     .fillMaxWidth()
                     .heightIn(max = pageHeight * 0.5f)
@@ -158,6 +169,32 @@ private fun FeaturePage(feature: WhatsNewFeature) {
                     textAlign = TextAlign.Center,
                 )
             }
+        }
+    }
+}
+
+/**
+ * A page's illustration: the hosted image from the config once it has loaded. Until then, or if it
+ * fails, the page's own bundled illustration (only the fallback release has one) or else the
+ * placeholder, which has the same shape so nothing moves when the real art arrives.
+ */
+@Composable
+private fun FeatureIllustration(feature: WhatsNewFeature, modifier: Modifier) {
+    val context = LocalContext.current
+    val url = feature.imageUrl(AppColors.current.isDark)
+    val hosted by produceState(initialValue = url?.let(WhatsNewImageLoader::cached), url) {
+        value = url?.let { WhatsNewImageLoader.load(context, it) }
+    }
+    Crossfade(targetState = hosted, animationSpec = tween(250), label = "whatsNewIllustration") { bitmap ->
+        if (bitmap != null) {
+            Image(bitmap = bitmap, contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier)
+        } else {
+            Image(
+                painter = painterResource(feature.illustration ?: WhatsNewImages.placeholder),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = modifier,
+            )
         }
     }
 }
