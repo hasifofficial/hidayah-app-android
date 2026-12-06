@@ -13,6 +13,8 @@ import com.hasifofficial.hidayah.core.models.DefaultCategory
 import com.hasifofficial.hidayah.core.models.TaskDetails
 import com.hasifofficial.hidayah.core.models.fasting.QadaFast
 import com.hasifofficial.hidayah.core.models.fasting.QadaLedger
+import com.hasifofficial.hidayah.core.models.quran.QuranLastRead
+import com.hasifofficial.hidayah.core.models.quran.QuranNote
 import com.hasifofficial.hidayah.core.models.quran.SurahBookmark
 import com.hasifofficial.hidayah.core.models.tracker.TrackerDayRecord
 import com.hasifofficial.hidayah.core.persistence.database.HidayahDatabase
@@ -21,6 +23,7 @@ import com.hasifofficial.hidayah.core.persistence.database.StoredBookmark
 import com.hasifofficial.hidayah.core.persistence.database.StoredCategory
 import com.hasifofficial.hidayah.core.persistence.database.StoredHaidPeriod
 import com.hasifofficial.hidayah.core.persistence.database.StoredQadaFast
+import com.hasifofficial.hidayah.core.persistence.database.StoredQuranNote
 import com.hasifofficial.hidayah.core.persistence.database.StoredTask
 import com.hasifofficial.hidayah.core.persistence.database.toStoredDay
 import java.io.File
@@ -40,7 +43,7 @@ data class TrackerStorageSnapshot(
 
 /**
  * Owns persisted user data in a Room database: tracker
- * tasks, custom categories, day records, bookmarks, the Qada fasting ledger and Haid & Nifas periods. Small preferences stay in [Storage].
+ * tasks, custom categories, day records, bookmarks, Quran notes, the Qada fasting ledger and Haid & Nifas periods. Small preferences, and the Quran last-read position, stay in [Storage].
  *
  * All database work runs in order on one background thread. Writes return straight away;
  * reads wait for that thread, so they always see earlier writes and never touch the database
@@ -166,7 +169,7 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
         startDayKey?.let { storage.putString(Storage.Key.trackerStartDayKey, it) }
     }
 
-    /** Clears the tracker. Bookmarks, the Qada ledger and Haid & Nifas are kept. */
+    /** Clears the tracker. Bookmarks, Quran notes, the Qada ledger and Haid & Nifas are kept. */
     fun resetTracker() {
         write { database.trackerDao().resetTracker() }
         if (!isPersistent) return
@@ -195,6 +198,66 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
             }
         }
         dao.all().map { SurahBookmark(it.surahNumber, it.numberInSurah) }
+    }
+
+    // endregion
+
+    // region Quran notes
+
+    /** Every note, most recently edited first. */
+    fun quranNotes(): List<QuranNote> = read { database.quranNoteDao().all().map { it.toNote() } }
+
+    fun quranNotes(surahNumber: Int): List<QuranNote> = read {
+        database.quranNoteDao().inSurah(surahNumber).map { it.toNote() }
+    }
+
+    fun quranNote(surahNumber: Int, numberInSurah: Int): QuranNote? = read {
+        database.quranNoteDao().find(surahNumber, numberInSurah)?.toNote()
+    }
+
+    /**
+     * Writes the ayah's note, editing the one already there. Text that is empty once trimmed
+     * deletes the note instead. Returns the saved note.
+     */
+    fun saveQuranNote(
+        surahNumber: Int,
+        numberInSurah: Int,
+        text: String,
+        now: Long = System.currentTimeMillis(),
+    ): QuranNote? = read {
+        val dao = database.quranNoteDao()
+        val trimmed = text.trim()
+        var saved: StoredQuranNote? = null
+        database.runInTransaction {
+            val existing = dao.find(surahNumber, numberInSurah)
+            if (trimmed.isEmpty()) {
+                existing?.let { dao.delete(it.id) }
+            } else {
+                val row = existing?.copy(text = trimmed, updatedAt = now)
+                    ?: StoredQuranNote(UUID.randomUUID().toString(), surahNumber, numberInSurah, trimmed, now, now)
+                dao.upsert(row)
+                saved = row
+            }
+        }
+        saved?.toNote()
+    }
+
+    fun deleteQuranNote(id: String) = read { database.quranNoteDao().delete(id) }
+
+    private fun StoredQuranNote.toNote() = QuranNote(id, surahNumber, numberInSurah, text, createdAt, updatedAt)
+
+    // endregion
+
+    // region Quran last read
+    // Kept in preferences rather than the database: it changes on every scroll and is only ever one value.
+
+    fun quranLastRead(): QuranLastRead? = storage.getObject(Storage.Key.quranLastRead, QuranLastRead.serializer())
+
+    fun saveQuranLastRead(surahNumber: Int, numberInSurah: Int, now: Long = System.currentTimeMillis()) {
+        if (surahNumber <= 0 || numberInSurah <= 0) return
+        val current = quranLastRead()
+        if (current?.surahNumber == surahNumber && current.numberInSurah == numberInSurah) return
+        storage.putObject(Storage.Key.quranLastRead, QuranLastRead.serializer(), QuranLastRead(surahNumber, numberInSurah, now))
     }
 
     // endregion

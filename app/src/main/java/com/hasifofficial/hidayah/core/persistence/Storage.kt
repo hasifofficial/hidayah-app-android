@@ -33,6 +33,8 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         prayerExactAlarmDismissed,
         tasbihFreeCountVibrateInterval,
         haidMadhab,
+        quranLastRead,
+        quranShowNotes,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)

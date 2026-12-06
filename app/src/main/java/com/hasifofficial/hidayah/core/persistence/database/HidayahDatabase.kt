@@ -23,6 +23,7 @@ import androidx.room.Upsert
  *  2. Adds the Qada fasting ledger (qada_years, qada_fasts). New tables only, so the
  *     auto-migration carries every version 1 row over as it is.
  *  3. Adds Haid & Nifas (haid_periods). A new table only, carried over by an auto-migration.
+ *  4. Adds Quran notes (quran_notes). A new table only, carried over by an auto-migration.
  */
 
 @Entity(tableName = "tasks", indices = [Index("sortOrder")])
@@ -103,6 +104,20 @@ data class StoredHaidPeriod(
     /** Hijri years whose Qada offer she has answered, comma separated. */
     val qadaResolvedYears: String,
     val isGhuslAcknowledged: Boolean,
+)
+
+/** A note the reader wrote on one ayah; each ayah holds at most one. See `QuranNote`. */
+@Entity(
+    tableName = "quran_notes",
+    indices = [Index(value = ["surahNumber", "numberInSurah"], unique = true), Index("updatedAt")],
+)
+data class StoredQuranNote(
+    @PrimaryKey val id: String,
+    val surahNumber: Int,
+    val numberInSurah: Int,
+    val text: String,
+    val createdAt: Long,
+    val updatedAt: Long,
 )
 
 @Dao
@@ -247,23 +262,48 @@ interface HaidDao {
     fun delete(id: String)
 }
 
+/** Quran notes. Resetting the tracker never touches this table. */
+@Dao
+interface QuranNoteDao {
+    /** Most recently edited first. */
+    @Query("SELECT * FROM quran_notes ORDER BY updatedAt DESC")
+    fun all(): List<StoredQuranNote>
+
+    @Query("SELECT * FROM quran_notes WHERE surahNumber = :surahNumber")
+    fun inSurah(surahNumber: Int): List<StoredQuranNote>
+
+    @Query("SELECT * FROM quran_notes WHERE surahNumber = :surahNumber AND numberInSurah = :numberInSurah LIMIT 1")
+    fun find(surahNumber: Int, numberInSurah: Int): StoredQuranNote?
+
+    @Upsert
+    fun upsert(note: StoredQuranNote)
+
+    @Query("DELETE FROM quran_notes WHERE id = :id")
+    fun delete(id: String)
+}
+
 @Database(
     entities = [
         StoredTask::class, StoredCategory::class, StoredDay::class, StoredBookmark::class,
-        StoredQadaYear::class, StoredQadaFast::class, StoredHaidPeriod::class,
+        StoredQadaYear::class, StoredQadaFast::class, StoredHaidPeriod::class, StoredQuranNote::class,
     ],
     version = HidayahDatabase.VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
+    ],
 )
 abstract class HidayahDatabase : RoomDatabase() {
     abstract fun trackerDao(): TrackerDao
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun qadaDao(): QadaDao
     abstract fun haidDao(): HaidDao
+    abstract fun quranNoteDao(): QuranNoteDao
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val FILE_NAME = "hidayah.db"
     }
 }
