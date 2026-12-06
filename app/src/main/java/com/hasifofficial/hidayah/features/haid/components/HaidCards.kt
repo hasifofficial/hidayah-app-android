@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import com.hasifofficial.hidayah.features.explore.AppFeature
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -280,7 +281,8 @@ fun HaidQadaOfferCard(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(SymbolIcon.vector("moon.stars"), contentDescription = null, tint = colors.lightGreen, modifier = Modifier.size(18.dp))
+            // Qada Fasting's own illustration, so it's clear where the days go.
+            IllustrationImage(AppFeature.QADA.illustration, 32.dp)
             Text(stringResource(R.string.haid_qada_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.title)
         }
         Text(message, fontSize = 13.sp, lineHeight = 18.sp, color = colors.textGray)
