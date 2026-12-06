@@ -162,10 +162,11 @@ val AppFeature.flagKey: FeatureFlagKey
 
 /**
  * Whether the feature shows when the config doesn't set its flag (key missing or the wrong type, or
- * no config downloaded yet). Quran, Al-Mathurat, Haid & Nifas and the Istiqamah Tracker are on without the config.
+ * no config downloaded yet). Quran, Al-Mathurat and the Istiqamah Tracker are on without the config;
+ * Haid & Nifas stays hidden until the config turns it on.
  */
 val AppFeature.isEnabledByDefault: Boolean
     get() = when (this) {
-        AppFeature.QURAN, AppFeature.MATHURAT, AppFeature.TRACKER, AppFeature.HAID -> true
-        AppFeature.PRAYER, AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA -> false
+        AppFeature.QURAN, AppFeature.MATHURAT, AppFeature.TRACKER -> true
+        AppFeature.PRAYER, AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA, AppFeature.HAID -> false
     }

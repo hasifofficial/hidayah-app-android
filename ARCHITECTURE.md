@@ -240,7 +240,7 @@ widget/
 
 ## Haid & Nifas
 A woman logs haid (period) and nifas (postpartum bleeding) so that Ramadan days missed can be added to Qada Fasting, she is reminded of ghusl when one ends, she sees when a period falls outside her madhab's limits, and roughly when the next haid is due. An ibadah aid, not a health app: no symptoms or fertile windows. It follows the iOS app (`Core/Haid`, `Features/Haid`); keep the two in step, including `HaidRules`' table and the `haid_` strings.
-- **A regular feature.** Listed in Explore and can be pinned to Home, like the others. `isHaidTrackerEnabled` turns it off remotely (default on); turning it off keeps every period.
+- **A regular feature.** Listed in Explore and can be pinned to Home, like the others. `isHaidTrackerEnabled` turns it on remotely (default off, so it stays hidden until the config sets it); turning it off keeps every period.
 - **Discreet.** Not on widgets, no deep link, no notifications. Stored only in Room; never logged or sent to Crashlytics.
 - **Data.** `HaidPeriod`: kind, first day, last day (null while ongoing), the Ramadans whose Qada offer she answered, and whether the ghusl card was dismissed. "Bleeding came back" (`reopenLatest`) reopens the latest period while within the madhab maximum, so a stop and restart stays one period.
 - **Madhab.** Chosen in the first-time setup sheet (`Storage.Key.haidMadhab`, Shafi'i by default) and changed from the privacy line. It only decides which notices show; the app never decides a ruling.
