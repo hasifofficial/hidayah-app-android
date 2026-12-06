@@ -55,6 +55,8 @@ import com.hasifofficial.hidayah.features.qada.QadaYearEditorScreen
 import com.hasifofficial.hidayah.features.qibla.QiblaScreen
 import com.hasifofficial.hidayah.features.rakaat.RakaatScreen
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkListScreen
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteEditorScreen
+import com.hasifofficial.hidayah.features.quran.notes.QuranNoteListScreen
 import com.hasifofficial.hidayah.features.quran.detail.SurahDetailScreen
 import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurahNumbers
 import com.hasifofficial.hidayah.features.quran.list.SurahListScreen
@@ -251,6 +253,8 @@ private fun TabContent(tab: AppTab) {
                 SurahListScreen(
                     onSelectSurah = { number, title -> openSurah(number, title, null) },
                     onOpenBookmarks = { router.push(AppRoute.BookmarkList) },
+                    onOpenNotes = { router.push(AppRoute.QuranNoteList) },
+                    onOpenLastRead = { surah, title, ayah -> openSurah(surah, title, ayah) },
                     onOpenSettings = openSettings,
                     onBack = back,
                 )
@@ -321,6 +325,7 @@ private fun TabContent(tab: AppTab) {
                     title = key.title,
                     bookmarkedAyah = key.bookmarkedAyah,
                     onBack = back,
+                    onOpenNote = { surah, ayah, arabic -> router.push(AppRoute.QuranNoteEditor(surah, ayah, arabic)) },
                 )
             }
             entry<AppRoute.TrackerCalendar> {
@@ -333,6 +338,22 @@ private fun TabContent(tab: AppTab) {
             entry<AppRoute.TrackerDay> { key -> TrackerDayDetailScreen(dayKey = key.dayKey, onBack = back) }
             entry<AppRoute.TrackerAddTask> { key -> AddTaskScreen(onBack = backFrom(key)) }
             entry<AppRoute.TrackerAddCategory> { key -> AddCategoryScreen(onBack = backFrom(key)) }
+            entry<AppRoute.QuranNoteList> {
+                QuranNoteListScreen(
+                    onSelect = { surah, title, ayah -> openSurah(surah, title, ayah) },
+                    onEdit = { surah, ayah -> router.push(AppRoute.QuranNoteEditor(surah, ayah)) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.QuranNoteEditor> { key ->
+                QuranNoteEditorScreen(
+                    surahNumber = key.surahNumber,
+                    numberInSurah = key.numberInSurah,
+                    arabic = key.arabic,
+                    onBack = backFrom(key),
+                )
+            }
             entry<AppRoute.BookmarkList> {
                 BookmarkListScreen(
                     onSelect = { surah, title, ayah -> openSurah(surah, title, ayah) },

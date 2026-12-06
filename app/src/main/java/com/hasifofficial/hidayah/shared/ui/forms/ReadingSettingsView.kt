@@ -116,7 +116,7 @@ fun ReadingSettingsSheet(
 
 /**
  * The body of Reading Settings without any container: reading-mode card (optional), a live
- * preview ayah, and the Arabic size slider and translation switch. Text settings are dimmed
+ * preview ayah, and the Arabic size slider and the translation and notes switches. Text settings are dimmed
  * and disabled in Mushaf mode. Not scrollable by itself.
  */
 @Composable
@@ -133,10 +133,11 @@ fun ReadingSettingsContent(
         if (isMushaf) {
             Text(stringResource(R.string.quran_reading_mushaf_note), fontSize = 13.sp, color = colors.textGray)
         } else {
-            PreviewCard(preferences)
+            PreviewCard(preferences, showsNotes = showsReadingMode)
         }
 
-        TextSettingsCard(preferences, enabled = !isMushaf, modifier = Modifier.alpha(if (isMushaf) 0.4f else 1f))
+        // Notes belong to the Quran; Al-Mathurat leaves their switch off.
+        TextSettingsCard(preferences, enabled = !isMushaf, showsNotes = showsReadingMode, modifier = Modifier.alpha(if (isMushaf) 0.4f else 1f))
     }
 }
 
@@ -153,7 +154,7 @@ private fun Modifier.settingsCard(): Modifier {
 }
 
 @Composable
-private fun PreviewCard(preferences: ReadingPreferences) {
+private fun PreviewCard(preferences: ReadingPreferences, showsNotes: Boolean) {
     val colors = AppColors.current
     val fontSize by animateFloatAsState(preferences.arabicFontSize, tween(150), label = "previewFontSize")
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -188,6 +189,31 @@ private fun PreviewCard(preferences: ReadingPreferences) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
                 )
+            }
+            AnimatedVisibility(showsNotes && preferences.showNotes) {
+                // A sample of the note card the list reader shows under an ayah.
+                Row(
+                    Modifier
+                        .padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                        .fillMaxWidth()
+                        .background(colors.lightGreen.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Icon(
+                        SymbolIcon.vector("note.text"),
+                        contentDescription = null,
+                        tint = colors.lightGreen,
+                        modifier = Modifier.padding(top = 2.dp).size(15.dp),
+                    )
+                    Text(
+                        stringResource(R.string.quran_reading_preview_note),
+                        fontSize = 14.sp,
+                        color = colors.title,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
@@ -237,7 +263,12 @@ private fun ReadingModeCard(preferences: ReadingPreferences) {
 }
 
 @Composable
-private fun TextSettingsCard(preferences: ReadingPreferences, enabled: Boolean, modifier: Modifier = Modifier) {
+private fun TextSettingsCard(
+    preferences: ReadingPreferences,
+    enabled: Boolean,
+    showsNotes: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = AppColors.current
     Column(modifier.settingsCard()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -298,6 +329,46 @@ private fun TextSettingsCard(preferences: ReadingPreferences, enabled: Boolean, 
             )
             Switch(
                 checked = preferences.showTranslation,
+                onCheckedChange = null,
+                enabled = enabled,
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = colors.lightGreen,
+                    checkedThumbColor = Color.White,
+                    checkedBorderColor = colors.lightGreen,
+                ),
+            )
+        }
+        if (!showsNotes) return@Column
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.textGray.copy(alpha = 0.15f))
+        // Hides the note cards under each ayah. The note button stays, so notes can still be
+        // opened and written.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = preferences.showNotes,
+                    enabled = enabled,
+                    role = Role.Switch,
+                    onValueChange = { preferences.showNotes = it },
+                )
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                SymbolIcon.vector("note.text"),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                stringResource(R.string.quran_reading_show_notes),
+                fontSize = 14.sp,
+                color = colors.title,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = preferences.showNotes,
                 onCheckedChange = null,
                 enabled = enabled,
                 colors = SwitchDefaults.colors(

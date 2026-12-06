@@ -32,9 +32,19 @@ class MushafViewModel(
     var loadError by mutableStateOf<MushafLoadError?>(null)
         private set
 
-    /** The page on screen, kept in step with the pager. */
-    var scrolledPage by mutableStateOf<Int?>(null)
-        private set
+    private var scrolledPageState by mutableStateOf<Int?>(null)
+
+    /** The page on screen, kept in step with the pager. Turning to a page makes it the last-read position. */
+    var scrolledPage: Int?
+        get() = scrolledPageState
+        private set(value) {
+            val old = scrolledPageState
+            scrolledPageState = value
+            if (value != null && value != old) recordLastRead(value)
+        }
+
+    /** The ayahs holding a note, as surah to ayah numbers. */
+    private var notedAyahs by mutableStateOf<Set<Pair<Int, Int>>>(emptySet())
 
     /** Pages holding at least one bookmarked ayah. */
     var bookmarkedPages by mutableStateOf<Set<Int>>(emptySet())
@@ -81,6 +91,7 @@ class MushafViewModel(
                 loadError = null
                 scrolledPage = startPage
                 refreshBookmarks()
+                refreshNotes()
             }.onFailure {
                 loadError = (it as? MushafLoadException)?.error ?: MushafLoadError.CORRUPT
             }
@@ -126,6 +137,35 @@ class MushafViewModel(
 
     /** Bookmarked pages in reading order. */
     val sortedBookmarkedPages: List<Int> get() = bookmarkedPages.sorted()
+
+    // endregion
+
+    // region Last read and notes
+    // Like a page bookmark, a page note is written on the ayah the page stands for, so it shows
+    // under that ayah in List mode.
+
+    /** The ayah a page stands for: the one the reader opened on when it is on this page, otherwise the page's first ayah. */
+    fun readingPosition(page: Int): Pair<Int, Int>? {
+        val layout = layout ?: return null
+        val clamped = layout.clampedPage(page)
+        if (ayahNumber != null && ayahNumber > 0 && layout.page(surahNumber, ayahNumber) == clamped) {
+            return surahNumber to ayahNumber
+        }
+        val start = layout.pageStarts[clamped - 1]
+        return start.surah to start.ayah
+    }
+
+    private fun recordLastRead(page: Int) {
+        val (surah, ayah) = readingPosition(page) ?: return
+        store.saveQuranLastRead(surah, ayah)
+    }
+
+    /** Re-reads which ayahs hold notes, which the editor changes. */
+    fun refreshNotes() {
+        notedAyahs = store.quranNotes().map { it.surahNumber to it.numberInSurah }.toSet()
+    }
+
+    fun hasNote(page: Int): Boolean = readingPosition(page)?.let { it in notedAyahs } == true
 
     // endregion
 

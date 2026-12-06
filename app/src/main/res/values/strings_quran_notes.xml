@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quran notes and continue reading. Same keys and wording as the iOS app; keep the two in step. -->
+<resources>
+    <!-- Quran last read -->
+    <string name="quran_last_read_title">Continue reading</string>
+    <string name="quran_last_read_ayah_format">Ayah %1$d of %2$d</string>
+    <string name="quran_last_read_continue">Resume</string>
+    <string name="quran_last_read_hint">Opens the surah where you stopped</string>
+
+    <!-- Quran notes -->
+    <string name="quran_note_reference_format">%1$s · Ayah %2$d</string>
+    <string name="quran_note_add_title">Add Note</string>
+    <string name="quran_note_edit_title">Edit Note</string>
+    <string name="quran_note_editor_subtitle">Write a reflection, a reminder or anything you want to remember about this ayah.</string>
+    <string name="quran_note_editor_section_title">Your note</string>
+    <string name="quran_note_editor_placeholder">What does this ayah mean to you?</string>
+    <string name="quran_note_save_button">Save</string>
+    <string name="quran_note_delete_button">Delete Note</string>
+    <string name="quran_note_cancel_button">Cancel</string>
+    <string name="quran_note_delete_confirmation_title">Delete this note?</string>
+    <string name="quran_note_list_header_title">Notes</string>
+    <string name="quran_note_list_saved_title">My Notes</string>
+    <plurals name="quran_note_list_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <string name="quran_note_list_search_prompt">Search notes, surah or 18:10</string>
+    <string name="quran_note_list_empty_title">You have no notes</string>
+    <string name="quran_note_list_empty_subtitle">Tap the note icon on an ayah while reading to write one.</string>
+    <string name="quran_note_list_no_results_title">No results for “%1$s”</string>
+    <string name="quran_note_list_no_results_subtitle">Check the spelling or try a new search.</string>
+    <string name="surah_detail_add_note_ayah">Add note</string>
+    <string name="surah_detail_edit_note_ayah">Edit note</string>
+    <string name="surah_detail_note_accessibility">Your note: %1$s</string>
+    <string name="quran_mushaf_add_note">Add note to page</string>
+    <string name="quran_mushaf_edit_note">Edit page note</string>
+    <string name="search_note_section_title">Notes</string>
+</resources>

@@ -11,7 +11,7 @@
     <string name="push_notification_kahf_reminder_title">Al-Kahf Reminder</string>
     <string name="push_notification_kahf_reminder_body">Jumu\'ah Mubarakah. Have you read Al-Kahf today?</string>
     <string name="search_header_title">Search</string>
-    <string name="search_textfield_placeholder">Search surah or Mathurat</string>
+    <string name="search_textfield_placeholder">Search surah, notes or Mathurat</string>
     <string name="search_bookmarked_surah_section_title">Bookmark</string>
     <string name="search_surah_section_title">Surah</string>
     <string name="search_mathurat_section_title">Al-Mathurat</string>
@@ -192,6 +192,8 @@
     <string name="quran_reading_preview_title">Preview</string>
     <string name="quran_reading_arabic_size">Arabic Text Size</string>
     <string name="quran_reading_show_translation">Show Translation</string>
+    <string name="quran_reading_show_notes">Show Notes</string>
+    <string name="quran_reading_preview_note">A reminder to stay patient.</string>
     <string name="quran_reading_reset">Reset</string>
     <string name="quran_reading_done">Done</string>
     <string name="quran_reading_mode_title">Reading Mode</string>

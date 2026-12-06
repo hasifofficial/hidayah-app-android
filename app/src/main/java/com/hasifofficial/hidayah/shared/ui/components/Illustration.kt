@@ -61,6 +61,14 @@ object Illustration {
     @DrawableRes val taskEdit = R.drawable.illustration_task_edit
     @DrawableRes val categoryAdd = R.drawable.illustration_category_add
 
+    /**
+     * Quran notes: a green spiral notepad for the Notes list, with a plus or a pencil for the note
+     * editor's header.
+     */
+    @DrawableRes val note = R.drawable.illustration_note
+    @DrawableRes val noteAdd = R.drawable.illustration_note_add
+    @DrawableRes val noteEdit = R.drawable.illustration_note_edit
+
     /** The size of an illustration in an empty state. */
     val emptyStateSize: Dp = 96.dp
 }

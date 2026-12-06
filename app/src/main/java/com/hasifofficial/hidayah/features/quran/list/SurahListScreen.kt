@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,8 +42,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
+import com.hasifofficial.hidayah.features.quran.components.ContinueReadingCard
 import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurahNumbers
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahRow
 import com.hasifofficial.hidayah.features.quran.components.QuranEmptyState
@@ -63,7 +66,12 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SurahListScreen(
-    onSelectSurah: (surahNumber: Int, title: String?) -> Unit, onOpenBookmarks: () -> Unit, onOpenSettings: () -> Unit, onBack: () -> Unit,
+    onSelectSurah: (surahNumber: Int, title: String?) -> Unit,
+    onOpenBookmarks: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenLastRead: (surahNumber: Int, title: String?, ayah: Int) -> Unit,
+    onOpenSettings: () -> Unit,
+    onBack: () -> Unit,
 ) {
     val viewModel = rememberSurahListViewModel()
     val colors = AppColors.current
@@ -73,6 +81,12 @@ fun SurahListScreen(
     }
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
+
+    // The reader moves the last-read position along; re-read it each time the list shows again.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshLastRead()
+        onPauseOrDispose { }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -86,6 +100,9 @@ fun SurahListScreen(
                 actions = {
                     IconButton(onClick = onOpenBookmarks) {
                         Icon(SymbolIcon.vector("bookmark"), contentDescription = stringResource(R.string.bookmark_list_header_title))
+                    }
+                    IconButton(onClick = onOpenNotes) {
+                        Icon(SymbolIcon.vector("note.text"), contentDescription = stringResource(R.string.quran_note_list_header_title))
                     }
                     SettingsButton(onOpenSettings)
                 },
@@ -117,7 +134,15 @@ fun SurahListScreen(
                     onRefresh = viewModel::refresh,
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    SurahGrid(viewModel = viewModel, onSelect = select)
+                    SurahGrid(
+                        viewModel = viewModel,
+                        onSelect = select,
+                        onOpenLastRead = { lastRead ->
+                            lastRead.surah.number?.let {
+                                onOpenLastRead(it, lastRead.surah.englishName, lastRead.position.numberInSurah)
+                            }
+                        },
+                    )
                 }
             }
         }
@@ -125,9 +150,22 @@ fun SurahListScreen(
 }
 
 @Composable
-private fun SurahGrid(viewModel: SurahListViewModel, onSelect: (SurahListResponse, Int) -> Unit) {
+private fun SurahGrid(
+    viewModel: SurahListViewModel,
+    onSelect: (SurahListResponse, Int) -> Unit,
+    onOpenLastRead: (LastReadSurah) -> Unit,
+) {
     val surahs = viewModel.surahs
     val quickAccessNumbers = LocalQuickAccessSurahNumbers.current
+    val gridState = rememberLazyGridState()
+    // A lazy grid keeps the first visible item in place when one is inserted above it, so the
+    // Continue reading card would appear off screen. Bring it in when the list was at the top.
+    val hasLastRead = viewModel.lastRead != null
+    LaunchedEffect(hasLastRead) {
+        if (hasLastRead && gridState.firstVisibleItemIndex == 1 && gridState.firstVisibleItemScrollOffset == 0) {
+            gridState.scrollToItem(0)
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // One centred column on every screen size, like the other lists. The grid itself spans the
         // screen and centres the column with side padding, so Quick Access can scroll into that space.
@@ -135,9 +173,19 @@ private fun SurahGrid(viewModel: SurahListViewModel, onSelect: (SurahListRespons
         val side = columnSideSpace(maxWidth)
         LazyVerticalGrid(
             columns = GridCells.Fixed(1),
+            state = gridState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = side, end = side, top = 8.dp, bottom = 32.dp),
         ) {
+            viewModel.lastRead?.let { lastRead ->
+                item(key = "last-read", span = { GridItemSpan(maxLineSpan) }) {
+                    ContinueReadingCard(
+                        lastRead = lastRead,
+                        onClick = { onOpenLastRead(lastRead) },
+                        modifier = Modifier.loadAnimation().padding(bottom = 12.dp),
+                    )
+                }
+            }
             val quick = viewModel.quickAccessSurahs(quickAccessNumbers)
             if (quick.isNotEmpty()) {
                 item(key = "quick", span = { GridItemSpan(maxLineSpan) }) {

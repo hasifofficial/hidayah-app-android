@@ -42,7 +42,8 @@ data class FeatureAvailability(val disabled: Set<AppFeature> = emptySet()) {
 val AppRoute.feature: AppFeature?
     get() = when (this) {
         AppRoute.Home, AppRoute.Reading, AppRoute.TrackerList, AppRoute.Search, AppRoute.Explore -> null
-        AppRoute.QuranList, is AppRoute.SurahDetail, AppRoute.BookmarkList -> AppFeature.QURAN
+        AppRoute.QuranList, is AppRoute.SurahDetail, AppRoute.BookmarkList, AppRoute.QuranNoteList, is AppRoute.QuranNoteEditor,
+        -> AppFeature.QURAN
         AppRoute.Mathurat -> AppFeature.MATHURAT
         AppRoute.Tasbih -> AppFeature.TASBIH
         AppRoute.Qibla -> AppFeature.QIBLA

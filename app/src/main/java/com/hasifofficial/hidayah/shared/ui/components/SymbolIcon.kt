@@ -9,6 +9,9 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.StickyNote2
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
@@ -153,6 +156,10 @@ object SymbolIcon {
         "line.3.horizontal" -> Icons.Filled.DragHandle
         "envelope", "envelope.fill" -> Icons.Outlined.Email
         "square.and.pencil", "pencil" -> Icons.Outlined.Edit
+        // Quran notes
+        "note.text" -> Icons.AutoMirrored.Outlined.StickyNote2
+        "note.text.fill" -> Icons.AutoMirrored.Filled.StickyNote2
+        "note.text.badge.plus" -> Icons.AutoMirrored.Outlined.NoteAdd
         else -> Icons.Filled.Circle
     }
 }

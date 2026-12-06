@@ -54,6 +54,9 @@ sealed interface AppRoute {
     data object TrackerAddTask : AppRoute
     data object TrackerAddCategory : AppRoute
     data object BookmarkList : AppRoute
+    data object QuranNoteList : AppRoute
+    /** Write or edit the note on one ayah; [arabic] is shown above the note when known. */
+    data class QuranNoteEditor(val surahNumber: Int, val numberInSurah: Int, val arabic: String? = null) : AppRoute
 }
 
 /** Screens inside the Settings sheet. */

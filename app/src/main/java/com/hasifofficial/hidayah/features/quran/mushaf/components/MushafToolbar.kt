@@ -32,7 +32,7 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
- * The floating bar above the page: back, where you are, the navigator and reading settings. It
+ * The floating bar above the page: back, where you are, the navigator, the page's note and reading settings. It
  * stands in for the top app bar so the page has the screen to itself.
  */
 @Composable
@@ -43,6 +43,8 @@ fun MushafToolbar(
     onOpenNavigator: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    hasNote: Boolean = false,
+    onOpenNote: (() -> Unit)? = null,
 ) {
     val colors = AppColors.current
     val navigatorHint = stringResource(R.string.quran_mushaf_navigator_hint)
@@ -83,6 +85,13 @@ fun MushafToolbar(
                 )
             }
             ToolbarIcon("rectangle.split.3x1", stringResource(R.string.quran_mushaf_navigator_title), onOpenNavigator)
+            if (onOpenNote != null) {
+                ToolbarIcon(
+                    if (hasNote) "note.text.fill" else "note.text.badge.plus",
+                    stringResource(if (hasNote) R.string.quran_mushaf_edit_note else R.string.quran_mushaf_add_note),
+                    onOpenNote,
+                )
+            }
             ToolbarIcon("textformat.size", stringResource(R.string.quran_reading_settings_title), onOpenSettings)
         }
     }
