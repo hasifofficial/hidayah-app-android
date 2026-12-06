@@ -191,6 +191,12 @@ class HaidViewModel(
 
     val showsGhuslReminder: Boolean get() = manager.ghuslReminderPeriod != null
 
+    /** The line above the ghusl reminder: which period has just ended. */
+    val ghuslReason: String?
+        get() = manager.ghuslReminderPeriod?.let {
+            string(if (it.kind == BleedingKind.NIFAS) R.string.haid_ghusl_reason_nifas else R.string.haid_ghusl_reason_haid)
+        }
+
     fun acknowledgeGhusl() = manager.acknowledgeGhusl()
 
     // endregion

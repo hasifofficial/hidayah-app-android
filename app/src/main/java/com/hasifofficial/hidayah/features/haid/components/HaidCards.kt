@@ -11,6 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -163,34 +170,94 @@ fun HaidNoteCard(icon: String, text: String, tint: Color = AppColors.current.tex
 
 /** Shown once a period ends, until she taps Done. */
 @Composable
-fun HaidGhuslCard(onDone: () -> Unit) {
+fun HaidGhuslCard(reason: String?, onDone: () -> Unit) {
     val colors = AppColors.current
-    Row(
+    val green = HaidPalette.ghuslGreen
+    val shape = RoundedCornerShape(22.dp)
+    var showsInfo by rememberSaveable { mutableStateOf(false) }
+
+    Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(HaidPalette.ghuslTeal.copy(alpha = 0.10f))
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Top,
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(green.copy(alpha = 0.16f), green.copy(alpha = 0.05f))))
+            .border(1.dp, green.copy(alpha = 0.14f), shape),
     ) {
-        IllustrationImage(Illustration.ghusl, 46.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.haid_ghusl_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.title)
-            Text(stringResource(R.string.haid_ghusl_message), fontSize = 13.sp, lineHeight = 18.sp, color = colors.textGray)
-            Text(
-                stringResource(R.string.haid_ghusl_done),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = HaidPalette.ghuslTeal,
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(6.dp))
+        // A faint drop in the corner, so the card doesn't feel flat.
+        Icon(
+            SymbolIcon.vector("drop.fill"),
+            contentDescription = null,
+            tint = green.copy(alpha = 0.07f),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 10.dp, y = (-8).dp)
+                .size(84.dp)
+                .rotate(18f),
+        )
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(70.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier
+                            .size(84.dp)
+                            .blur(16.dp, BlurredEdgeTreatment.Unbounded)
+                            .background(green.copy(alpha = 0.22f), CircleShape),
+                    )
+                    Box(
+                        Modifier
+                            .size(62.dp)
+                            .blur(4.dp, BlurredEdgeTreatment.Unbounded)
+                            .background(Color.White.copy(alpha = 0.55f), CircleShape),
+                    )
+                    IllustrationImage(Illustration.ghusl, 58.dp)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    reason?.let {
+                        Text(
+                            it,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = green,
+                            modifier = Modifier
+                                .padding(bottom = 2.dp)
+                                .background(green.copy(alpha = 0.12f), CircleShape)
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.haid_ghusl_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.title)
+                        val infoLabel = stringResource(R.string.haid_ghusl_info_title)
+                        Box(
+                            Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .clickable(role = Role.Button) { showsInfo = true }
+                                .semantics { contentDescription = infoLabel },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(SymbolIcon.vector("info.circle"), contentDescription = null, tint = green, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    Text(stringResource(R.string.haid_ghusl_message), fontSize = 13.sp, lineHeight = 18.sp, color = colors.textGray)
+                }
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(green)
                     .clickable(role = Role.Button, onClick = onDone)
-                    .padding(vertical = 4.dp),
-            )
+                    .padding(vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(SymbolIcon.vector("checkmark"), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.haid_ghusl_done), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            }
         }
     }
+
+    if (showsInfo) HaidGhuslInfoSheet(onDismiss = { showsInfo = false })
 }
 
 /** Offers to add the Ramadan days in a period to Qada Fasting. The number can be changed first. */

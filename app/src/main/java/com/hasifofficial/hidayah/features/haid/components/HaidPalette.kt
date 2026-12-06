@@ -24,9 +24,10 @@ object HaidPalette {
         @Composable
         get() = rose.copy(alpha = 0.12f)
 
-    val ghuslTeal: Color
+    /** Ghusl uses the app's theme green, so it reads as purity rather than as part of the rose haid tones. */
+    val ghuslGreen: Color
         @Composable
-        get() = if (AppColors.current.isDark) Color(0.62f, 0.88f, 0.80f) else Color(0.06f, 0.43f, 0.34f)
+        get() = AppColors.current.lightGreen
 
     @Composable
     fun color(kind: BleedingKind): Color = if (kind == BleedingKind.NIFAS) nifas else rose

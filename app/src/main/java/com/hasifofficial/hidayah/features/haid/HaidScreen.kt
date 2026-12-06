@@ -124,7 +124,7 @@ fun HaidScreen(
                         HaidNoteCard(icon = "exclamationmark.circle", text = notice, tint = TrackerColors.orange)
                     }
 
-                    if (viewModel.showsGhuslReminder) HaidGhuslCard(onDone = viewModel::acknowledgeGhusl)
+                    if (viewModel.showsGhuslReminder) HaidGhuslCard(reason = viewModel.ghuslReason, onDone = viewModel::acknowledgeGhusl)
 
                     viewModel.qadaOffers.forEach { offer ->
                         HaidQadaOfferCard(
