@@ -120,6 +120,8 @@ Examples:
 - In focus mode, `RakaatViewModel` decides when the counting screen fades to black (3 s after starting, 8 s after a touch) and `RakaatScreen` draws it: the chrome fades out around the count, the display dims and the system bars hide, and all of it is undone when it wakes or the screen closes. The phone lies face up on the mat, so it plays no haptics for rakaat or tashahhud.
 - Focus mode is one setting (`Storage.Key.rakaatFocusScreen`) with two switches: on the Rakaat setup screen and under Rakaat Counter in Settings. `SettingsViewModel` writes it to `Storage`, and `RakaatViewModel` listens for that preference changing, so a change in Settings shows at once on a counter screen open behind it.
 - `SurahDetailScreen` switches between the list reader and `MushafScreen` based on `ReadingPreferences.readingMode`.
+- Both readers record where the reader stopped: the list reader the ayah at the top of the screen, the Mushaf the ayah each page stands for (the opened ayah, else the page's first). The Quran list shows it in `ContinueReadingCard`.
+- Notes: each ayah can hold one note, written in `QuranNoteEditorScreen` (the `QuranNoteEditor` route, pushed from the list reader's note button, the Mushaf toolbar or the Notes list). A Mushaf page note goes on the ayah the page stands for, so it shows under that ayah in List mode. `QuranNoteListScreen` lists and searches them (text, surah, or a reference such as `18:10`, via `QuranNoteItem.matches`), and Search has a Notes section. Screens that show notes re-read them on resume.
 - `MushafScreen` hides the rail or drawer on wide screens. Its spreads turn like a book in `MushafBookPager`, which records each page in a graphics layer; `MushafPageCurl` draws those layers in strips around a cylinder. With TalkBack or animations off, spreads slide in `MushafSpreadPager` instead.
 
 ## Shared
@@ -142,7 +144,7 @@ shared/
 - `HidayahTheme` provides the Material 3 colour scheme and `AppColors` (the brand palette: `lightGreen`, `appBackground`, `backgroundGray`, `sheetBackground`, `title`, `textGray`, `placeholderGray`, `mushafGold`) in light and dark.
 - `AppFonts` holds the bundled Amiri, Kitab, Uthmanic Douri and surah-name fonts. `AppFonts.surahNameLigature(n)` gives the text the surah-name font draws as calligraphy.
 - `SymbolIcon` maps the icon names used across the app (and saved for custom tracker categories) to Material icons. Add a mapping there rather than using `Icons.*` directly for named icons.
-- `ReadingPreferences` holds the reader settings (Arabic font size, translation, reading mode, Mushaf spread and scrolling) as Compose state backed by `Storage`.
+- `ReadingPreferences` holds the reader settings (Arabic font size, translation, notes under ayahs, reading mode, Mushaf spread and scrolling) as Compose state backed by `Storage`.
 - `QuranEditions` reads and saves the selected recitation and translation; use it rather than raw `Storage` keys.
 - Background: Home and Tasbih use `AppGradientBackground`; other screens use the plain `appBackground`.
 - Title bars: tab roots use `AppTopBar(large = true)` (bold, collapses on scroll); pushed screens use the small centred bar (semibold).
@@ -162,9 +164,9 @@ Every screen must work from 360dp phones to large tablets, in portrait and lands
 
 ## Persistence
 
-- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in seven tables: `tasks`, `categories`, `days`, `bookmarks`, the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration), and Haid & Nifas in `haid_periods` (version 3, also an auto-migration). Resetting the tracker leaves bookmarks, the Qada ledger and Haid & Nifas alone.
+- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in eight tables: `tasks`, `categories`, `days`, `bookmarks`, the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration), Haid & Nifas in `haid_periods` (version 3, also an auto-migration), and Quran notes in `quran_notes` (version 4, also an auto-migration; one note per ayah, blank text deletes it). Resetting the tracker leaves bookmarks, Quran notes, the Qada ledger and Haid & Nifas alone.
 - `days` keeps each day's counts in columns and the full `TrackerDayRecord` (with task snapshots) as JSON in `payload`. Startup loads only the counts.
-- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts. The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version.
+- **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts, and the Quran last-read ayah (`Storage.Key.quranLastRead`, written by `HidayahStore.saveQuranLastRead` as the reader scrolls or turns pages). The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version.
 - `HidayahStore` runs all database work in order on one background thread. Reads wait for it and writes are queued, so a read always sees earlier writes and the database is never touched on the main thread. Room keeps its own internal executors; do not pass the store's executor to Room (that deadlocks).
 - No automatic destructive reset is allowed. Clearing tracker data requires an explicit user action in Tracker Settings.
 
