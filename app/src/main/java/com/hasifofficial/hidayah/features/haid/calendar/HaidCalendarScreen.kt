@@ -66,6 +66,7 @@ import com.hasifofficial.hidayah.features.haid.components.HaidFormError
 import com.hasifofficial.hidayah.features.haid.components.HaidHistoryRow
 import com.hasifofficial.hidayah.features.haid.components.HaidOutlineButton
 import com.hasifofficial.hidayah.features.haid.components.HaidPalette
+import com.hasifofficial.hidayah.features.haid.components.HaidSection
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
@@ -339,21 +340,13 @@ private fun LegendItem(title: String, swatchSize: Dp = 11.dp, swatch: @Composabl
 private fun MonthList(viewModel: HaidCalendarViewModel, onEdit: (UUID) -> Unit) {
     val colors = AppColors.current
     val periods = viewModel.monthPeriods
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.backgroundGray)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    // Title above the card, like History and Qada Fasting's sections.
+    HaidSection(
+        title = stringResource(R.string.haid_calendar_this_month),
+        cornerRadius = 20,
+        contentSpacing = 8.dp,
+        titleTopPadding = 4.dp,
     ) {
-        Text(
-            stringResource(R.string.haid_calendar_this_month),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = colors.title,
-            modifier = Modifier.semantics { heading() },
-        )
         if (periods.isEmpty()) {
             Text(stringResource(R.string.haid_calendar_month_empty), fontSize = 13.sp, color = colors.textGray)
         }

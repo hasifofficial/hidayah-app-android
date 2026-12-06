@@ -44,6 +44,7 @@ import com.hasifofficial.hidayah.features.haid.components.HaidGhuslCard
 import com.hasifofficial.hidayah.features.haid.components.HaidHistoryRow
 import com.hasifofficial.hidayah.features.haid.components.HaidNoteCard
 import com.hasifofficial.hidayah.features.haid.components.HaidQadaOfferCard
+import com.hasifofficial.hidayah.features.haid.components.HaidSection
 import com.hasifofficial.hidayah.features.haid.components.HaidSetupSheet
 import com.hasifofficial.hidayah.features.haid.components.HaidStatusCard
 import com.hasifofficial.hidayah.features.tracker.components.TrackerColors
@@ -203,21 +204,13 @@ private fun HistorySection(viewModel: HaidViewModel, onEdit: (UUID) -> Unit) {
     val rows = viewModel.history
     if (rows.isEmpty()) return
     val colors = AppColors.current
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.backgroundGray)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+    // Title above the card, like Qada Fasting's section titles.
+    HaidSection(
+        title = stringResource(R.string.haid_history_section),
+        cornerRadius = 20,
+        contentSpacing = 4.dp,
+        titleTopPadding = 4.dp,
     ) {
-        Text(
-            stringResource(R.string.haid_history_section),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = colors.title,
-            modifier = Modifier.semantics { heading() },
-        )
         rows.forEachIndexed { index, row ->
             HaidHistoryRow(row) { onEdit(row.id) }
             if (index != rows.lastIndex) HorizontalDivider(color = colors.textGray.copy(alpha = 0.15f))

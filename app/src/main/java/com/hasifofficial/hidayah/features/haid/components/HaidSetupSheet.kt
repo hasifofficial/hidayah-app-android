@@ -40,7 +40,6 @@ import com.hasifofficial.hidayah.features.haid.HaidViewModel
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.forms.AppFormCard
 import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -88,7 +87,7 @@ fun HaidSetupSheet(
             IllustrationImage(Illustration.haid, 110.dp, Modifier.align(Alignment.CenterHorizontally))
             Text(stringResource(R.string.haid_setup_message), fontSize = 15.sp, lineHeight = 21.sp, color = colors.title)
 
-            AppFormCard(title = stringResource(R.string.haid_setup_madhab_section)) {
+            HaidFormSection(title = stringResource(R.string.haid_setup_madhab_section)) {
                 Column(Modifier.selectableGroup()) {
                     Madhab.entries.forEachIndexed { index, option ->
                         val isSelected = option == madhab

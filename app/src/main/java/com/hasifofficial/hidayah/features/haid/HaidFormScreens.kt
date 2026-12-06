@@ -45,12 +45,12 @@ import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.haid.BleedingKind
 import com.hasifofficial.hidayah.core.models.haid.HaidPeriod
 import com.hasifofficial.hidayah.features.haid.components.HaidFormError
+import com.hasifofficial.hidayah.features.haid.components.HaidFormSection
 import com.hasifofficial.hidayah.features.haid.components.HaidNoteCard
 import com.hasifofficial.hidayah.features.haid.components.HaidPalette
 import com.hasifofficial.hidayah.features.tracker.components.TrackerColors
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.forms.AppFormCard
 import com.hasifofficial.hidayah.shared.ui.forms.AppFormScreen
 import com.hasifofficial.hidayah.shared.ui.forms.AppPrimaryButton
 import com.hasifofficial.hidayah.shared.ui.forms.SegmentedPicker
@@ -88,14 +88,14 @@ fun HaidStartScreen(initialKind: BleedingKind, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     AppFormScreen(title = stringResource(R.string.haid_start_title), onBack = onBack) {
-        AppFormCard(title = stringResource(R.string.haid_kind_section)) {
+        HaidFormSection(title = stringResource(R.string.haid_kind_section)) {
             KindPicker(kind) { kind = it }
             if (kind == BleedingKind.NIFAS) {
                 Text(stringResource(R.string.haid_nifas_miscarriage_note), fontSize = 12.sp, lineHeight = 16.sp, color = colors.textGray)
             }
         }
 
-        AppFormCard(
+        HaidFormSection(
             title = stringResource(if (kind == BleedingKind.NIFAS) R.string.haid_start_birth_section else R.string.haid_start_date_section),
         ) {
             InlineDatePicker(selected = date, min = null, max = today) {
@@ -133,7 +133,7 @@ fun HaidEndScreen(onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     AppFormScreen(title = stringResource(R.string.haid_end_title), onBack = onBack) {
-        AppFormCard(title = stringResource(R.string.haid_end_date_section)) {
+        HaidFormSection(title = stringResource(R.string.haid_end_date_section)) {
             InlineDatePicker(selected = date, min = start, max = today) {
                 date = it
                 error = null
@@ -192,14 +192,14 @@ fun HaidEditorScreen(periodId: String?, startDate: LocalDate?, onBack: () -> Uni
         title = stringResource(if (original == null) R.string.haid_editor_add_title else R.string.haid_editor_edit_title),
         onBack = onBack,
     ) {
-        AppFormCard(title = stringResource(R.string.haid_kind_section)) {
+        HaidFormSection(title = stringResource(R.string.haid_kind_section)) {
             KindPicker(kind) {
                 kind = it
                 error = null
             }
         }
 
-        AppFormCard(title = stringResource(R.string.haid_editor_dates_section)) {
+        HaidFormSection(title = stringResource(R.string.haid_editor_dates_section)) {
             DateField(
                 label = stringResource(R.string.haid_editor_start),
                 date = start,
