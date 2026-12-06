@@ -38,6 +38,8 @@ class HaidViewModel(
     val manager: HaidManager,
     private val context: Context,
     private val locale: () -> Locale = Locale::getDefault,
+    /** Whether Qada Fasting is shown. The offers are hidden while it isn't, so days never go to a screen she can't open. */
+    private val isQadaAvailable: () -> Boolean = { true },
 ) : ViewModel() {
     /** The card at the top: what is happening now. */
     data class Status(
@@ -203,7 +205,7 @@ class HaidViewModel(
 
     // region Qada
 
-    val qadaOffers: List<HaidQadaOffer> get() = manager.qadaOffers
+    val qadaOffers: List<HaidQadaOffer> get() = if (isQadaAvailable()) manager.qadaOffers else emptyList()
 
     fun qadaDays(offer: HaidQadaOffer): Int = qadaDayChoices[offer.id] ?: offer.days
 

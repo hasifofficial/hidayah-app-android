@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.core.models.haid.BleedingKind
 import com.hasifofficial.hidayah.features.haid.components.HaidEstimateCardView
 import com.hasifofficial.hidayah.features.haid.components.HaidGhuslCard
@@ -75,7 +76,13 @@ fun HaidScreen(
     onBack: () -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val viewModel = viewModel { HaidViewModel(container.haidManager, container.context.applicationContext) }
+    val viewModel = viewModel {
+        HaidViewModel(
+            container.haidManager,
+            container.context.applicationContext,
+            isQadaAvailable = { container.featureFlags.isEnabled(AppFeature.QADA) },
+        )
+    }
     val colors = AppColors.current
     val view = LocalView.current
 
