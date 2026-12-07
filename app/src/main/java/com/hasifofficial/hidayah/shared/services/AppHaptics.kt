@@ -1,5 +1,11 @@
 package com.hasifofficial.hidayah.shared.services
 
+import android.content.Context
+import android.os.Build
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
 import android.view.View
 
@@ -22,7 +28,33 @@ object AppHaptics {
 
     fun success(view: View) {
         view.performHapticFeedback(
-            if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS,
+            if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS,
         )
     }
+
+    /**
+     * A full vibration, longer and stronger than any haptic. Tagged as touch
+     * feedback so it follows the phone's own vibration setting.
+     */
+    fun vibrate(view: View) {
+        val vibrator = vibrator(view.context) ?: return
+        if (!vibrator.hasVibrator()) return
+        val effect = VibrationEffect.createOneShot(VIBRATE_MILLIS, VibrationEffect.DEFAULT_AMPLITUDE)
+        if (Build.VERSION.SDK_INT >= 33) {
+            vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+        } else {
+            vibrator.vibrate(effect)
+        }
+    }
+
+    /** About as long as the iPhone's system vibration. */
+    private const val VIBRATE_MILLIS = 400L
+
+    private fun vibrator(context: Context): Vibrator? =
+        if (Build.VERSION.SDK_INT >= 31) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(Vibrator::class.java)
+        }
 }

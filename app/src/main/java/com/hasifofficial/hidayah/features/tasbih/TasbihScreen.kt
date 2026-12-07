@@ -162,6 +162,7 @@ private fun play(view: View, haptic: TasbihHaptic?) {
         TasbihHaptic.TAP -> AppHaptics.tap(view)
         TasbihHaptic.SELECTION -> AppHaptics.selection(view)
         TasbihHaptic.SUCCESS -> AppHaptics.success(view)
+        TasbihHaptic.VIBRATE -> AppHaptics.vibrate(view)
         null -> Unit
     }
 }
