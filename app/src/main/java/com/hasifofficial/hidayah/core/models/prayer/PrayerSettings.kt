@@ -155,6 +155,12 @@ data class PrayerSettings(
     val reminderMinutes: Int = 0,
     val azanSound: AzanSound = AzanSound.SYSTEM,
     val messageTone: PrayerMessageTone = PrayerMessageTone.SIMPLE,
+    /**
+     * Whether the user has been through the prayer times setup (notifications, azan, wording and
+     * which sunnah times show). Settings saved before the setup existed don't have it, so people
+     * who update see the setup once too, with their choices already picked.
+     */
+    val hasCompletedSetup: Boolean = false,
 ) {
     fun adjustment(prayer: Prayer): Int = adjustments[prayer] ?: 0
 

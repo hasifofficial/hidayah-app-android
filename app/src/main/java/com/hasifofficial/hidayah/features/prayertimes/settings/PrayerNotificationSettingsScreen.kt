@@ -1,8 +1,6 @@
 package com.hasifofficial.hidayah.features.prayertimes.settings
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,13 +26,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +38,8 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.prayer.AzanSound
 import com.hasifofficial.hidayah.core.models.prayer.Prayer
 import com.hasifofficial.hidayah.features.prayertimes.PrayerSystemSettings
+import com.hasifofficial.hidayah.features.prayertimes.components.PrayerMessagePreview
+import com.hasifofficial.hidayah.features.prayertimes.components.icon
 import com.hasifofficial.hidayah.features.prayertimes.rememberCanScheduleExact
 import com.hasifofficial.hidayah.features.prayertimes.rememberOnResume
 import com.hasifofficial.hidayah.shared.ui.components.SettingsActionRow
@@ -145,33 +142,11 @@ private fun PrayerRow(viewModel: PrayerSettingsViewModel, prayer: Prayer) {
     PrayerToggleRow(prayer, checked = viewModel.settings.notifies(prayer), onCheckedChange = { viewModel.setNotifies(prayer, it) })
 }
 
-/** The next notification in the chosen tone, drawn like one. */
+/** The next notification in the chosen tone. */
 @Composable
 private fun MessagePreview(viewModel: PrayerSettingsViewModel) {
-    val colors = AppColors.current
     val (title, body) = viewModel.messagePreview()
-    val shape = RoundedCornerShape(18.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clip(shape)
-            .background(colors.backgroundGray)
-            .border(1.dp, colors.lightGreen.copy(alpha = 0.14f), shape)
-            .semantics(mergeDescendants = true) { }
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Image(
-            painterResource(R.drawable.hidayah_logo),
-            contentDescription = null,
-            modifier = Modifier.size(38.dp).background(Color.White, RoundedCornerShape(9.dp)).padding(4.dp),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.title)
-            Text(body, fontSize = 13.sp, lineHeight = 18.sp, color = colors.title.copy(alpha = 0.85f))
-        }
-    }
+    PrayerMessagePreview(title, body, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
 }
 
 @Composable
@@ -187,12 +162,7 @@ private fun AzanRow(sound: AzanSound, isSelected: Boolean, onClick: () -> Unit) 
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val icon = when (sound) {
-            AzanSound.SYSTEM -> "iphone.radiowaves.left.and.right"
-            AzanSound.SILENT -> "speaker.slash"
-            else -> "speaker.wave.2"
-        }
-        SettingsRowIcon(icon, tint)
+        SettingsRowIcon(sound.icon, tint)
         Text(stringResource(sound.titleRes), fontSize = 14.sp, color = tint, modifier = Modifier.weight(1f))
         if (sound.isAvailable) {
             Icon(
