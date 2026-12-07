@@ -47,6 +47,7 @@ import com.hasifofficial.hidayah.core.prayer.PrayerTimeText
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.prayertimes.components.PrayerHeroCard
 import com.hasifofficial.hidayah.features.prayertimes.components.PrayerTimeRow
+import com.hasifofficial.hidayah.features.prayertimes.setup.PrayerSetupDialog
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
@@ -120,6 +121,9 @@ fun PrayerTimesScreen(onChoosePlace: () -> Unit, onOpenSettings: () -> Unit, onB
             }
         }
     }
+
+    // Closes by itself once the last step is passed.
+    if (viewModel.needsSetup) PrayerSetupDialog()
 }
 
 // region Times

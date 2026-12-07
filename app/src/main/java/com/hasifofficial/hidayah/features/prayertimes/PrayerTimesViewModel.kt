@@ -59,6 +59,12 @@ class PrayerTimesViewModel(
             }
         }
 
+    /**
+     * Whether the setup (notifications, azan, wording and sunnah times) shows over the screen:
+     * until it is done, and once to people who set up a place before it existed.
+     */
+    val needsSetup: Boolean get() = !manager.settings.hasCompletedSetup
+
     @get:StringRes
     val problemRes: Int? get() = manager.problem?.let(PrayerTimesFormatter::problem)
 
