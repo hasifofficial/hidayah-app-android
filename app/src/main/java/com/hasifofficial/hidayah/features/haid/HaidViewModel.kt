@@ -57,9 +57,17 @@ class HaidViewModel(
         /** The window, or null when there's no estimate yet. */
         val headline: String?,
         val countdown: String?,
-        val detail: String,
+        /** Why there is no estimate yet. Null once there is one: the stats card shows what it comes from. */
+        val detail: String?,
         val mayFallInRamadan: Boolean,
+        /** Whether the window has passed with no haid logged. */
+        val isLate: Boolean = false,
     )
+
+    /** Her cycle in numbers. */
+    data class StatsCard(val tiles: List<Tile>, val footnote: String) {
+        data class Tile(val label: String, val value: String)
+    }
 
     data class HistoryRow(
         val id: UUID,
@@ -261,21 +269,53 @@ class HaidViewModel(
                         title = title,
                         headline = "${shortDateText(estimate.windowStart)} – ${shortDateText(estimate.windowEnd)}",
                         countdown = countdownText(estimate),
-                        detail = string(R.string.haid_estimate_basis, estimate.cyclesUsed + 1, estimate.cycleLength, estimate.periodLength),
+                        detail = null,
                         mayFallInRamadan = windowTouchesRamadan(estimate),
+                        isLate = estimate.daysLate > 0,
                     )
                 }
             }
         }
 
+    /** Averages and range of her cycles. Hidden until a full cycle is logged. */
+    val statsCard: StatsCard?
+        get() {
+            val stats = manager.cycleStats ?: return null
+            val tiles = buildList {
+                add(StatsCard.Tile(string(R.string.haid_stats_cycle_length), daysText(stats.cycleLength)))
+                add(StatsCard.Tile(string(R.string.haid_stats_period_length), daysText(stats.periodLength)))
+                // A range and regularity need at least two cycles to compare.
+                if (stats.cyclesUsed >= 2) {
+                    add(StatsCard.Tile(string(R.string.haid_stats_range), string(R.string.haid_stats_range_value, stats.shortestCycle, stats.longestCycle)))
+                    add(
+                        StatsCard.Tile(
+                            string(R.string.haid_stats_regularity),
+                            string(if (stats.isIrregular) R.string.haid_stats_irregular else R.string.haid_stats_regular),
+                        ),
+                    )
+                }
+            }
+            val footnote = if (stats.cyclesUsed == 1) {
+                string(R.string.haid_stats_footnote_one)
+            } else {
+                string(R.string.haid_stats_footnote, stats.cyclesUsed)
+            }
+            return StatsCard(tiles, footnote)
+        }
+
     private fun countdownText(estimate: HaidEstimate): String {
+        if (estimate.daysLate > 0) {
+            return if (estimate.daysLate == 1) {
+                string(R.string.haid_estimate_late_one)
+            } else {
+                string(R.string.haid_estimate_late, estimate.daysLate)
+            }
+        }
         val toStart = ChronoUnit.DAYS.between(today, estimate.windowStart)
-        val toEnd = ChronoUnit.DAYS.between(today, estimate.windowEnd)
         return when {
             toStart > 1 -> string(R.string.haid_estimate_in_days, toStart.toInt())
             toStart == 1L -> string(R.string.haid_estimate_tomorrow)
-            toEnd >= 0 -> string(R.string.haid_estimate_now)
-            else -> string(R.string.haid_estimate_passed)
+            else -> string(R.string.haid_estimate_now)
         }
     }
 

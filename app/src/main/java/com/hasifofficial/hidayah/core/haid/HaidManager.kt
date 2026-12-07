@@ -106,6 +106,9 @@ class HaidManager(
 
     val estimate: HaidEstimateState get() = HaidEstimator.estimate(periods, rules, today)
 
+    /** Her cycle in numbers, or null until a full cycle is logged. */
+    val cycleStats: HaidCycleStats? get() = HaidEstimator.cycleStats(periods)
+
     // endregion
 
     // region Logging
