@@ -127,6 +127,8 @@ object SymbolIcon {
         "plus.forwardslash.minus" -> Icons.Outlined.Exposure
         "iphone.radiowaves.left.and.right" -> Icons.Outlined.Vibration
         "iphone.slash" -> Icons.Outlined.MobileOff
+        "wave.3.up" -> Icons.Filled.Sensors
+        "hourglass" -> Icons.Filled.HourglassBottom
         "speaker.slash" -> Icons.AutoMirrored.Filled.VolumeOff
         "speaker.wave.2" -> Icons.AutoMirrored.Filled.VolumeUp
         // Rakaat

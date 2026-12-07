@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rakaat counter: the prayer mat from above, with the phone face up between the hands and its top edge at the forehead spot. Converted from the iOS app's IllustrationRakaatPlacement.svg. -->
+<!-- Rakaat counter: the prayer mat from above, with the phone face up between the hands and its top edge just below the forehead spot. Converted from the iOS app's IllustrationRakaatPlacement.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="200dp"
@@ -110,18 +110,18 @@
             android:fillColor="#FFFFFFFF"
             android:fillAlpha="0.28" />
     </group>
-    <group android:pivotX="100" android:pivotY="61" android:scaleY="0.5">
+    <group android:pivotX="100" android:pivotY="70" android:scaleY="0.5">
         <path
-            android:pathData="M91,61 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 Z">
+            android:pathData="M91,70 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 Z">
             <aapt:attr name="android:fillColor">
-              <gradient android:type="radial" android:centerX="100" android:centerY="61" android:gradientRadius="9">
+              <gradient android:type="radial" android:centerX="100" android:centerY="70" android:gradientRadius="9">
                 <item android:offset="0" android:color="#E6FFFFFF"/>
                 <item android:offset="1" android:color="#00FFFFFF"/>
               </gradient>
             </aapt:attr>
         </path>
     </group>
-    <group android:translateX="100" android:translateY="78">
+    <group android:translateX="100" android:translateY="88">
         <path
             android:pathData="M-5,-17 h10 a4,4 0 0 1 4,4 v26 a4,4 0 0 1 -4,4 h-10 a4,4 0 0 1 -4,-4 v-26 a4,4 0 0 1 4,-4 Z">
             <aapt:attr name="android:fillColor">

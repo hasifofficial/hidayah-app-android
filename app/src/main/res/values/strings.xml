@@ -376,7 +376,7 @@
     <string name="rakaat_count_format">%1$d rakaat</string>
     <string name="rakaat_count_of_format">of %1$d</string>
     <string name="rakaat_how_picture_place">Place it between your hands</string>
-    <string name="rakaat_how_picture_sujood">Forehead over the top edge</string>
+    <string name="rakaat_how_picture_sujood">Your face over the top edge</string>
     <string name="rakaat_start">Start Praying</string>
     <string name="rakaat_current_format">Rakaat %1$d</string>
     <string name="rakaat_tashahhud_prompt">Sit for tashahhud</string>
@@ -411,8 +411,14 @@
     <string name="rakaat_guide_skip">Skip</string>
     <string name="rakaat_guide_next">Next</string>
     <string name="rakaat_guide_page_format">Page %1$d of %2$d</string>
-    <string name="rakaat_guide_place_detail">Screen up, top edge at your forehead spot</string>
-    <string name="rakaat_guide_sujood_detail">Two sujood count as one rakaat</string>
+    <string name="rakaat_guide_place_detail">Screen up, top edge just below where your forehead goes. Don’t put your forehead on the phone.</string>
+    <string name="rakaat_guide_sujood_detail">In sujood the sensor sees your face above it. Two sujood count as one rakaat.</string>
+    <string name="rakaat_guide_test_title">Try it now</string>
+    <string name="rakaat_guide_test_detail">Put your phone down between your hands and make one sujood. The screen goes dark while the sensor sees you.</string>
+    <string name="rakaat_guide_test_waiting">Waiting for a sujood</string>
+    <string name="rakaat_guide_test_seen_format">Sujood seen: %1$d</string>
+    <string name="rakaat_guide_test_too_short">Too quick. Stay down a moment longer.</string>
+    <string name="rakaat_guide_test_tip">Not seen? Move the phone a little closer to where your forehead goes, but not under it.</string>
 
     <!-- Qada Fasting -->
     <string name="qada_header_title">Qada Fasting</string>
