@@ -41,6 +41,7 @@ import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.core.models.haid.BleedingKind
 import com.hasifofficial.hidayah.features.haid.components.HaidEstimateCardView
+import com.hasifofficial.hidayah.features.haid.components.HaidStatsCardView
 import com.hasifofficial.hidayah.features.haid.components.HaidGhuslCard
 import com.hasifofficial.hidayah.features.haid.components.HaidHistoryRow
 import com.hasifofficial.hidayah.features.haid.components.HaidNoteCard
@@ -148,6 +149,7 @@ fun HaidScreen(
                     }
 
                     viewModel.estimateCard?.let { HaidEstimateCardView(it) }
+                    viewModel.statsCard?.let { HaidStatsCardView(it) }
 
                     CalendarRow(onOpenCalendar)
 

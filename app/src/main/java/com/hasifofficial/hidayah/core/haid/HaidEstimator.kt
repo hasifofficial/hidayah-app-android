@@ -23,7 +23,24 @@ data class HaidEstimate(
     val periodLength: Int,
     /** How many cycles the averages came from. */
     val cyclesUsed: Int,
+    /** Days since the window ended with no haid logged. Zero until then. */
+    val daysLate: Int,
 )
+
+/** Her cycle in numbers, from the haid logged since the last nifas. */
+data class HaidCycleStats(
+    /** Average days from one haid's start to the next. */
+    val cycleLength: Int,
+    /** Average length of a finished haid, in days. */
+    val periodLength: Int,
+    val shortestCycle: Int,
+    val longestCycle: Int,
+    /** How many cycles the numbers came from. */
+    val cyclesUsed: Int,
+) {
+    /** Whether her cycles vary by more than a week. Only meaningful with two or more cycles. */
+    val isIrregular: Boolean get() = longestCycle - shortestCycle > HaidEstimator.IRREGULAR_SPREAD_DAYS
+}
 
 sealed interface HaidEstimateState {
     data class Available(val estimate: HaidEstimate) : HaidEstimateState
@@ -63,7 +80,7 @@ object HaidEstimator {
         if (sorted.lastOrNull()?.isOngoing == true) return HaidEstimateState.Ongoing
 
         val lastNifasIndex = sorted.indexOfLast { it.kind == BleedingKind.NIFAS }
-        val haid = sorted.drop(lastNifasIndex + 1).filter { it.kind == BleedingKind.HAID }
+        val haid = haidSinceLastNifas(sorted)
 
         val last = haid.lastOrNull()
         val lastEnd = last?.endDate
@@ -76,37 +93,52 @@ object HaidEstimator {
             }
         }
 
-        val gaps = haid.zipWithNext { a, b -> days(a.startDate, b.startDate) }
-            .filter { it in plausibleCycleDays }
-            .takeLast(CYCLES_AVERAGED)
-        if (gaps.isEmpty()) return HaidEstimateState.NeedsMorePeriods(1)
-
-        val lengths = haid.takeLast(CYCLES_AVERAGED).mapNotNull { period ->
-            period.endDate?.let { days(period.startDate, it) + 1 }
-        }
-
-        val cycleLength = roundedAverage(gaps)
-        val periodLength = roundedAverage(lengths)
+        val stats = cycleStats(sorted) ?: return HaidEstimateState.NeedsMorePeriods(1)
+        val cycleLength = stats.cycleLength
 
         if (days(last.startDate, today) > cycleLength * STALE_AFTER_CYCLES) return HaidEstimateState.Stale
 
-        val spread = gaps.max() - gaps.min()
-        val margin = if (spread > IRREGULAR_SPREAD_DAYS) WIDE_MARGIN else NARROW_MARGIN
+        val margin = if (stats.isIrregular) WIDE_MARGIN else NARROW_MARGIN
 
         // The next haid can't begin before the minimum clean days have passed.
         val earliest = lastEnd.plusDays(rules.minPurityDays + 1L)
         val expected = maxOf(last.startDate.plusDays(cycleLength.toLong()), earliest)
         val windowStart = maxOf(expected.minusDays(margin), earliest)
+        val windowEnd = expected.plusDays(margin)
 
         return HaidEstimateState.Available(
             HaidEstimate(
                 expectedStart = expected,
                 windowStart = windowStart,
-                windowEnd = expected.plusDays(margin),
+                windowEnd = windowEnd,
                 cycleLength = cycleLength,
-                periodLength = periodLength,
-                cyclesUsed = gaps.size,
+                periodLength = stats.periodLength,
+                cyclesUsed = stats.cyclesUsed,
+                daysLate = maxOf(days(windowEnd, today), 0),
             ),
+        )
+    }
+
+    /**
+     * Averages and range of her recent cycles, from the haid since the last nifas. An ongoing haid
+     * counts as the start of a cycle. Null until there is one plausible cycle.
+     */
+    fun cycleStats(periods: List<HaidPeriod>): HaidCycleStats? {
+        val haid = haidSinceLastNifas(periods.sortedBy { it.startDate })
+
+        val gaps = haid.zipWithNext { a, b -> days(a.startDate, b.startDate) }
+            .filter { it in plausibleCycleDays }
+            .takeLast(CYCLES_AVERAGED)
+        val lengths = haid.mapNotNull { period -> period.endDate?.let { days(period.startDate, it) + 1 } }
+            .takeLast(CYCLES_AVERAGED)
+        if (gaps.isEmpty() || lengths.isEmpty()) return null
+
+        return HaidCycleStats(
+            cycleLength = roundedAverage(gaps),
+            periodLength = roundedAverage(lengths),
+            shortestCycle = gaps.min(),
+            longestCycle = gaps.max(),
+            cyclesUsed = gaps.size,
         )
     }
 
@@ -130,6 +162,12 @@ object HaidEstimator {
         val length = minOf(roundedAverage(lengths), rules.haidMaxDays)
         val end = ongoing.startDate.plusDays(length - 1L)
         return if (end.isBefore(today)) null else end
+    }
+
+    /** The haid after the last nifas, oldest first, from sorted periods. */
+    private fun haidSinceLastNifas(sorted: List<HaidPeriod>): List<HaidPeriod> {
+        val lastNifasIndex = sorted.indexOfLast { it.kind == BleedingKind.NIFAS }
+        return sorted.drop(lastNifasIndex + 1).filter { it.kind == BleedingKind.HAID }
     }
 
     private fun days(from: LocalDate, to: LocalDate): Int = ChronoUnit.DAYS.between(from, to).toInt()

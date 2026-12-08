@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -354,8 +356,20 @@ fun HaidEstimateCardView(card: HaidViewModel.EstimateCard) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(card.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = HaidPalette.rose)
             card.headline?.let { Text(it, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = HaidPalette.roseText) }
-            card.countdown?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = HaidPalette.roseText) }
-            Text(card.detail, fontSize = 12.sp, lineHeight = 16.sp, color = HaidPalette.rose)
+            card.countdown?.let { countdown ->
+                if (card.isLate) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(SymbolIcon.vector("clock.badge.exclamationmark"), contentDescription = null, tint = TrackerColors.orange, modifier = Modifier.size(16.dp))
+                        Text(countdown, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TrackerColors.orange)
+                    }
+                } else {
+                    Text(countdown, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = HaidPalette.roseText)
+                }
+            }
+            card.detail?.let { Text(it, fontSize = 12.sp, lineHeight = 16.sp, color = HaidPalette.rose) }
+            if (card.isLate) {
+                Text(stringResource(R.string.haid_estimate_late_note), fontSize = 12.sp, lineHeight = 16.sp, color = colors.title)
+            }
             if (card.mayFallInRamadan) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(SymbolIcon.vector("moon.stars"), contentDescription = null, tint = colors.lightGreen, modifier = Modifier.size(14.dp))
@@ -373,6 +387,45 @@ fun HaidEstimateCardView(card: HaidViewModel.EstimateCard) {
             }
         }
         IllustrationImage(Illustration.haidCalendar, 58.dp)
+    }
+}
+
+/** Her cycle in numbers: average lengths, range and regularity, two to a row. */
+@Composable
+fun HaidStatsCardView(card: HaidViewModel.StatsCard) {
+    val colors = AppColors.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.backgroundGray)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(R.string.haid_stats_title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = HaidPalette.rose)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            card.tiles.chunked(2).forEach { row ->
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { tile ->
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(HaidPalette.rose.copy(alpha = 0.08f))
+                                .padding(12.dp)
+                                .semantics(mergeDescendants = true) { },
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(tile.value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HaidPalette.roseText, maxLines = 1)
+                            Text(tile.label, fontSize = 12.sp, lineHeight = 16.sp, color = colors.textGray)
+                        }
+                    }
+                    if (row.size == 1) Box(Modifier.weight(1f))
+                }
+            }
+        }
+        Text(card.footnote, fontSize = 11.sp, lineHeight = 15.sp, color = colors.textGray)
     }
 }
 
