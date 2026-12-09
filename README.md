@@ -32,6 +32,7 @@ free app, with no ads and no subscription.
   cycles.
 - **Widgets**: Prayer Times, the Tracker (tick tasks straight from the widget)
   and Quick Surahs on the home screen.
+- **Languages**: English, Bahasa Melayu and Bahasa Indonesia.
 - **Phones, tablets and foldables**: adaptive layouts in portrait and landscape,
   in light and dark theme.
 
