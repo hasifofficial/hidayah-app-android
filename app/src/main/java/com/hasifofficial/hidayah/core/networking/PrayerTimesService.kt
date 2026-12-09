@@ -3,10 +3,9 @@ package com.hasifofficial.hidayah.core.networking
 import com.hasifofficial.hidayah.core.models.prayer.AsrMethod
 import com.hasifofficial.hidayah.core.models.prayer.ESolatResponse
 import com.hasifofficial.hidayah.core.models.prayer.HighLatitudeRule
-import com.hasifofficial.hidayah.core.models.prayer.PrayerCalculationMethod
 import com.hasifofficial.hidayah.core.models.prayer.PrayerTimesResponse
 import com.hasifofficial.hidayah.core.models.prayer.zoneIdOf
-import com.hasifofficial.hidayah.core.prayer.JakimZone
+import com.hasifofficial.hidayah.core.prayer.PrayerAuthority
 import kotlinx.serialization.Serializable
 import java.net.URLEncoder
 import java.time.Instant
@@ -35,12 +34,17 @@ class PrayerTimesQuery(val basis: Basis, from: Instant, days: Int) {
         val highLatitudeRule: HighLatitudeRule,
         /** JAKIM's zone for the place, for official times; null outside Malaysia. */
         val jakimZone: String? = null,
+        /** The `KemenagCity` for the place, for official times; null outside Indonesia. */
+        val kemenagCity: String? = null,
         /** Goes up when the same choices are asked for differently, so times saved before are downloaded again. */
         val revision: Int = REVISION,
     ) {
+        /** The authority whose times these are: the one chosen, or with Automatic, the country's. */
+        val authority: PrayerAuthority?
+            get() = if (methodId != null) PrayerAuthority.forMethod(methodId) else PrayerAuthority.forTimeZone(timeZoneId)
+
         /** Whether these are JAKIM's times, chosen or automatic in Malaysia. */
-        val usesJakim: Boolean
-            get() = methodId == PrayerCalculationMethod.JAKIM_ID || (methodId == null && JakimZone.covers(timeZoneId))
+        val usesJakim: Boolean get() = authority == PrayerAuthority.JAKIM
     }
 
     val parameters: List<Pair<String, String>>
@@ -56,13 +60,16 @@ class PrayerTimesQuery(val basis: Basis, from: Instant, days: Int) {
                 // 20°, about eight minutes too early.
                 add("method" to "99")
                 add("methodSettings" to "18,null,18")
-            } else if (basis.methodId != null) {
-                add("method" to basis.methodId.toString())
+            } else {
+                // Automatic in Singapore and Indonesia asks for their authority by name, so
+                // Aladhan stands in with the same method.
+                val methodId = basis.methodId ?: basis.authority?.methodId
+                if (methodId != null) add("method" to methodId.toString())
             }
         }
 
     private companion object {
-        const val REVISION = 1
+        const val REVISION = 2
     }
 }
 

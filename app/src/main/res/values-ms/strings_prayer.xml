@@ -26,6 +26,8 @@
     <string name="prayer_source_format">Data waktu solat berdasarkan %1$s</string>
     <string name="prayer_source_esolat">JAKIM e-Solat</string>
     <string name="prayer_source_aladhan">Aladhan</string>
+    <string name="prayer_source_muis">MUIS</string>
+    <string name="prayer_source_kemenag">Kemenag RI</string>
     <string name="prayer_bell_accessibility">Pemberitahuan %1$s</string>
     <string name="prayer_setup_title">Cari Waktu Solat Anda</string>
     <string name="prayer_setup_message">Gunakan lokasi anda atau pilih bandar untuk melihat waktu solat dan menerima pemberitahuan bagi setiap solat.</string>

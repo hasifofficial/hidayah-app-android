@@ -2,23 +2,31 @@ package com.hasifofficial.hidayah.core.prayer
 
 import com.hasifofficial.hidayah.core.models.prayer.AsrMethod
 import com.hasifofficial.hidayah.core.models.prayer.ESolatResponse
-import com.hasifofficial.hidayah.core.models.prayer.PrayerCalculationMethod
 import com.hasifofficial.hidayah.core.models.prayer.PrayerDay
 import com.hasifofficial.hidayah.core.models.prayer.PrayerTimesSource
+import com.hasifofficial.hidayah.core.models.prayer.zoneIdOf
 import com.hasifofficial.hidayah.core.networking.ESolatServiceable
+import com.hasifofficial.hidayah.core.networking.HostedTimetable
+import com.hasifofficial.hidayah.core.networking.HostedTimetableServiceable
 import com.hasifofficial.hidayah.core.networking.PrayerTimesQuery
 import com.hasifofficial.hidayah.core.networking.PrayerTimesServiceable
 import com.hasifofficial.hidayah.core.networking.RequestError
 import com.hasifofficial.hidayah.core.networking.RequestException
 import kotlinx.coroutines.CancellationException
 import java.time.Instant
+import java.time.ZoneId
 
 /**
- * Downloads a run of days: JAKIM's official times from e-Solat in Malaysia, Aladhan's everywhere
- * else and for anything e-Solat can't give.
+ * Downloads a run of days: the authority's official times where there is one (JAKIM from e-Solat
+ * in Malaysia; MUIS in Singapore and Kemenag in Indonesia from the app's server), Aladhan's
+ * everywhere else and for anything the official source can't give.
  */
-class PrayerTimetableLoader(private val aladhan: PrayerTimesServiceable, private val eSolat: ESolatServiceable) {
-    /** @param isFallback Aladhan stood in for e-Solat, so it's worth asking e-Solat again soon. */
+class PrayerTimetableLoader(
+    private val aladhan: PrayerTimesServiceable,
+    private val eSolat: ESolatServiceable,
+    private val hosted: HostedTimetableServiceable,
+) {
+    /** @param isFallback Aladhan stood in for the official source, so it's worth asking it again soon. */
     class Result(
         val days: List<PrayerDay>,
         val source: PrayerTimesSource,
@@ -26,24 +34,34 @@ class PrayerTimetableLoader(private val aladhan: PrayerTimesServiceable, private
         val isFallback: Boolean,
     )
 
-    suspend fun load(basis: PrayerTimesQuery.Basis, from: Instant, days: Int): Result {
-        val zone = basis.jakimZone
-        if (!basis.usesJakim || zone == null) return loadAladhan(basis, from, days, isFallback = false)
+    /** Where official times for a basis come from. */
+    private sealed interface Official {
+        data class ESolat(val zone: String) : Official
+        data class Hosted(val timetable: HostedTimetable) : Official
+    }
 
-        val official = officialDays(zone, from, days)
+    suspend fun load(basis: PrayerTimesQuery.Basis, from: Instant, days: Int): Result {
+        val authority = basis.authority
+        val source = authority?.let { official(basis, it) } ?: return loadAladhan(basis, from, days, isFallback = false)
+
+        val official = when (source) {
+            is Official.ESolat -> eSolatDays(source.zone, from, days)
+            is Official.Hosted -> hostedDays(source.timetable, zoneIdOf(basis.timeZoneId), from, days)
+        }
         if (official.isEmpty()) return loadAladhan(basis, from, days, isFallback = true)
 
         var result = official
         val takesAsr = basis.asrMethod == AsrMethod.HANAFI
         if (official.size < days || takesAsr) {
-            // Aladhan fills the days e-Solat is missing, and gives the Hanafi Asr, which JAKIM doesn't publish.
+            // Aladhan fills the days the official source is missing, and gives the Hanafi Asr,
+            // which none of them publish.
             val other = orNull { loadAladhan(basis, from, days, isFallback = false).days }.orEmpty()
             result = merge(official, other, takesAsr)
         }
         return Result(
             days = result,
-            source = PrayerTimesSource.E_SOLAT,
-            methodName = PrayerCalculationMethod.name(PrayerCalculationMethod.JAKIM_ID),
+            source = authority.source,
+            methodName = authority.methodName,
             isFallback = official.size < minOf(days, ENOUGH_OFFICIAL_DAYS),
         )
     }
@@ -54,24 +72,51 @@ class PrayerTimetableLoader(private val aladhan: PrayerTimesServiceable, private
         return Result(
             days = response.days,
             source = PrayerTimesSource.ALADHAN,
-            // A custom method is all Aladhan knows JAKIM's angles by.
-            methodName = if (basis.usesJakim) PrayerCalculationMethod.name(PrayerCalculationMethod.JAKIM_ID) else response.methodName,
+            // A custom method is all Aladhan knows JAKIM's angles by, and the authority's own
+            // name reads better than Aladhan's.
+            methodName = basis.authority?.methodName ?: response.methodName,
             isFallback = isFallback,
         )
     }
 
+    /** Null when there are none, such as a method chosen outside its country. */
+    private fun official(basis: PrayerTimesQuery.Basis, authority: PrayerAuthority): Official? = when (authority) {
+        PrayerAuthority.JAKIM -> basis.jakimZone?.let(Official::ESolat)
+        // MUIS's timetable is for Singapore alone.
+        PrayerAuthority.MUIS ->
+            if (PrayerAuthority.coversSingapore(basis.timeZoneId)) Official.Hosted(HostedTimetable.Singapore) else null
+        PrayerAuthority.KEMENAG -> basis.kemenagCity?.let { Official.Hosted(HostedTimetable.Indonesia(it)) }
+    }
+
     /** Whatever e-Solat has, asked for a year at a time. Empty when it can't be reached. */
-    private suspend fun officialDays(zone: String, from: Instant, days: Int): List<PrayerDay> {
+    private suspend fun eSolatDays(zone: String, from: Instant, days: Int): List<PrayerDay> {
         val result = mutableListOf<PrayerDay>()
-        for ((start, end) in rangesByYear(from, days)) {
+        for ((start, end) in rangesByYear(from, days, ESolatResponse.ZONE)) {
             result += orNull { eSolat.getPrayerTimes(zone, start, end) }?.days ?: break
         }
         return result
     }
 
-    /** The run split at the new year, since e-Solat answers within one year only. Dates are "2026-12-01", in Malaysian time. */
-    private fun rangesByYear(from: Instant, days: Int): List<Pair<String, String>> {
-        val first = from.atZone(ESolatResponse.ZONE).toLocalDate()
+    /**
+     * The run's days from the server's yearly files. A year that isn't up is skipped, so the
+     * other year's days still count; Aladhan fills the gap.
+     */
+    private suspend fun hostedDays(timetable: HostedTimetable, zone: ZoneId, from: Instant, days: Int): List<PrayerDay> {
+        val result = mutableListOf<PrayerDay>()
+        for ((start, end) in rangesByYear(from, days, zone)) {
+            val year = start.take(4).toInt()
+            val response = orNull { hosted.getTimetable(timetable, year) } ?: continue
+            result += response.days(timetable.source).filter { it.dayKey in start..end }
+        }
+        return result
+    }
+
+    /**
+     * The run split at the new year, since e-Solat answers within one year only and the server
+     * keeps a file per year. Dates are "2026-12-01", in [zone] (Malaysian time for e-Solat).
+     */
+    private fun rangesByYear(from: Instant, days: Int, zone: ZoneId): List<Pair<String, String>> {
+        val first = from.atZone(zone).toLocalDate()
         return (0L until days).map(first::plusDays)
             .groupBy { it.year }
             .values
@@ -96,7 +141,7 @@ class PrayerTimetableLoader(private val aladhan: PrayerTimesServiceable, private
     }
 
     private companion object {
-        /** JAKIM publishes some zones' next year late. With this many official days in hand the rest can wait for the usual refresh. */
+        /** Authorities publish their next year late. With this many official days in hand the rest can wait for the usual refresh. */
         const val ENOUGH_OFFICIAL_DAYS = 16
     }
 }

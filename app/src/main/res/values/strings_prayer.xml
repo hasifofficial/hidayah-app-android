@@ -27,6 +27,8 @@
     <string name="prayer_source_format">Prayer data based on %1$s</string>
     <string name="prayer_source_esolat">JAKIM e-Solat</string>
     <string name="prayer_source_aladhan">Aladhan</string>
+    <string name="prayer_source_muis">MUIS</string>
+    <string name="prayer_source_kemenag">Kemenag RI</string>
     <string name="prayer_bell_accessibility">%1$s notification</string>
     <string name="prayer_setup_title">Find Your Prayer Times</string>
     <string name="prayer_setup_message">Use your location or choose a city to see prayer times and get a notification for each prayer.</string>

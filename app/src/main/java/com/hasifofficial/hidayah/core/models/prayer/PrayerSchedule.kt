@@ -29,6 +29,22 @@ enum class PrayerTimesSource {
 
     /** JAKIM's official times. */
     @SerialName("eSolat") E_SOLAT,
+
+    /** MUIS's official times for Singapore, from the app's own server. */
+    @SerialName("muis") MUIS,
+
+    /** Kemenag's official times for an Indonesian city, from the app's own server. */
+    @SerialName("kemenag") KEMENAG,
+    ;
+
+    /** The authority's page for its prayer times. */
+    val website: String
+        get() = when (this) {
+            ALADHAN -> "https://aladhan.com"
+            E_SOLAT -> "https://www.e-solat.gov.my"
+            MUIS -> "https://www.muis.gov.sg/resources/islamic-calendar/"
+            KEMENAG -> "https://bimasislam.kemenag.go.id/jadwal-sholat"
+        }
 }
 
 /** One day's times at one place. */
@@ -43,12 +59,12 @@ data class PrayerDay(
     val maghrib: Moment,
     val isha: Moment,
     /**
-     * Set once adjusted, or when the source gives them (e-Solat has Dhuha); otherwise they
-     * follow from sunrise.
+     * Set once adjusted, or when the source gives them (e-Solat and Kemenag have Dhuha);
+     * otherwise they follow from sunrise.
      */
     val israk: Moment? = null,
     val dhuha: Moment? = null,
-    /** Kept per day, since Aladhan fills days e-Solat is missing. */
+    /** Kept per day, since Aladhan fills days an official source is missing. */
     val source: PrayerTimesSource = PrayerTimesSource.ALADHAN,
 ) {
     fun time(prayer: Prayer): Instant = when (prayer) {
@@ -112,7 +128,7 @@ data class PrayerSchedule(
     val days: List<PrayerDay>,
     /** Times the user hides. They still count when finding the time of day. */
     val hidden: List<Prayer> = emptyList(),
-    /** The districts in the JAKIM zone, when the times are JAKIM's: "Gombak, Petaling, Sepang". */
+    /** The districts in the JAKIM zone, when the times are JAKIM's: "Gombak, Petaling, Sepang"; or the Kemenag city: "Kota Bandung". */
     val zoneName: String? = null,
 ) {
     /** Where the times are for: the zone when they are for all of it, else the place. */
