@@ -19,6 +19,7 @@ import com.hasifofficial.hidayah.core.notifications.NotificationScheduling
 import com.hasifofficial.hidayah.core.notifications.RepeatingNotification
 import com.hasifofficial.hidayah.core.persistence.HidayahStore
 import com.hasifofficial.hidayah.core.networking.ESolatService
+import com.hasifofficial.hidayah.core.networking.HostedTimetableService
 import com.hasifofficial.hidayah.core.networking.PrayerTimesService
 import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.core.prayer.AndroidPrayerLocator
@@ -68,7 +69,7 @@ class AppContainer(val context: Context) {
     val prayerManager = PrayerTimesManager(
         storage = storage,
         cache = deviceStorage,
-        loader = PrayerTimetableLoader(prayerService, ESolatService(apiClient)),
+        loader = PrayerTimetableLoader(prayerService, ESolatService(apiClient), HostedTimetableService(apiClient)),
         locator = AndroidPrayerLocator(context, prayerService::getTimeZone),
         scheduler = PrayerNotificationScheduler(context, deviceStorage),
         scope = appScope,

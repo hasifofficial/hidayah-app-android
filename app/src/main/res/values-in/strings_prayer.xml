@@ -26,6 +26,8 @@
     <string name="prayer_source_format">Data jadwal salat berdasarkan %1$s</string>
     <string name="prayer_source_esolat">JAKIM e-Solat</string>
     <string name="prayer_source_aladhan">Aladhan</string>
+    <string name="prayer_source_muis">MUIS</string>
+    <string name="prayer_source_kemenag">Kemenag RI</string>
     <string name="prayer_bell_accessibility">Notifikasi %1$s</string>
     <string name="prayer_setup_title">Temukan Jadwal Salat Anda</string>
     <string name="prayer_setup_message">Gunakan lokasi Anda atau pilih kota untuk melihat jadwal salat dan menerima notifikasi untuk setiap salat.</string>
@@ -86,8 +88,11 @@
     <string name="prayer_setting_calculation_section">Perhitungan</string>
     <string name="prayer_setting_method_title">Metode</string>
     <string name="prayer_setting_zone_title">Zona JAKIM</string>
+    <string name="prayer_setting_city_title">Kota/Kabupaten Kemenag</string>
     <string name="prayer_zone_automatic_format">Otomatis (%1$s)</string>
     <string name="prayer_zone_automatic_choice">Otomatis (zona terdekat)</string>
+    <string name="prayer_city_automatic_choice">Otomatis (kota terdekat)</string>
+    <string name="prayer_city_search">Cari kota atau kabupaten</string>
     <string name="prayer_setting_asr_title">Waktu Asar</string>
     <string name="prayer_setting_high_latitude_title">Aturan Lintang Tinggi</string>
     <string name="prayer_setting_adjust_title">Sesuaikan Waktu</string>

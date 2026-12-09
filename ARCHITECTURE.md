@@ -65,7 +65,7 @@ app/
 ```
 core/
   models/          Category, TaskDetails, NotificationIdentifier, quran/, tracker/, prayer/
-  networking/      ApiClient, Endpoint, RequestError, SurahService, SurahCatalog, PrayerTimesService (Aladhan, e-Solat)
+  networking/      ApiClient, Endpoint, RequestError, SurahService, SurahCatalog, PrayerTimesService (Aladhan, e-Solat), HostedTimetableService (MUIS, Kemenag)
   persistence/     HidayahStore, Storage, database/ (Room)
   tracker/         TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
   notifications/   NotificationScheduling, AndroidNotificationScheduler, NotificationReceiver
@@ -74,7 +74,7 @@ core/
   mushaf/          MushafLoading, AssetMushafLoader
   qibla/           QiblaMath, QiblaSensing, AndroidQiblaSensor
   prayer/          PrayerTimesManager, PrayerTimetableLoader, PrayerNotificationScheduler, PrayerRefreshJob,
-                   PrayerLocating, AndroidPrayerLocator, JakimZone, PrayerTimeText
+                   PrayerLocating, AndroidPrayerLocator, PrayerAuthority, JakimZone, KemenagCity, PrayerTimeText
   rakaat/          RakaatPrayer, RakaatSuggestion, RakaatCounter, ProximitySensing, AndroidProximitySensor
   fasting/         QadaFastingManager, QadaStore, RamadanCalendar
   haid/            HaidManager, HaidStore, HaidRules, HaidEstimator
@@ -225,16 +225,18 @@ widget/
 
 ## Prayer times
 
-`PrayerTimesService` (Aladhan, `api.aladhan.com`) and `ESolatService` (JAKIM, `www.e-solat.gov.my`) go through `ApiClient`. `PrayerTimetableLoader` picks between them and `PrayerTimesManager` owns the rest. It follows the iOS app; keep the two in step (`JakimZone` has the same table).
+`PrayerTimesService` (Aladhan, `api.aladhan.com`), `ESolatService` (JAKIM, `www.e-solat.gov.my`) and `HostedTimetableService` (MUIS and Kemenag, `hidayah.hasifofficial.com`) go through `ApiClient`. `PrayerTimetableLoader` picks between them and `PrayerTimesManager` owns the rest. It follows the iOS app; keep the two in step (`JakimZone` has the same table, and `KemenagCities.json` is the same file).
 
-- **Source.** In Malaysia with Automatic or JAKIM, times are JAKIM's official ones for the place's `JakimZone`. Aladhan fills days e-Solat is missing and the Hanafi Asr, and stands in when e-Solat can't be reached (asked again after an hour, also when few official days are left). Everywhere else is Aladhan. e-Solat answers within one calendar year, so a run over new year is two requests, and its month names are Malay.
-- **Zones.** JAKIM publishes no boundaries, so `JakimZone.nearest` goes by the nearest of a table of towns. Beside a border that can be the neighbouring zone, a minute or two apart; the user can choose the zone in Settings. With JAKIM's times the zone's districts show as the location (`PrayerSchedule.locationName`); notifications keep the short place name.
+- **Source.** Three countries get their authority's official times (`PrayerAuthority`), with Automatic or that authority's method chosen: Malaysia from JAKIM's e-Solat for the place's `JakimZone`, Singapore from MUIS's yearly timetable, and Indonesia from Kemenag's timetable for the place's `KemenagCity`. Aladhan fills days the official source is missing and the Hanafi Asr, and stands in when it can't be reached (asked again after an hour, also when few official days are left), with the authority's method (11 for MUIS, 20 for Kemenag). A method chosen outside its country, and everywhere else, is Aladhan. The official sources answer a calendar year at a time, so a run over new year is two requests. e-Solat's month names are Malay.
+- **MUIS and Kemenag** have no API, so the app's server keeps their times as static JSON, one file per year: `/prayer/v1/sg/{year}.json`, and `/prayer/v1/id/{year}/{cityId}.json` for each of Kemenag's 517 cities and regencies. They live in the hidayah-app-landing-page repo, made each year by its `scripts/prayer_sg.py` and `scripts/prayer_id.py`; its README has the steps. A year that isn't up yet answers 404, which counts as missing days, and doesn't stop the other year of a run loading. `v1` is the file format (`HostedTimetableResponse.SUPPORTED_FORMAT`); a new format goes in a new folder so older builds keep theirs.
+- **Zones and cities.** Neither JAKIM nor Kemenag publishes boundaries, so `JakimZone.nearest` goes by the nearest of a table of towns, and `KemenagCity.nearest` by the nearest city or regency seat. Beside a border that can be the neighbour, a minute or two apart; the user can choose the zone or city in Settings (the city list has a search field). With official times the zone's districts or the city show as the location (`PrayerSchedule.locationName`); notifications keep the short place name. The cities are bundled as `src/main/resources/KemenagCities.json`, a copy of the server's `/prayer/v1/id/cities.json` (and of the iOS file); copy it again when Kemenag adds a regency.
+- **Source link.** The footer names the shown day's source, green and underlined, and tapping it opens the authority's page (`PrayerTimesSource.website`).
 - **Setup.** Until `PrayerSettings.hasCompletedSetup`, the Prayer Times screen shows `PrayerSetupDialog` full screen over it: notifications on or off (asking for `POST_NOTIFICATIONS` on Android 13+), the azan, the wording, and whether Israk and Dhuha show (and notify). Azan and wording are skipped when notifications are off. Each choice saves as it is made. It can't be dismissed; Back goes back a step. Settings saved before it existed have no flag, so people who update see the setup once, with their choices already picked, and land on their times; new users go on to choosing a place. It follows the iOS `PrayerSetupView`.
 - **Place.** Nothing is located or downloaded until the user taps Use My Location or picks a city. Coordinates are rounded to about a kilometre before they are sent. With an automatic place, each return to the foreground follows the device once it has moved 5 km. Only the approximate location permission is asked for.
 - **City search** uses the platform `Geocoder`, which needs a full name (no suggestions while typing) and gives no time zones. A country with one zone has only one answer; for the others the zone is looked up from Aladhan, and if that fails guessed from the longitude.
 - **Timetable.** 45 days are downloaded at a time and kept as `prayerTimetable` (device-only), tagged with the `Basis` (place, method, Asr and high latitude choices) they answer. It downloads again when the basis changes, fewer than 14 days are left or it is a week old. Days whose times don't follow one another, as Aladhan answers near the poles, are dropped. `PrayerRefreshJob` refreshes it twice a day in the background.
 - **JAKIM from Aladhan** is asked for as a custom method with Fajr at 18°, its angle since 2019; Aladhan's own JAKIM method still uses 20°. Automatic in Malaysia counts as JAKIM.
-- **Israk and Dhuha** aren't in Aladhan, and e-Solat has only Dhuha. Otherwise they are 15 and 25 minutes after sunrise (Federal Territories Mufti; JAKIM timetables), can be adjusted, and only notify when turned on.
+- **Israk and Dhuha** aren't in Aladhan, and e-Solat and Kemenag have only Dhuha. Otherwise they are 15 and 25 minutes after sunrise (Federal Territories Mufti; JAKIM timetables), can be adjusted, and only notify when turned on.
 - **Hidden times.** Sunrise, Israk and Dhuha can be hidden; a hidden time doesn't notify but still counts when finding the time of day.
 - **Adjustments** are applied on the device, so changing one needs no download.
 - **Notifications.** `PrayerNotificationScheduler` only ever sets alarms for the next notification, and remembers when that is, so one is neither lost nor posted twice. Alarms are exact when the user allows it, which Prayer Times and its notification settings offer; otherwise Android may be several minutes late.

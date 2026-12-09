@@ -27,6 +27,8 @@
     <string name="prayer_source_format">Prayer data based on %1$s</string>
     <string name="prayer_source_esolat">JAKIM e-Solat</string>
     <string name="prayer_source_aladhan">Aladhan</string>
+    <string name="prayer_source_muis">MUIS</string>
+    <string name="prayer_source_kemenag">Kemenag RI</string>
     <string name="prayer_bell_accessibility">%1$s notification</string>
     <string name="prayer_setup_title">Find Your Prayer Times</string>
     <string name="prayer_setup_message">Use your location or choose a city to see prayer times and get a notification for each prayer.</string>
@@ -87,8 +89,11 @@
     <string name="prayer_setting_calculation_section">Calculation</string>
     <string name="prayer_setting_method_title">Method</string>
     <string name="prayer_setting_zone_title">JAKIM Zone</string>
+    <string name="prayer_setting_city_title">Kemenag City</string>
     <string name="prayer_zone_automatic_format">Automatic (%1$s)</string>
     <string name="prayer_zone_automatic_choice">Automatic (nearest zone)</string>
+    <string name="prayer_city_automatic_choice">Automatic (nearest city)</string>
+    <string name="prayer_city_search">Search city or regency</string>
     <string name="prayer_setting_asr_title">Asr Time</string>
     <string name="prayer_setting_high_latitude_title">High Latitude Rule</string>
     <string name="prayer_setting_adjust_title">Adjust Times</string>

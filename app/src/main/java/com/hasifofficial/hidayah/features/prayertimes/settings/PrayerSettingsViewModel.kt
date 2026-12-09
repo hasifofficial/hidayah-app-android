@@ -21,6 +21,7 @@ import com.hasifofficial.hidayah.core.models.prayer.PrayerPlaceMode
 import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
 import com.hasifofficial.hidayah.core.models.prayer.PrayerSettings
 import com.hasifofficial.hidayah.core.prayer.JakimZone
+import com.hasifofficial.hidayah.core.prayer.KemenagCity
 import com.hasifofficial.hidayah.core.prayer.PrayerTimeText
 import com.hasifofficial.hidayah.core.prayer.PrayerTimesManager
 import com.hasifofficial.hidayah.features.prayertimes.PrayerTimesFormatter
@@ -32,9 +33,12 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 
 /** The pickers the prayer settings open. */
-enum class PrayerSelection(@StringRes val titleRes: Int) {
+enum class PrayerSelection(@StringRes val titleRes: Int, @StringRes val searchPromptRes: Int? = null) {
     METHOD(R.string.prayer_setting_method_title),
     ZONE(R.string.prayer_setting_zone_title),
+
+    /** Long enough to want a search field. */
+    CITY(R.string.prayer_setting_city_title, R.string.prayer_city_search),
     ASR(R.string.prayer_setting_asr_title),
     HIGH_LATITUDE(R.string.prayer_setting_high_latitude_title),
     REMINDER(R.string.prayer_setting_reminder_title),
@@ -81,6 +85,13 @@ class PrayerSettingsViewModel(val manager: PrayerTimesManager, private val conte
             return if (settings.jakimZone == null) context.getString(R.string.prayer_zone_automatic_format, zone.id) else zone.id
         }
 
+    /** Only Indonesia has Kemenag cities; null hides the setting. */
+    val cityValue: String?
+        get() {
+            val city = manager.kemenagCity ?: return null
+            return if (settings.kemenagCity == null) context.getString(R.string.prayer_zone_automatic_format, city.name) else city.name
+        }
+
     val reminderValue: String get() = PrayerTimesFormatter.reminder(context, settings.reminderMinutes)
 
     val toneValue: String get() = context.getString(settings.messageTone.titleRes)
@@ -105,6 +116,8 @@ class PrayerSettingsViewModel(val manager: PrayerTimesManager, private val conte
             PrayerCalculationMethod.all.map { choice(it.name, it.id.toString()) }
         PrayerSelection.ZONE -> listOf(choice(context.getString(R.string.prayer_zone_automatic_choice), "")) +
             JakimZone.all.map { choice("${it.id} · ${it.name}", it.id) }
+        PrayerSelection.CITY -> listOf(choice(context.getString(R.string.prayer_city_automatic_choice), "")) +
+            KemenagCity.all.map { choice("${it.name} · ${it.province}", it.id) }
         PrayerSelection.ASR -> AsrMethod.entries.map { choice(context.getString(it.titleRes), it.name) }
         PrayerSelection.HIGH_LATITUDE -> HighLatitudeRule.entries.map { choice(context.getString(it.titleRes), it.name) }
         PrayerSelection.REMINDER -> PrayerSettings.REMINDER_CHOICES.map { choice(PrayerTimesFormatter.reminder(context, it), it.toString()) }
@@ -116,6 +129,7 @@ class PrayerSettingsViewModel(val manager: PrayerTimesManager, private val conte
     fun selectedValue(selection: PrayerSelection): String = when (selection) {
         PrayerSelection.METHOD -> settings.methodId?.toString().orEmpty()
         PrayerSelection.ZONE -> settings.jakimZone.orEmpty()
+        PrayerSelection.CITY -> settings.kemenagCity.orEmpty()
         PrayerSelection.ASR -> settings.asrMethod.name
         PrayerSelection.HIGH_LATITUDE -> settings.highLatitudeRule.name
         PrayerSelection.REMINDER -> settings.reminderMinutes.toString()
@@ -126,6 +140,7 @@ class PrayerSettingsViewModel(val manager: PrayerTimesManager, private val conte
         when (selection) {
             PrayerSelection.METHOD -> settings.copy(methodId = value.toIntOrNull())
             PrayerSelection.ZONE -> settings.copy(jakimZone = JakimZone.zone(value)?.id)
+            PrayerSelection.CITY -> settings.copy(kemenagCity = KemenagCity.city(value)?.id)
             PrayerSelection.ASR -> settings.copy(asrMethod = AsrMethod.valueOf(value))
             PrayerSelection.HIGH_LATITUDE -> settings.copy(highLatitudeRule = HighLatitudeRule.valueOf(value))
             PrayerSelection.REMINDER -> settings.copy(reminderMinutes = value.toIntOrNull() ?: 0)

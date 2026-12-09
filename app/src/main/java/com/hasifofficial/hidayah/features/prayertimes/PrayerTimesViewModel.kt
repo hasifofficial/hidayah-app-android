@@ -74,8 +74,13 @@ class PrayerTimesViewModel(
         get() = when (shownDay?.source) {
             null -> null
             PrayerTimesSource.E_SOLAT -> R.string.prayer_source_esolat
+            PrayerTimesSource.MUIS -> R.string.prayer_source_muis
+            PrayerTimesSource.KEMENAG -> R.string.prayer_source_kemenag
             PrayerTimesSource.ALADHAN -> R.string.prayer_source_aladhan
         }
+
+    /** The website of the shown day's source. */
+    val sourceUrl: String? get() = shownDay?.source?.website
 
     // region Days
 

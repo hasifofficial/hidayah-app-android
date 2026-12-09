@@ -63,11 +63,13 @@ enum class HighLatitudeRule(val id: Int, @StringRes val titleRes: Int) {
 data class PrayerCalculationMethod(val id: Int, val name: String) {
     companion object {
         const val JAKIM_ID = 17
+        const val MUIS_ID = 11
+        const val KEMENAG_ID = 20
 
         val all = listOf(
             PrayerCalculationMethod(JAKIM_ID, "Jabatan Kemajuan Islam Malaysia (JAKIM)"),
-            PrayerCalculationMethod(11, "Majlis Ugama Islam Singapura"),
-            PrayerCalculationMethod(20, "Kementerian Agama Republik Indonesia"),
+            PrayerCalculationMethod(MUIS_ID, "Majlis Ugama Islam Singapura"),
+            PrayerCalculationMethod(KEMENAG_ID, "Kementerian Agama Republik Indonesia"),
             PrayerCalculationMethod(3, "Muslim World League"),
             PrayerCalculationMethod(4, "Umm Al-Qura University, Makkah"),
             PrayerCalculationMethod(5, "Egyptian General Authority of Survey"),
@@ -140,6 +142,8 @@ data class PrayerSettings(
     val methodId: Int? = null,
     /** The JAKIM zone the user chose; null finds it from the place. */
     val jakimZone: String? = null,
+    /** The Kemenag city the user chose; null finds it from the place. */
+    val kemenagCity: String? = null,
     val asrMethod: AsrMethod = AsrMethod.STANDARD,
     val highLatitudeRule: HighLatitudeRule = HighLatitudeRule.ANGLE_BASED,
     /** Minutes added to a time. Zeroes are left out. */

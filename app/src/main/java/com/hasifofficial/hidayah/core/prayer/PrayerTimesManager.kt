@@ -89,6 +89,10 @@ class PrayerTimesManager(
     /** The JAKIM zone the settings lead to; null when JAKIM's times don't apply. */
     val jakimZone: JakimZone? get() = basis?.takeIf { it.usesJakim }?.jakimZone?.let(JakimZone::zone)
 
+    /** The Kemenag city the settings lead to; null when Kemenag's times don't apply. */
+    val kemenagCity: KemenagCity?
+        get() = basis?.takeIf { it.authority == PrayerAuthority.KEMENAG }?.kemenagCity?.let(KemenagCity::city)
+
     /** The latest of the five prayers to have begun; null while the feature is off or there are no times for today. */
     fun latestPrayer(): PrayerMoment? {
         val schedule = sharedSchedule ?: return null
@@ -137,7 +141,7 @@ class PrayerTimesManager(
             return
         }
         problem = null
-        update { it.copy(placeMode = PrayerPlaceMode.AUTOMATIC, place = place, jakimZone = null) }
+        update { it.copy(placeMode = PrayerPlaceMode.AUTOMATIC, place = place, jakimZone = null, kemenagCity = null) }
         refresh(locating = false)
     }
 
@@ -149,7 +153,7 @@ class PrayerTimesManager(
     suspend fun usePlace(place: PrayerPlace) {
         problem = null
         val confirmed = locator.confirmTimeZone(place)
-        update { it.copy(placeMode = PrayerPlaceMode.MANUAL, place = confirmed, jakimZone = null) }
+        update { it.copy(placeMode = PrayerPlaceMode.MANUAL, place = confirmed, jakimZone = null, kemenagCity = null) }
         refresh(locating = false)
     }
 
@@ -269,6 +273,11 @@ class PrayerTimesManager(
             } else {
                 null
             }
+            val city = if (KemenagCity.covers(place.timeZoneId)) {
+                settings.kemenagCity?.let(KemenagCity::city)?.id ?: KemenagCity.nearest(place.latitude, place.longitude)?.id
+            } else {
+                null
+            }
             return PrayerTimesQuery.Basis(
                 latitude = place.latitude,
                 longitude = place.longitude,
@@ -277,6 +286,7 @@ class PrayerTimesManager(
                 asrMethod = settings.asrMethod,
                 highLatitudeRule = settings.highLatitudeRule,
                 jakimZone = zone,
+                kemenagCity = city,
             )
         }
 
@@ -328,13 +338,18 @@ data class PrayerTimetable(
     val isFallback: Boolean = false,
 ) {
     fun schedule(settings: PrayerSettings): PrayerSchedule {
-        val zone = if (source == PrayerTimesSource.E_SOLAT) basis.jakimZone?.let(JakimZone::zone) else null
+        // The official area the times are for, when it isn't just the place.
+        val zoneName = when (source) {
+            PrayerTimesSource.E_SOLAT -> basis.jakimZone?.let(JakimZone::zone)?.name
+            PrayerTimesSource.KEMENAG -> basis.kemenagCity?.let(KemenagCity::city)?.name
+            PrayerTimesSource.MUIS, PrayerTimesSource.ALADHAN -> null
+        }
         return PrayerSchedule(
             placeName = placeName,
             timeZoneId = basis.timeZoneId,
             days = days.map { it.adjusted(settings.adjustments) },
             hidden = Prayer.optional.filter(settings::isHidden),
-            zoneName = zone?.name,
+            zoneName = zoneName,
         )
     }
 
