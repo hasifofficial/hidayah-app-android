@@ -88,8 +88,11 @@
     <string name="prayer_setting_calculation_section">Pengiraan</string>
     <string name="prayer_setting_method_title">Kaedah</string>
     <string name="prayer_setting_zone_title">Zon JAKIM</string>
+    <string name="prayer_setting_city_title">Kota Kemenag</string>
     <string name="prayer_zone_automatic_format">Automatik (%1$s)</string>
     <string name="prayer_zone_automatic_choice">Automatik (zon terdekat)</string>
+    <string name="prayer_city_automatic_choice">Automatik (kota terdekat)</string>
+    <string name="prayer_city_search">Cari kota atau kabupaten</string>
     <string name="prayer_setting_asr_title">Waktu Asar</string>
     <string name="prayer_setting_high_latitude_title">Peraturan Latitud Tinggi</string>
     <string name="prayer_setting_adjust_title">Laraskan Waktu</string>

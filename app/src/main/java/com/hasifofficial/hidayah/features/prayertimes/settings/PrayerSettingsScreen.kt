@@ -109,6 +109,14 @@ fun PrayerSettingsScreen(
                     onClick = { selection = PrayerSelection.ZONE },
                 )
             }
+            viewModel.cityValue?.let { city ->
+                SettingsActionRow(
+                    icon = "map",
+                    title = stringResource(R.string.prayer_setting_city_title),
+                    value = city,
+                    onClick = { selection = PrayerSelection.CITY },
+                )
+            }
             SettingsActionRow(
                 icon = "sun.max",
                 title = stringResource(R.string.prayer_setting_asr_title),
@@ -142,6 +150,7 @@ internal fun PrayerSelectionSheet(viewModel: PrayerSettingsViewModel, selection:
         selectedValue = viewModel.selectedValue(selection),
         onSelect = { viewModel.select(it.value, selection) },
         onDismiss = onDismiss,
+        searchPrompt = selection.searchPromptRes?.let { stringResource(it) },
     )
 }
 
