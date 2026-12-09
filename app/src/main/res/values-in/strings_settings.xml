@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_remove_accessibility">Hapus %1$s</string>
+    <string name="home_shortcuts_move_up">Pindahkan ke atas</string>
+    <string name="home_shortcuts_move_down">Pindahkan ke bawah</string>
+</resources>

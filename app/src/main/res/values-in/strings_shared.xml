@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_settings_mushaf_wide_note">Untuk tablet, perangkat lipat yang dibuka, atau ponsel dalam posisi mendatar. Satu halaman menampilkan teks yang lebih besar.</string>
+    <string name="shared_no_browser">Tidak ada aplikasi yang dapat membuka tautan ini.</string>
+    <string name="shared_no_email_app">Tidak ada aplikasi email yang disiapkan di perangkat ini.</string>
+</resources>

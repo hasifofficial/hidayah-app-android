@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quran_last_read_title">Lanjutkan membaca</string>
+    <string name="quran_last_read_ayah_format">Ayat %1$d dari %2$d</string>
+    <string name="quran_last_read_continue">Lanjutkan</string>
+    <string name="quran_last_read_hint">Membuka surah tempat Anda berhenti</string>
+    <string name="quran_note_reference_format">%1$s · Ayat %2$d</string>
+    <string name="quran_note_add_title">Tambah Catatan</string>
+    <string name="quran_note_edit_title">Edit Catatan</string>
+    <string name="quran_note_editor_subtitle">Tulis renungan, pengingat, atau apa saja yang ingin Anda ingat tentang ayat ini.</string>
+    <string name="quran_note_editor_section_title">Catatan Anda</string>
+    <string name="quran_note_editor_placeholder">Apa makna ayat ini bagi Anda?</string>
+    <string name="quran_note_save_button">Simpan</string>
+    <string name="quran_note_delete_button">Hapus Catatan</string>
+    <string name="quran_note_cancel_button">Batal</string>
+    <string name="quran_note_delete_confirmation_title">Hapus catatan ini?</string>
+    <string name="quran_note_list_header_title">Catatan</string>
+    <string name="quran_note_list_saved_title">Catatan Saya</string>
+    <plurals name="quran_note_list_count">
+        <item quantity="other">%d catatan</item>
+    </plurals>
+    <string name="quran_note_list_search_prompt">Cari catatan, surah, atau 18:10</string>
+    <string name="quran_note_list_empty_title">Anda belum punya catatan</string>
+    <string name="quran_note_list_empty_subtitle">Ketuk ikon catatan pada ayat saat membaca untuk menulis catatan.</string>
+    <string name="quran_note_list_no_results_title">Tidak ada hasil untuk “%1$s”</string>
+    <string name="quran_note_list_no_results_subtitle">Periksa ejaan atau coba pencarian baru.</string>
+    <string name="surah_detail_add_note_ayah">Tambah catatan</string>
+    <string name="surah_detail_edit_note_ayah">Edit catatan</string>
+    <string name="surah_detail_note_accessibility">Catatan Anda: %1$s</string>
+    <string name="quran_mushaf_add_note">Tambah catatan ke halaman</string>
+    <string name="quran_mushaf_edit_note">Edit catatan halaman</string>
+    <string name="search_note_section_title">Catatan</string>
+</resources>
