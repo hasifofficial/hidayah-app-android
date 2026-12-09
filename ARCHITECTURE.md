@@ -263,7 +263,14 @@ A woman logs haid (period) and nifas (postpartum bleeding) so that Ramadan days 
 
 ## Localization
 
-- UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area.
+The app ships in English (`values`, the default), Bahasa Melayu (`values-ms`) and Bahasa Indonesia (`values-in`, Android's folder name for `id`), like iOS. It follows the device language, or the per-app language in Settings › Apps › Hidayah › Language on Android 13 and later (`generateLocaleConfig` builds the list from the `values-` folders and `res/resources.properties`); any other language falls back to English. There is no in-app language picker.
+
+- UI strings live in `res/values/strings*.xml`: `strings.xml` holds the shared app strings, and `strings_<area>.xml` the strings added for a feature area. `values-ms` and `values-in` have a file of the same name for each.
+- Keys match the iOS `Localizable.strings` keys, so a translation can be copied across when the English is the same. Android-only wording (phone rather than iPhone, Android widget steps, notification channels) has its own translation.
+- Every string added to `values` must also be added to `values-ms` and `values-in`, with the same format specifiers (positional `%1$d` where the order changes). Malay and Indonesian have no plural forms, so their `<plurals>` need only `other`. Keep Malay to Malaysian usage (Subuh, Zohor, Isyak, solat, Kiblat, Tetapan) and Indonesian to Indonesian usage (Zuhur, Magrib, Isya, salat, Kakbah, Pengaturan).
+- When text must match the language the strings are shown in, use `AppLocale.current()` (`shared/services/AppLocale.kt`), not `Locale.getDefault()` or a fixed `Locale.ENGLISH`. Hijri dates on Home, Prayer Times, the tracker and the Haid & Nifas summary use it (the Haid & Nifas calendar still formats with the device locale, as on iOS).
+- Website links go through `AppLinks.websiteUrl(path)`, which opens the `/ms/` or `/id/` page for those languages.
+- Known gaps: the default tracker tasks are saved as English names, so they stay English in every language, and text from the Quran API (surah meanings, translations) is not localized by the app.
 - Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `prayer_`, `qada_`, `haid_`, `whats_new_`, `widget_`).
 - Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
 - Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
@@ -310,7 +317,7 @@ Crashlytics needs `app/google-services.json` from the Firebase console, which is
 4. Put cross-feature UI in `shared/ui`.
 5. Add a route to `AppRoute` (or `SettingsRoute`) and an `entry<...>` in `RootScreen`; pass navigation as callbacks.
 6. Inject services from `AppContainer` into the view model's constructor.
-7. Add strings under the feature prefix, in `strings_<feature>.xml` if they are new.
+7. Add strings under the feature prefix, in `strings_<feature>.xml` if they are new, and translate them in `values-ms` and `values-in`.
 8. If the feature stores user data, add Room entities following Schema versioning; small flags go in `Storage.Key`.
 9. If it is a main feature, add its `AppFeature` entry and its routes in `AppRoute.feature`.
 10. If it needs a new permission, declare it in the manifest and add it to Privacy and permissions.

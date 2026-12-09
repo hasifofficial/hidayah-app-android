@@ -9,6 +9,7 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.fasting.RamadanCalendar
 import com.hasifofficial.hidayah.core.tracker.TaskManager
 import com.hasifofficial.hidayah.features.tracker.components.TrackerDateText
+import com.hasifofficial.hidayah.shared.services.AppLocale
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.chrono.HijrahChronology
@@ -79,12 +80,12 @@ object HomeDateFormatter {
      * "3 Jumada II 1448" on the Umm al-Qura calendar (java.time's Hijrah chronology), which
      * can differ by a day from local moon-sighting announcements. Wrap it in
      * `home_hijri_date_format` for the "AH" suffix. Falls back to ICU's Islamic calendar for
-     * dates outside the Umm al-Qura table.
+     * dates outside the Umm al-Qura table. Month names follow the app's language.
      */
-    fun hijri(date: LocalDate, locale: Locale = Locale.ENGLISH): String = try {
+    fun hijri(date: LocalDate, locale: Locale = AppLocale.current()): String = try {
         val formatter = DateTimeFormatter.ofPattern("d MMMM y", locale).withChronology(HijrahChronology.INSTANCE)
         HijrahDate.from(date).format(formatter)
     } catch (_: java.time.DateTimeException) {
-        TrackerDateText.islamic(date)
+        TrackerDateText.islamic(date, locale)
     }
 }

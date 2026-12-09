@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.shared.services.AppLocale
 import com.hasifofficial.hidayah.shared.ui.components.LevelColor
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
@@ -61,13 +62,14 @@ object TrackerColors {
     val gold = Color(0.83f, 0.64f, 0.22f)
 }
 
-/** Dates as the tracker shows them: "24 November 2026" and the Hijri date in English. */
+/** Dates as the tracker shows them: "24 November 2026" and the Hijri date in the app's language. */
 object TrackerDateText {
     fun gregorian(date: LocalDate, locale: Locale = Locale.getDefault()): String =
         date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale))
 
-    fun islamic(date: LocalDate): String {
-        val formatter = android.icu.text.SimpleDateFormat("d MMMM yyyy", ULocale("en@calendar=islamic"))
+    fun islamic(date: LocalDate, locale: Locale = AppLocale.current()): String {
+        val calendarLocale = ULocale.forLocale(locale).setKeywordValue("calendar", "islamic")
+        val formatter = android.icu.text.SimpleDateFormat("d MMMM yyyy", calendarLocale)
         return formatter.format(Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant()))
     }
 

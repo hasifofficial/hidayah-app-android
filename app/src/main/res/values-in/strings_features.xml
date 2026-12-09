@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qibla_calibration_hint">Gerakkan ponsel Anda membentuk angka 8 untuk mengalibrasi</string>
+    <string name="qibla_locating_message">Pegang ponsel Anda mendatar di depan Anda.</string>
+    <string name="qibla_location_off_title">Lokasi Dimatikan</string>
+    <string name="qibla_location_off_message">Nyalakan lokasi di pengaturan perangkat Anda agar Hidayah dapat menghitung arah Kakbah dari tempat Anda berada.</string>
+    <string name="qibla_location_off_action">Buka Pengaturan Lokasi</string>
+</resources>

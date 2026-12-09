@@ -6,13 +6,27 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.hasifofficial.hidayah.R
+import java.util.Locale
 
 /** Links and addresses the app opens. */
 object AppLinks {
     const val FEEDBACK_EMAIL = "mohammadhasifafiq@gmail.com"
-    const val WEBSITE_URL = "https://hidayah.hasifofficial.com"
-    const val PRIVACY_URL = "https://hidayah.hasifofficial.com/privacy_policy.html"
-    const val TERMS_URL = "https://hidayah.hasifofficial.com/term_condition.html"
+    const val WEBSITE_BASE_URL = "https://hidayah.hasifofficial.com"
+
+    // The website pages open in the app's language: Malay and Indonesian live under
+    // /ms/ and /id/, English at the root.
+    val websiteUrl: String get() = websiteUrl("")
+    val privacyUrl: String get() = websiteUrl("privacy_policy.html")
+    val termsUrl: String get() = websiteUrl("term_condition.html")
+
+    /** Languages the website has its own pages for, besides English. */
+    val websiteLanguages: Set<String> = setOf("ms", "id")
+
+    fun websiteUrl(path: String, language: Locale = AppLocale.current()): String {
+        val code = AppLocale.languageCode(language)
+        val folder = if (code in websiteLanguages) "$code/" else ""
+        return "$WEBSITE_BASE_URL/$folder$path"
+    }
 }
 
 /**
