@@ -55,6 +55,9 @@ android {
     androidResources {
         // Mushaf pages are already-compressed PNGs.
         noCompress += "png"
+        // Lists English, Malay and Indonesian (from res/resources.properties and the values-
+        // folders) so Android 13+ offers a per-app language in Settings.
+        generateLocaleConfig = true
     }
 }
 
