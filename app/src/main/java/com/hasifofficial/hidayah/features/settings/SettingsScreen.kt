@@ -261,21 +261,21 @@ fun SettingsScreen(
                     SettingsActionRow(
                         icon = "info.circle",
                         title = stringResource(R.string.setting_about_us_title),
-                        onClick = { openUrl(context, AppLinks.WEBSITE_URL) },
+                        onClick = { openUrl(context, AppLinks.websiteUrl) },
                     )
                 }
                 item {
                     SettingsActionRow(
                         icon = "book.pages",
                         title = stringResource(R.string.setting_about_privacy_title),
-                        onClick = { openUrl(context, AppLinks.PRIVACY_URL) },
+                        onClick = { openUrl(context, AppLinks.privacyUrl) },
                     )
                 }
                 item {
                     SettingsActionRow(
                         icon = "book.pages",
                         title = stringResource(R.string.setting_about_term_title),
-                        onClick = { openUrl(context, AppLinks.TERMS_URL) },
+                        onClick = { openUrl(context, AppLinks.termsUrl) },
                     )
                 }
 
