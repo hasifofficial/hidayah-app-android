@@ -33,8 +33,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -48,6 +52,7 @@ import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.prayertimes.components.PrayerHeroCard
 import com.hasifofficial.hidayah.features.prayertimes.components.PrayerTimeRow
 import com.hasifofficial.hidayah.features.prayertimes.setup.PrayerSetupDialog
+import com.hasifofficial.hidayah.shared.services.openUrl
 import com.hasifofficial.hidayah.shared.ui.components.AppGradientBackground
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
@@ -167,14 +172,25 @@ private fun Times(viewModel: PrayerTimesViewModel, schedule: PrayerSchedule, now
     }
 
     viewModel.sourceRes?.let {
+        val name = stringResource(it)
+        val url = viewModel.sourceUrl
         Text(
-            stringResource(R.string.prayer_source_format, stringResource(it)),
+            sourceLabel(stringResource(R.string.prayer_source_format, name), name, colors.lightGreen),
             fontSize = 12.sp,
             color = colors.textGray,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier
+                .clickable(enabled = url != null, onClickLabel = name) { url?.let { openUrl(context, it) } }
+                .padding(vertical = 8.dp),
         )
     }
+}
+
+/** The footer with the source's [name] green and underlined, as a link. */
+private fun sourceLabel(text: String, name: String, color: Color): AnnotatedString = buildAnnotatedString {
+    append(text)
+    val start = text.lastIndexOf(name)
+    if (start >= 0) addStyle(SpanStyle(color = color, textDecoration = TextDecoration.Underline), start, start + name.length)
 }
 
 @Composable

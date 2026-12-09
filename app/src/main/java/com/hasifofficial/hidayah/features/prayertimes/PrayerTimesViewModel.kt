@@ -79,6 +79,9 @@ class PrayerTimesViewModel(
             PrayerTimesSource.ALADHAN -> R.string.prayer_source_aladhan
         }
 
+    /** The website of the shown day's source. */
+    val sourceUrl: String? get() = shownDay?.source?.website
+
     // region Days
 
     private val today: LocalDate get() = now().atZone(manager.schedule?.zone ?: ZoneId.systemDefault()).toLocalDate()
