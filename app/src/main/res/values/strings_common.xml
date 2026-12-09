@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings added on top of strings.xml. -->
 <resources>
-    <string name="app_name">Hidayah</string>
+    <string name="app_name" translatable="false">Hidayah</string>
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>

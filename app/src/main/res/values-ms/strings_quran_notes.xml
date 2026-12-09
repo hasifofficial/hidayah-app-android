@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quran_last_read_title">Teruskan bacaan</string>
+    <string name="quran_last_read_ayah_format">Ayat %1$d daripada %2$d</string>
+    <string name="quran_last_read_continue">Sambung</string>
+    <string name="quran_last_read_hint">Membuka surah tempat anda berhenti</string>
+    <string name="quran_note_reference_format">%1$s · Ayat %2$d</string>
+    <string name="quran_note_add_title">Tambah Nota</string>
+    <string name="quran_note_edit_title">Edit Nota</string>
+    <string name="quran_note_editor_subtitle">Tulis renungan, peringatan atau apa sahaja yang anda mahu ingat tentang ayat ini.</string>
+    <string name="quran_note_editor_section_title">Nota anda</string>
+    <string name="quran_note_editor_placeholder">Apakah makna ayat ini kepada anda?</string>
+    <string name="quran_note_save_button">Simpan</string>
+    <string name="quran_note_delete_button">Padam Nota</string>
+    <string name="quran_note_cancel_button">Batal</string>
+    <string name="quran_note_delete_confirmation_title">Padam nota ini?</string>
+    <string name="quran_note_list_header_title">Nota</string>
+    <string name="quran_note_list_saved_title">Nota Saya</string>
+    <plurals name="quran_note_list_count">
+        <item quantity="other">%d nota</item>
+    </plurals>
+    <string name="quran_note_list_search_prompt">Cari nota, surah atau 18:10</string>
+    <string name="quran_note_list_empty_title">Anda belum ada nota</string>
+    <string name="quran_note_list_empty_subtitle">Ketik ikon nota pada ayat semasa membaca untuk menulis nota.</string>
+    <string name="quran_note_list_no_results_title">Tiada hasil untuk “%1$s”</string>
+    <string name="quran_note_list_no_results_subtitle">Semak ejaan atau cuba carian baharu.</string>
+    <string name="surah_detail_add_note_ayah">Tambah nota</string>
+    <string name="surah_detail_edit_note_ayah">Edit nota</string>
+    <string name="surah_detail_note_accessibility">Nota anda: %1$s</string>
+    <string name="quran_mushaf_add_note">Tambah nota pada halaman</string>
+    <string name="quran_mushaf_edit_note">Edit nota halaman</string>
+    <string name="search_note_section_title">Nota</string>
+</resources>
