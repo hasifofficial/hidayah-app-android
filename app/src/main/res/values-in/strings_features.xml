@@ -5,4 +5,23 @@
     <string name="qibla_location_off_title">Lokasi Dimatikan</string>
     <string name="qibla_location_off_message">Nyalakan lokasi di pengaturan perangkat Anda agar Hidayah dapat menghitung arah Kakbah dari tempat Anda berada.</string>
     <string name="qibla_location_off_action">Buka Pengaturan Lokasi</string>
+    <string name="qibla_ar_button">Tampilkan Kiblat dalam AR</string>
+    <string name="qibla_ar_close">Tutup</string>
+    <string name="qibla_ar_reset">Kalibrasi Ulang</string>
+    <string name="qibla_ar_move_hint">Ketuk lantai untuk memindahkan sajadah</string>
+    <string name="qibla_ar_point_hint">Arahkan ponsel Anda ke depan</string>
+    <string name="qibla_ar_calibrating_hint">Pegang ponsel Anda dengan stabil untuk menyelaraskan arah utara</string>
+    <string name="qibla_ar_interference_hint">Kompas tidak stabil. Jauhi benda logam.</string>
+    <string name="qibla_ar_floor_hint">Gerakkan ponsel Anda perlahan untuk menemukan lantai</string>
+    <string name="qibla_ar_camera_denied_title">Kamera Nonaktif</string>
+    <string name="qibla_ar_camera_denied_message">Aktifkan akses kamera untuk Hidayah di Pengaturan untuk melihat Kiblat dalam AR.</string>
+    <string name="qibla_ar_camera_permission_action">Izinkan Kamera</string>
+    <string name="qibla_ar_unsupported_title">AR Tidak Tersedia</string>
+    <string name="qibla_ar_unsupported_message">Perangkat ini tidak dapat menampilkan Kiblat dalam AR. Gunakan kompas sebagai gantinya.</string>
+    <string name="qibla_ar_install_title">Dapatkan Dukungan AR</string>
+    <string name="qibla_ar_install_message">Kiblat dalam AR memerlukan Google Play Services for AR. Instal dari Play Store untuk melanjutkan.</string>
+    <string name="qibla_ar_install_action">Instal</string>
+    <string name="qibla_ar_failed_title">AR Berhenti</string>
+    <string name="qibla_ar_failed_message">Kamera terganggu. Coba lagi sebentar lagi.</string>
+    <string name="qibla_ar_try_again">Coba Lagi</string>
 </resources>

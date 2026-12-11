@@ -6,4 +6,23 @@
     <string name="qibla_location_off_title">Location Is Turned Off</string>
     <string name="qibla_location_off_message">Turn on location in your device settings so Hidayah can work out the direction of the Kaaba from where you are.</string>
     <string name="qibla_location_off_action">Open Location Settings</string>
+    <string name="qibla_ar_button">Show Qibla in AR</string>
+    <string name="qibla_ar_close">Close</string>
+    <string name="qibla_ar_reset">Recalibrate</string>
+    <string name="qibla_ar_move_hint">Tap the floor to move the prayer mat</string>
+    <string name="qibla_ar_point_hint">Point your phone ahead of you</string>
+    <string name="qibla_ar_calibrating_hint">Hold your phone steady to line up with north</string>
+    <string name="qibla_ar_interference_hint">Compass is unsteady. Move away from metal objects.</string>
+    <string name="qibla_ar_floor_hint">Move your phone slowly to find the floor</string>
+    <string name="qibla_ar_camera_denied_title">Camera Is Off</string>
+    <string name="qibla_ar_camera_denied_message">Turn on camera access for Hidayah in Settings to see the Qibla in AR.</string>
+    <string name="qibla_ar_camera_permission_action">Allow Camera</string>
+    <string name="qibla_ar_unsupported_title">AR Not Available</string>
+    <string name="qibla_ar_unsupported_message">This device can’t show the Qibla in AR. Use the compass instead.</string>
+    <string name="qibla_ar_install_title">Get AR Support</string>
+    <string name="qibla_ar_install_message">Qibla in AR needs Google Play Services for AR. Install it from the Play Store to continue.</string>
+    <string name="qibla_ar_install_action">Install</string>
+    <string name="qibla_ar_failed_title">AR Stopped</string>
+    <string name="qibla_ar_failed_message">Something interrupted the camera. Try again in a moment.</string>
+    <string name="qibla_ar_try_again">Try Again</string>
 </resources>

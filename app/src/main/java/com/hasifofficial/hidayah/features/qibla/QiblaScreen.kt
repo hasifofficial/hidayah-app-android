@@ -44,6 +44,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,6 +64,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.qibla.AndroidQiblaSensor
+import com.hasifofficial.hidayah.features.qibla.ar.QiblaArScreen
 import com.hasifofficial.hidayah.features.qibla.components.QiblaMessageView
 import com.hasifofficial.hidayah.features.qibla.components.QiblaPointerView
 import com.hasifofficial.hidayah.features.qibla.components.QiblaSearchingDots
@@ -85,6 +89,22 @@ fun QiblaScreen(
     val container = LocalAppContainer.current
     val viewModel = sharedViewModel { QiblaViewModel(AndroidQiblaSensor(container.context)) }
     val context = LocalContext.current
+
+    // The AR view takes over the whole screen. Leaving this composition stops the compass and its haptics meanwhile.
+    var showsAr by rememberSaveable { mutableStateOf(false) }
+    val arBearing = viewModel.qiblaBearing
+    val arCoordinate = viewModel.coordinate
+    if (showsAr && arBearing != null && arCoordinate != null) {
+        QiblaArScreen(
+            bearing = arBearing,
+            coordinate = arCoordinate,
+            distanceText = viewModel.distanceText,
+            onClose = { showsAr = false },
+        )
+        return
+    }
+    val showsArButton = container.featureFlags.isQiblaArEnabled && viewModel.status == QiblaViewModel.Status.READY
+
     val view = LocalView.current
     val colors = AppColors.current
 
@@ -152,6 +172,13 @@ fun QiblaScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(SymbolIcon.vector("chevron.backward"), contentDescription = stringResource(R.string.common_back), tint = Color.White)
+                    }
+                },
+                actions = {
+                    if (showsArButton) {
+                        IconButton(onClick = { showsAr = true }) {
+                            Icon(SymbolIcon.vector("arkit"), contentDescription = stringResource(R.string.qibla_ar_button), tint = Color.White)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
