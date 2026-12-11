@@ -16,6 +16,7 @@ firebaseBom = "35.2.0"
 fragment = "1.9.1"
 googleServices = "4.6.0"
 crashlyticsPlugin = "3.0.8"
+arcore = "1.58.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -43,6 +44,7 @@ room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+arcore = { module = "com.google.ar:core", version.ref = "arcore" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
 [plugins]

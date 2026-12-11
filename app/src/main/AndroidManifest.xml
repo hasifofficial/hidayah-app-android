@@ -7,11 +7,14 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Qibla in AR only. -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- The azan on time. Off by default on Android 14+, where the app offers to open the setting. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".HidayahApplication"
@@ -23,6 +26,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Hidayah"
         android:enableOnBackInvokedCallback="true">
+
+        <!-- AR is an extra: the Play Store doesn't require ARCore, and the app asks to install it only when the user opens Qibla in AR. -->
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
 
         <activity
             android:name=".MainActivity"

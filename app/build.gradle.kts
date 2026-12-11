@@ -102,6 +102,9 @@ dependencies {
 
     implementation(libs.glance.appwidget)
 
+    // Qibla in AR. Optional: the app installs and runs without Google Play Services for AR.
+    implementation(libs.arcore)
+
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
 }
