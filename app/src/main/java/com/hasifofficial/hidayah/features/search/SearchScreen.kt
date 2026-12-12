@@ -65,6 +65,7 @@ import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.forms.SearchField
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
@@ -100,6 +101,7 @@ fun SearchScreen(
                     SearchField(
                         query = viewModel.keyword,
                         onQueryChange = viewModel::updateKeyword,
+                        placeholder = stringResource(R.string.search_textfield_placeholder),
                         modifier = Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                             // Same centred 760dp column as the results (and the other tablet screens).
@@ -135,49 +137,6 @@ fun SearchScreen(
                 )
             }
         }
-    }
-}
-
-/** A Material 3 search input with a magnifier and a clear button. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    val focusManager = LocalFocusManager.current
-    val colors = AppColors.current
-    Box(modifier.fillMaxWidth()) {
-        TextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, colors.lightGreen.copy(alpha = 0.12f), SearchBarDefaults.inputFieldShape),
-            placeholder = { Text(stringResource(R.string.search_textfield_placeholder), maxLines = 1) },
-            leadingIcon = { Icon(SymbolIcon.vector("magnifyingglass"), contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(SymbolIcon.vector("xmark.circle.fill"), contentDescription = stringResource(R.string.search_clear_accessibility))
-                    }
-                }
-            },
-            singleLine = true,
-            shape = SearchBarDefaults.inputFieldShape,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = colors.backgroundGray,
-                unfocusedContainerColor = colors.backgroundGray,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                cursorColor = colors.lightGreen,
-                focusedLeadingIconColor = colors.textGray,
-                unfocusedLeadingIconColor = colors.textGray,
-                // textGray, not placeholderGray: that one is the faint shimmer colour, too light for text.
-                focusedPlaceholderColor = colors.textGray,
-                unfocusedPlaceholderColor = colors.textGray,
-            ),
-        )
     }
 }
 
