@@ -91,7 +91,10 @@ fun QiblaScreen(
     val context = LocalContext.current
 
     // The AR view takes over the whole screen. Leaving this composition stops the compass and its haptics meanwhile.
+    val isArEnabled = container.featureFlags.isQiblaAREnabled
     var showsAr by rememberSaveable { mutableStateOf(false) }
+    // The config turned AR off while it was open.
+    if (!isArEnabled) showsAr = false
     val arBearing = viewModel.qiblaBearing
     val arCoordinate = viewModel.coordinate
     if (showsAr && arBearing != null && arCoordinate != null) {
@@ -103,7 +106,7 @@ fun QiblaScreen(
         )
         return
     }
-    val showsArButton = container.featureFlags.isQiblaArEnabled && viewModel.status == QiblaViewModel.Status.READY
+    val showsArButton = isArEnabled && viewModel.status == QiblaViewModel.Status.READY
 
     val view = LocalView.current
     val colors = AppColors.current
