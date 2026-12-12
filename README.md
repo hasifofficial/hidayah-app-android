@@ -24,7 +24,8 @@ free app, with no ads and no subscription.
 - **Quran**: verse-by-verse reading with translations and audio recitation, or
   the page-by-page Madani Mushaf. Bookmarks, notes and continue reading.
 - **Prayer Times and Qibla**: times for your location (JAKIM and other
-  calculation methods), azan notifications and a Qibla compass.
+  calculation methods), azan notifications and a Qibla compass, with an AR
+  view that lays a prayer mat on your floor facing the Qibla.
 - **Dhikr**: Al-Mathurat for morning and evening, a Tasbih counter and a
   Rakaat Counter.
 - **Istiqamah Tracker**: a daily checklist of good deeds with streaks and levels.
