@@ -3,6 +3,7 @@ package com.hasifofficial.hidayah.core.persistence
 import android.content.Context
 import android.util.Log
 import androidx.room.Room
+import com.hasifofficial.hidayah.core.hisnulmuslim.HisnBookmark
 import com.hasifofficial.hidayah.core.models.Category
 import com.hasifofficial.hidayah.core.fasting.QadaStore
 import com.hasifofficial.hidayah.core.haid.HaidStore
@@ -22,6 +23,7 @@ import com.hasifofficial.hidayah.core.persistence.database.LegacyJsonImport
 import com.hasifofficial.hidayah.core.persistence.database.StoredBookmark
 import com.hasifofficial.hidayah.core.persistence.database.StoredCategory
 import com.hasifofficial.hidayah.core.persistence.database.StoredHaidPeriod
+import com.hasifofficial.hidayah.core.persistence.database.StoredHisnBookmark
 import com.hasifofficial.hidayah.core.persistence.database.StoredQadaFast
 import com.hasifofficial.hidayah.core.persistence.database.StoredQuranNote
 import com.hasifofficial.hidayah.core.persistence.database.StoredTask
@@ -198,6 +200,28 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
             }
         }
         dao.all().map { SurahBookmark(it.surahNumber, it.numberInSurah) }
+    }
+
+    // endregion
+
+    // region Hisnul Muslim bookmarks
+
+    /** Every bookmarked du'a, most recently bookmarked first. */
+    fun hisnBookmarks(): List<HisnBookmark> = read {
+        database.hisnBookmarkDao().all().map { HisnBookmark(it.duaId, it.chapterId) }
+    }
+
+    /** Bookmarks the du'a, or removes its bookmark if it has one. Returns every bookmark afterwards. */
+    fun toggleHisnBookmark(bookmark: HisnBookmark, now: Long = System.currentTimeMillis()): List<HisnBookmark> = read {
+        val dao = database.hisnBookmarkDao()
+        database.runInTransaction {
+            if (dao.find(bookmark.duaId) != null) {
+                dao.delete(bookmark.duaId)
+            } else {
+                dao.upsert(StoredHisnBookmark(bookmark.duaId, bookmark.chapterId, now))
+            }
+        }
+        dao.all().map { HisnBookmark(it.duaId, it.chapterId) }
     }
 
     // endregion

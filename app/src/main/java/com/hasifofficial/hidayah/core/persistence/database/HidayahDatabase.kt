@@ -24,6 +24,7 @@ import androidx.room.Upsert
  *     auto-migration carries every version 1 row over as it is.
  *  3. Adds Haid & Nifas (haid_periods). A new table only, carried over by an auto-migration.
  *  4. Adds Quran notes (quran_notes). A new table only, carried over by an auto-migration.
+ *  5. Adds Hisnul Muslim bookmarks (hisn_bookmarks). A new table only, carried over by an auto-migration.
  */
 
 @Entity(tableName = "tasks", indices = [Index("sortOrder")])
@@ -118,6 +119,14 @@ data class StoredQuranNote(
     val text: String,
     val createdAt: Long,
     val updatedAt: Long,
+)
+
+/** A bookmarked Hisnul Muslim du'a. Du'a ids are unique across the book; the chapter is kept to open it. */
+@Entity(tableName = "hisn_bookmarks", indices = [Index("createdAt")])
+data class StoredHisnBookmark(
+    @PrimaryKey val duaId: Int,
+    val chapterId: Int,
+    val createdAt: Long,
 )
 
 @Dao
@@ -282,10 +291,28 @@ interface QuranNoteDao {
     fun delete(id: String)
 }
 
+/** Hisnul Muslim bookmarks. Resetting the tracker never touches this table. */
+@Dao
+interface HisnBookmarkDao {
+    /** Most recently bookmarked first. */
+    @Query("SELECT * FROM hisn_bookmarks ORDER BY createdAt DESC")
+    fun all(): List<StoredHisnBookmark>
+
+    @Query("SELECT * FROM hisn_bookmarks WHERE duaId = :duaId LIMIT 1")
+    fun find(duaId: Int): StoredHisnBookmark?
+
+    @Upsert
+    fun upsert(bookmark: StoredHisnBookmark)
+
+    @Query("DELETE FROM hisn_bookmarks WHERE duaId = :duaId")
+    fun delete(duaId: Int)
+}
+
 @Database(
     entities = [
         StoredTask::class, StoredCategory::class, StoredDay::class, StoredBookmark::class,
         StoredQadaYear::class, StoredQadaFast::class, StoredHaidPeriod::class, StoredQuranNote::class,
+        StoredHisnBookmark::class,
     ],
     version = HidayahDatabase.VERSION,
     exportSchema = true,
@@ -293,6 +320,7 @@ interface QuranNoteDao {
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class HidayahDatabase : RoomDatabase() {
@@ -301,9 +329,10 @@ abstract class HidayahDatabase : RoomDatabase() {
     abstract fun qadaDao(): QadaDao
     abstract fun haidDao(): HaidDao
     abstract fun quranNoteDao(): QuranNoteDao
+    abstract fun hisnBookmarkDao(): HisnBookmarkDao
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
         const val FILE_NAME = "hidayah.db"
     }
 }
