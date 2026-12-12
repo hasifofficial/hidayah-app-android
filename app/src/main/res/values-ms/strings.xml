@@ -11,14 +11,12 @@
     <string name="push_notification_kahf_reminder_title">Peringatan Al-Kahfi</string>
     <string name="push_notification_kahf_reminder_body">Jumaat Mubarak. Sudahkah anda membaca Al-Kahfi hari ini?</string>
     <string name="search_header_title">Cari</string>
-    <string name="search_textfield_placeholder">Cari surah, nota atau Mathurat</string>
+    <string name="search_textfield_placeholder">Cari surah, nota, doa</string>
     <string name="search_bookmarked_surah_section_title">Penanda</string>
     <string name="search_surah_section_title">Surah</string>
     <string name="search_mathurat_section_title">Al-Mathurat</string>
     <string name="surah_list_header_title">Al-Quran</string>
     <string name="surah_list_subtitle">%1$s • %2$s ayat</string>
-    <string name="surah_list_search_empty_title">Tiada Hasil Carian\n</string>
-    <string name="surah_list_search_empty_subtitle">Sila cuba kata kunci lain.</string>
     <string name="surah_list_empty_list_title">Alamak!\n</string>
     <string name="surah_list_empty_list_subtitle">Ada masalah berlaku.\nSila cuba lagi.</string>
     <string name="bookmark_list_header_title">Penanda</string>
@@ -369,6 +367,11 @@
     <string name="hisn_bookmark_subtitle_format">Bab %1$d · Doa %2$d</string>
     <string name="hisn_bookmark_accessibility">Tanda doa %1$d</string>
     <string name="hisn_remove_bookmark_accessibility">Buang penanda doa %1$d</string>
+    <string name="search_hisn_section_title">Hisnul Muslim</string>
+    <string name="search_idle_title">Cari dalam Hidayah</string>
+    <string name="search_idle_subtitle">Cari surah, penanda dan nota anda, serta doa.</string>
+    <string name="search_empty_title">Tiada Hasil</string>
+    <string name="search_empty_subtitle">Cuba perkataan lain, seperti nama surah atau keadaan seperti “musafir”.</string>
     <string name="whats_new_title">Apa yang Baharu</string>
     <string name="whats_new_skip">Langkau</string>
     <string name="whats_new_next">Seterusnya</string>

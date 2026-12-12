@@ -247,6 +247,7 @@ private fun TabContent(tab: AppTab) {
                 SearchScreen(
                     onSelectSurah = openSurah,
                     onSelectMathurat = { order -> router.openMathurat(order) },
+                    onSelectHisnChapter = { router.push(AppRoute.HisnChapter(it)) },
                     onOpenSettings = openSettings,
                 )
             }
