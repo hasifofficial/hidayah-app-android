@@ -15,6 +15,7 @@ enum class AppFeature(
 ) {
     QURAN("quran", R.string.surah_list_header_title, R.string.explore_quran_subtitle, "book.fill", R.drawable.illustration_quran),
     MATHURAT("mathurat", R.string.mathurat_header_title, R.string.explore_mathurat_subtitle, "sun.horizon.fill", R.drawable.illustration_mathurat),
+    HISN("hisn", R.string.hisn_header_title, R.string.explore_hisn_subtitle, "hands.and.sparkles.fill", R.drawable.illustration_hisn),
     PRAYER("prayer", R.string.prayer_header_title, R.string.explore_prayer_subtitle, "clock.fill", R.drawable.illustration_prayer),
     TASBIH("tasbih", R.string.tasbih_tab_title, R.string.explore_tasbih_subtitle, "circle.grid.3x3.fill", R.drawable.illustration_tasbih),
     QIBLA("qibla", R.string.qibla_header_title, R.string.explore_qibla_subtitle, "location.north.circle.fill", R.drawable.illustration_qibla),
@@ -45,6 +46,7 @@ enum class AppFeature(
         get() = when (this) {
             QURAN -> Destination.Route(AppRoute.QuranList)
             MATHURAT -> Destination.Route(AppRoute.Mathurat)
+            HISN -> Destination.Route(AppRoute.HisnulMuslim)
             PRAYER -> Destination.Route(AppRoute.PrayerTimes)
             TASBIH -> Destination.Route(AppRoute.Tasbih)
             QIBLA -> Destination.Route(AppRoute.Qibla)

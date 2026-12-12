@@ -38,6 +38,9 @@ import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.explore.ExploreScreen
 import com.hasifofficial.hidayah.features.home.HomeScreen
+import com.hasifofficial.hidayah.features.hisnulmuslim.HisnBookmarkListScreen
+import com.hasifofficial.hidayah.features.hisnulmuslim.HisnChapterScreen
+import com.hasifofficial.hidayah.features.hisnulmuslim.HisnulMuslimScreen
 import com.hasifofficial.hidayah.features.mathurat.MathuratScreen
 import com.hasifofficial.hidayah.features.prayertimes.PrayerTimesScreen
 import com.hasifofficial.hidayah.features.prayertimes.settings.PrayerAdjustmentsScreen
@@ -226,6 +229,7 @@ private fun TabContent(tab: AppTab) {
                 ReadingScreen(
                     onOpenQuran = { router.push(AppRoute.QuranList) },
                     onOpenMathurat = { router.push(AppRoute.Mathurat) },
+                    onOpenHisnulMuslim = { router.push(AppRoute.HisnulMuslim) },
                     onOpenSettings = openSettings,
                 )
             }
@@ -263,6 +267,24 @@ private fun TabContent(tab: AppTab) {
                 MathuratScreen(
                     focusOrder = router.mathuratFocusOrder,
                     onFocusConsumed = { router.mathuratFocusOrder = null },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.HisnulMuslim> {
+                HisnulMuslimScreen(
+                    onSelectChapter = { router.push(AppRoute.HisnChapter(it)) },
+                    onOpenBookmarks = { router.push(AppRoute.HisnBookmarks) },
+                    onOpenSettings = openSettings,
+                    onBack = back,
+                )
+            }
+            entry<AppRoute.HisnChapter> { key ->
+                HisnChapterScreen(chapterId = key.chapterId, onOpenSettings = openSettings, onBack = back)
+            }
+            entry<AppRoute.HisnBookmarks> {
+                HisnBookmarkListScreen(
+                    onSelect = { router.push(AppRoute.HisnChapter(it)) },
                     onOpenSettings = openSettings,
                     onBack = back,
                 )

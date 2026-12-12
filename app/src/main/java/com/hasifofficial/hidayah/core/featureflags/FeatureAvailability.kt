@@ -19,7 +19,8 @@ data class FeatureAvailability(val disabled: Set<AppFeature> = emptySet()) {
     /** A tab shows while any feature in it is on. Home always shows. */
     fun isVisible(tab: AppTab): Boolean = when (tab) {
         AppTab.HOME -> true
-        AppTab.READING, AppTab.SEARCH -> isEnabled(AppFeature.QURAN) || isEnabled(AppFeature.MATHURAT)
+        AppTab.READING, AppTab.SEARCH ->
+            isEnabled(AppFeature.QURAN) || isEnabled(AppFeature.MATHURAT) || isEnabled(AppFeature.HISN)
         AppTab.TRACKER -> isEnabled(AppFeature.TRACKER)
     }
 
@@ -45,6 +46,7 @@ val AppRoute.feature: AppFeature?
         AppRoute.QuranList, is AppRoute.SurahDetail, AppRoute.BookmarkList, AppRoute.QuranNoteList, is AppRoute.QuranNoteEditor,
         -> AppFeature.QURAN
         AppRoute.Mathurat -> AppFeature.MATHURAT
+        AppRoute.HisnulMuslim, is AppRoute.HisnChapter, AppRoute.HisnBookmarks -> AppFeature.HISN
         AppRoute.Tasbih -> AppFeature.TASBIH
         AppRoute.Qibla -> AppFeature.QIBLA
         AppRoute.Rakaat -> AppFeature.RAKAAT

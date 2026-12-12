@@ -6,7 +6,8 @@ import com.hasifofficial.hidayah.features.explore.AppFeature
 
 /**
  * Maps `hidayahapp://inAppDeeplink/...` links to router destinations:
- * `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer`, `qibla` or `qada`.
+ * `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `hisn[/<chapter>]`, `prayer`, `qibla`
+ * or `qada`.
  */
 class DeeplinkManager(private val router: AppRouter) {
     sealed interface DeepLink {
@@ -15,6 +16,7 @@ class DeeplinkManager(private val router: AppRouter) {
         data object Bookmark : DeepLink
         data object Tracker : DeepLink
         data class Mathurat(val order: Int?) : DeepLink
+        data class Hisn(val chapter: Int?) : DeepLink
         data object Qibla : DeepLink
         data object Qada : DeepLink
         data object Prayer : DeepLink
@@ -25,6 +27,7 @@ class DeeplinkManager(private val router: AppRouter) {
                 Quran, is QuranDetail, Bookmark -> AppFeature.QURAN
                 Tracker -> AppFeature.TRACKER
                 is Mathurat -> AppFeature.MATHURAT
+                is Hisn -> AppFeature.HISN
                 Qibla -> AppFeature.QIBLA
                 Qada -> AppFeature.QADA
                 Prayer -> AppFeature.PRAYER
@@ -40,6 +43,7 @@ class DeeplinkManager(private val router: AppRouter) {
                     "bookmark" -> Bookmark
                     "tracker" -> Tracker
                     "mathurat" -> Mathurat(parts.getOrNull(1)?.toIntOrNull())
+                    "hisn" -> Hisn(parts.getOrNull(1)?.toIntOrNull())
                     "qibla" -> Qibla
                     "qada" -> Qada
                     "prayer" -> Prayer
@@ -65,6 +69,7 @@ class DeeplinkManager(private val router: AppRouter) {
             DeepLink.Bookmark -> router.openReading(listOf(AppRoute.QuranList, AppRoute.BookmarkList))
             DeepLink.Tracker -> { router.popToRoot(AppTab.TRACKER); router.selectTab(AppTab.TRACKER) }
             is DeepLink.Mathurat -> router.openMathurat(link.order)
+            is DeepLink.Hisn -> router.openHisnulMuslim(link.chapter)
             DeepLink.Qibla -> router.openHome(listOf(AppRoute.Explore, AppRoute.Qibla))
             DeepLink.Qada -> router.openHome(listOf(AppRoute.Explore, AppRoute.QadaFasting))
             DeepLink.Prayer -> router.openHome(listOf(AppRoute.PrayerTimes))
