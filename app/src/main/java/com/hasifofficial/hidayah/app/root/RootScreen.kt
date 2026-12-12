@@ -223,6 +223,8 @@ private fun TabContent(tab: AppTab) {
                     onOpenSettings = openSettings,
                     onOpenQada = { router.push(AppRoute.QadaFasting) },
                     onOpenPrayerTimes = { router.push(AppRoute.PrayerTimes) },
+                    onOpenHisnBookmarks = { router.push(AppRoute.HisnBookmarks) },
+                    onSelectHisnChapter = { router.push(AppRoute.HisnChapter(it)) },
                 )
             }
             entry<AppRoute.Reading> {

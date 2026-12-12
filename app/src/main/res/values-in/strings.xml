@@ -22,7 +22,7 @@
     <string name="bookmark_list_header_title">Penanda</string>
     <string name="bookmark_list_subtitle">Ayat %1$s</string>
     <string name="bookmark_list_empty_list_title">Anda belum punya penanda\n</string>
-    <string name="bookmark_list_empty_list_subtitle">Ketuk ikon penanda saat membaca untuk menambahkan penanda</string>
+    <string name="bookmark_list_empty_list_subtitle">Ketuk ikon penanda pada ayat untuk menyimpannya di sini.</string>
     <string name="tracker_list_tab_bar_title">Pelacak</string>
     <string name="tracker_list_header_title">Pelacak Istiqamah</string>
     <string name="tracker_list_add_task">Tambah Tugas</string>
@@ -284,7 +284,6 @@
     <string name="home_greeting">Assalamu\'alaikum</string>
     <string name="home_hijri_date_format">%1$s H</string>
     <string name="home_tracker_progress_format">%1$d dari %2$d selesai</string>
-    <string name="home_bookmarks_empty">Belum ada ayat tersimpan</string>
     <string name="home_see_all">Lihat semua</string>
     <string name="home_see_more">Lihat lainnya</string>
     <string name="home_see_all_bookmarks_accessibility">Lihat semua penanda</string>
@@ -364,6 +363,9 @@
     <string name="hisn_bookmark_list_count_format">%1$d doa tersimpan</string>
     <string name="hisn_bookmark_list_empty_title">Belum Ada Penanda</string>
     <string name="hisn_bookmark_list_empty_subtitle">Ketuk ikon penanda pada doa untuk menyimpannya di sini.</string>
+    <string name="home_see_all_hisn_bookmarks_accessibility">Lihat semua doa tersimpan</string>
+    <string name="home_see_more_hisn_bookmarks_accessibility">Lihat doa tersimpan lainnya</string>
+    <string name="hisn_bookmark_card_detail">Doa %1$d</string>
     <string name="hisn_bookmark_subtitle_format">Bab %1$d · Doa %2$d</string>
     <string name="hisn_bookmark_accessibility">Tandai doa %1$d</string>
     <string name="hisn_remove_bookmark_accessibility">Hapus penanda doa %1$d</string>

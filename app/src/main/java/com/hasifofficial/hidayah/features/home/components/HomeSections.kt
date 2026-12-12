@@ -155,10 +155,9 @@ fun HomeTrackerCard(
 
 /** The "See more" card ending Home's bookmark row when there are more bookmarks than shown. */
 @Composable
-fun HomeSeeMoreCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeSeeMoreCard(onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
     val colors = AppColors.current
     val shape = RoundedCornerShape(18.dp)
-    val label = stringResource(R.string.home_see_more_bookmarks_accessibility)
     Column(
         modifier
             .fillMaxHeight()
@@ -191,36 +190,5 @@ fun HomeSeeMoreCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.SemiBold,
             color = colors.title,
         )
-    }
-}
-
-/** Shown in the Bookmarks section until the user saves an ayah. */
-@Composable
-fun HomeBookmarksEmptyState(modifier: Modifier = Modifier) {
-    val colors = AppColors.current
-    Row(
-        modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.backgroundGray)
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IllustrationImage(Illustration.bookmark, size = 46.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(R.string.home_bookmarks_empty),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.title,
-            )
-            Text(
-                stringResource(R.string.bookmark_list_empty_list_subtitle),
-                fontSize = 13.sp,
-                color = colors.textGray,
-            )
-        }
     }
 }
