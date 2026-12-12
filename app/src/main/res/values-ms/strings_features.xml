@@ -5,4 +5,23 @@
     <string name="qibla_location_off_title">Lokasi Dimatikan</string>
     <string name="qibla_location_off_message">Hidupkan lokasi dalam tetapan peranti anda supaya Hidayah dapat menentukan arah Kaabah dari tempat anda berada.</string>
     <string name="qibla_location_off_action">Buka Tetapan Lokasi</string>
+    <string name="qibla_ar_button">Tunjuk Kiblat dalam AR</string>
+    <string name="qibla_ar_close">Tutup</string>
+    <string name="qibla_ar_reset">Tentukur Semula</string>
+    <string name="qibla_ar_move_hint">Ketik lantai untuk mengalihkan sejadah</string>
+    <string name="qibla_ar_point_hint">Halakan telefon anda ke hadapan</string>
+    <string name="qibla_ar_calibrating_hint">Pegang telefon anda dengan stabil untuk menyelaraskan arah utara</string>
+    <string name="qibla_ar_interference_hint">Kompas tidak stabil. Jauhkan diri daripada objek logam.</string>
+    <string name="qibla_ar_floor_hint">Gerakkan telefon anda perlahan-lahan untuk mencari lantai</string>
+    <string name="qibla_ar_camera_denied_title">Kamera Dimatikan</string>
+    <string name="qibla_ar_camera_denied_message">Hidupkan akses kamera untuk Hidayah dalam Tetapan untuk melihat Kiblat dalam AR.</string>
+    <string name="qibla_ar_camera_permission_action">Benarkan Kamera</string>
+    <string name="qibla_ar_unsupported_title">AR Tidak Tersedia</string>
+    <string name="qibla_ar_unsupported_message">Peranti ini tidak dapat memaparkan Kiblat dalam AR. Gunakan kompas sebagai ganti.</string>
+    <string name="qibla_ar_install_title">Dapatkan Sokongan AR</string>
+    <string name="qibla_ar_install_message">Kiblat dalam AR memerlukan Google Play Services for AR. Pasang daripada Play Store untuk meneruskan.</string>
+    <string name="qibla_ar_install_action">Pasang</string>
+    <string name="qibla_ar_failed_title">AR Terhenti</string>
+    <string name="qibla_ar_failed_message">Kamera telah terganggu. Cuba lagi sebentar nanti.</string>
+    <string name="qibla_ar_try_again">Cuba Lagi</string>
 </resources>

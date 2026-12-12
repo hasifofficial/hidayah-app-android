@@ -27,7 +27,7 @@ android {
         applicationId = "com.hasifofficial.hidayah"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
+        versionCode = 7
         versionName = "1.2.0"
     }
 
@@ -101,6 +101,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.glance.appwidget)
+
+    // Qibla in AR. Optional: the app installs and runs without Google Play Services for AR.
+    implementation(libs.arcore)
 
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)

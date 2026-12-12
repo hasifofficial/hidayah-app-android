@@ -1,6 +1,11 @@
 package com.hasifofficial.hidayah.shared.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.TurnLeft
+import androidx.compose.material.icons.filled.TurnRight
+import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -52,6 +57,12 @@ object SymbolIcon {
         "arrow.clockwise", "clock.arrow.circlepath" -> Icons.Filled.Refresh
         "arrow.counterclockwise" -> Icons.Filled.Undo
         "xmark" -> Icons.Filled.Close
+        // Qibla in AR
+        "arkit" -> Icons.Filled.ViewInAr
+        "camera" -> Icons.Filled.PhotoCamera
+        "arrow.turn.up.right" -> Icons.Filled.TurnRight
+        "arrow.turn.up.left" -> Icons.Filled.TurnLeft
+        "location.north.line" -> Icons.Filled.Navigation
         "xmark.circle.fill" -> Icons.Filled.Cancel
         "ellipsis" -> Icons.Filled.MoreHoriz
         "square.and.arrow.up" -> Icons.Filled.Share

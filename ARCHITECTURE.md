@@ -88,7 +88,7 @@ core/
 - `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used. `SurahCatalog` caches the surah list in the cache directory.
 - `FeatureService` downloads the feature flag file from `hidayah.hasifofficial.com`: `/experiments/staging/config.json` in debug builds, `/experiments/config.json` in release.
 - `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
-- `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed.
+- `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed. Only Qibla in AR needs Google Play Services for AR (see Qibla AR).
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
 - `QadaFastingManager` is the Qada fasting facade, one per process in `AppContainer`, shared by the Qada screen and Home. Its `ledger` (`QadaLedger`: days owed per Hijri year and the fasts kept) is Compose snapshot state. A new fast counts against the oldest Ramadan still owed. It reads and writes through `QadaStore`, which `HidayahStore` implements. `RamadanCalendar` answers the Hijri questions (latest Ramadan, days until the next) with java.time's Umm al-Qura chronology, which covers 1300–1600 AH.
 - `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
@@ -125,6 +125,18 @@ Examples:
 - Both readers record where the reader stopped: the list reader the ayah at the top of the screen, the Mushaf the ayah each page stands for (the opened ayah, else the page's first). The Quran list shows it in `ContinueReadingCard`.
 - Notes: each ayah can hold one note, written in `QuranNoteEditorScreen` (the `QuranNoteEditor` route, pushed from the list reader's note button, the Mushaf toolbar or the Notes list). A Mushaf page note goes on the ayah the page stands for, so it shows under that ayah in List mode. `QuranNoteListScreen` lists and searches them (text, surah, or a reference such as `18:10`, via `QuranNoteItem.matches`), and Search has a Notes section. Screens that show notes re-read them on resume.
 - `MushafScreen` hides the rail or drawer on wide screens. Its spreads turn like a book in `MushafBookPager`, which records each page in a graphics layer; `MushafPageCurl` draws those layers in strips around a cylinder. With TalkBack or animations off, spreads slide in `MushafSpreadPager` instead.
+
+### Qibla AR
+
+The AR button in the Qibla top bar (shown once the compass is `READY` and the `isQiblaAREnabled` flag is on; off when the config doesn't set it, and the key is shared with iOS, so use the file's `platforms.android` value to set Android apart) swaps `QiblaScreen` for `QiblaArScreen`, handing it the Qibla bearing, coordinate and distance from `QiblaViewModel`. Leaving the compass's composition stops its sensors and haptics while AR is open. If the config turns the flag off while AR is open, it closes. It follows the iOS `QiblaARView`, and everything lives in `features/qibla/ar`:
+
+- `QiblaArScreen` asks for the camera when it opens, checks ARCore's availability and asks to install Google Play Services for AR (ARCore's own prompt, then an Install message if the user declines), and owns the `Session` and `GLSurfaceView` lifecycle. Unsupported devices, a denied camera and failures each get a `QiblaMessageView`. Debug builds show a line with the north offset and compass spread, for comparing phones.
+- ARCore has no equivalent of ARKit's `.gravityAndHeading`: its world is level, but `-z` is wherever the camera faced at the start. `QiblaArCompass` keeps the rotation vector sensor's full rotation (corrected to true north with `GeomagneticField`), and on each steady frame (turning under 25°/s) `QiblaArRenderer` compares the compass bearing of one axis of the phone with ARCore's bearing of the same axis from `Frame.androidSensorPose`. `NorthAlignment` locks the offset once 40 samples agree within 6°, or reports `UNSTEADY` (shown as a hint to move away from metal). It stays locked; Recalibrate starts it over.
+- `QiblaArRenderer` draws with plain OpenGL ES 2 (no scene engine, to keep the APK small): the camera image, then a mat laid 0.9 m ahead on the lowest floor at least 0.4 m below the phone, with chevrons and a Kaaba marker beyond it, turned by the bearing less the offset. Tapping the floor moves it without turning it. ARCore's ambient light estimate tints the scene. Heading reaches Compose only when the rounded degree changes.
+- `QiblaArGeometry` and `NorthAlignment` hold the pure maths (AR and compass bearings, the offset, direction and yaw, alignment hysteresis shared with the compass tolerances).
+- `PrayerMatTexture` draws a plain version of the iOS mat with `Canvas` (border, mihrab arch at the head, foot panel) and a soft shadow; there are no normal or roughness maps or fringe yet. The head of the image is `v = 0` and faces `-z`.
+
+ARCore is optional (`com.google.ar.core` meta-data `optional`, camera feature not required), so the Play Store still offers the app to every device. Frames never leave the device.
 
 ## Shared
 
@@ -301,6 +313,7 @@ There is no DI framework. `AppContainer` is the composition root: it constructs 
 | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Qibla direction (asked when Qibla opens) and nearby prayer times (approximate; asked by Use My Location). Coordinates to about a kilometre go to Aladhan; declare *Approximate location* in the Data safety form |
 | `SCHEDULE_EXACT_ALARM` | The azan on time (off by default on Android 14+; the app offers to open the setting) |
 | `VIBRATE` | Haptic feedback |
+| `CAMERA` | Qibla in AR only (asked when it opens). Frames are processed on the device by ARCore and never leave it |
 
 The app has no analytics or tracking. It uses Firebase Crashlytics to report crashes, and one handled error: the database failing to open (`CrashReporting.record`). Reports carry the stack trace, device model, Android version and a random installation ID, and nothing the user typed or saved. Declare them under *Crash logs* and *Diagnostics* in the Play Console's Data safety form.
 

@@ -27,6 +27,9 @@ enum class FeatureFlagKey {
     isIstiqamahTrackerEnabled,
     isPrayerTimeEnabled,
 
+    /** Whether the Qibla screen shows its AR button. Off unless the file turns it on; the Qibla flag must be on too. */
+    isQiblaAREnabled,
+
     /** json: the surah numbers in Quran Quick Access, in order, such as `[18, 36, 67]`. `[]` hides the section. */
     quranQuickAccessSurahs,
 
@@ -94,6 +97,10 @@ class FeatureFlags(
         val release = WhatsNewRelease.fromConfig(json(FeatureFlagKey.androidWhatsNewPagesConfig.name)) ?: fallback
         return release?.takeIf { it.features.isNotEmpty() }
     }
+
+    /** Whether the Qibla screen offers the AR view. */
+    val isQiblaAREnabled: Boolean
+        get() = bool(FeatureFlagKey.isQiblaAREnabled.name, default = false)
 
     /** The surahs Quran Quick Access shows, in order. */
     val quickAccessSurahNumbers: List<Int>
