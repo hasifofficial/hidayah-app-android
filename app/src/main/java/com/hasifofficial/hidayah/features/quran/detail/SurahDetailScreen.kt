@@ -170,6 +170,9 @@ private fun SurahListReader(
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
 
+    // Turning Tajweed Colors on after the surah loaded fetches the tajweed text.
+    LaunchedEffect(preferences.showTajweed) { viewModel.showTajweedChanged(preferences.showTajweed) }
+
     // Notes change in the editor; re-read them each time the reader shows again.
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshNotes()

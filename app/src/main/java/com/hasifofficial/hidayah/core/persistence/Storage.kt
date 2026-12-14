@@ -35,6 +35,7 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         haidMadhab,
         quranLastRead,
         quranShowNotes,
+        quranShowTajweed,
         hisnTranslationLanguage,
     }
 

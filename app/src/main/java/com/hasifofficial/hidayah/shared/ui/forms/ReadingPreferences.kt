@@ -29,6 +29,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
     private var fontSizeState by mutableFloatStateOf(storage.getFloat(Storage.Key.quranArabicFontSize, DEFAULT_ARABIC_FONT_SIZE))
     private var showTranslationState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTranslation, true))
     private var showNotesState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowNotes, true))
+    private var showTajweedState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTajweed, false))
     private var readingModeState by mutableStateOf(QuranReadingMode.fromRawValue(storage.getString(Storage.Key.quranReadingMode)))
     private var showsSpreadState by mutableStateOf(storage.getBoolean(Storage.Key.mushafShowsSpread, true))
     private var scrollsVerticallyState by mutableStateOf(storage.getBoolean(Storage.Key.mushafScrollsVertically, false))
@@ -61,6 +62,17 @@ class ReadingPreferences private constructor(private val storage: Storage) {
             storage.putBoolean(Storage.Key.quranShowNotes, value)
         }
 
+    /**
+     * Whether the Quran list reader colours each ayah by tajweed rule. Turning it on makes the
+     * reader fetch the tajweed text. Default false.
+     */
+    var showTajweed: Boolean
+        get() = showTajweedState
+        set(value) {
+            showTajweedState = value
+            storage.putBoolean(Storage.Key.quranShowTajweed, value)
+        }
+
     /** List or Mushaf. Default list. */
     var readingMode: QuranReadingMode
         get() = readingModeState
@@ -90,6 +102,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
         arabicFontSize = DEFAULT_ARABIC_FONT_SIZE
         showTranslation = true
         showNotes = true
+        showTajweed = false
         readingMode = QuranReadingMode.LIST
         mushafShowsSpread = true
         mushafScrollsVertically = false
@@ -104,6 +117,8 @@ class ReadingPreferences private constructor(private val storage: Storage) {
                 showTranslationState = storage.getBoolean(Storage.Key.quranShowTranslation, true)
             Storage.Key.quranShowNotes.name ->
                 showNotesState = storage.getBoolean(Storage.Key.quranShowNotes, true)
+            Storage.Key.quranShowTajweed.name ->
+                showTajweedState = storage.getBoolean(Storage.Key.quranShowTajweed, false)
             Storage.Key.quranReadingMode.name ->
                 readingModeState = QuranReadingMode.fromRawValue(storage.getString(Storage.Key.quranReadingMode))
             Storage.Key.mushafShowsSpread.name ->
