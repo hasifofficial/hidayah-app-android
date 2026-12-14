@@ -401,6 +401,7 @@ private fun AyahRow(
             arabicFontSize = preferences.arabicFontSize,
             translation = if (preferences.showTranslation) ayah.translation else null,
             translationIsRTL = ayah.translationIsRTL,
+            tajweed = if (preferences.showTajweed) ayah.tajweed else null,
         )
         if (preferences.showNotes && note != null) {
             QuranNoteCard(

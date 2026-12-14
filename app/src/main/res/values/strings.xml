@@ -191,6 +191,7 @@
     <string name="quran_reading_arabic_size">Arabic Text Size</string>
     <string name="quran_reading_show_translation">Show Translation</string>
     <string name="quran_reading_show_notes">Show Notes</string>
+    <string name="quran_reading_show_tajweed">Tajweed Colors</string>
     <string name="tajweed_rule_ghunnah">Ghunnah</string>
     <string name="tajweed_rule_ikhfa">Ikhfa</string>
     <string name="tajweed_rule_ikhfa_shafawi">Ikhfa Shafawi</string>

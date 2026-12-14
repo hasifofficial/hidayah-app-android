@@ -1,6 +1,7 @@
 package com.hasifofficial.hidayah.shared.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.TurnLeft
@@ -120,6 +121,7 @@ object SymbolIcon {
         "infinity" -> Icons.Filled.AllInclusive
         "number" -> Icons.Filled.Tag
         "info.circle" -> Icons.Outlined.Info
+        "paintpalette" -> Icons.Outlined.Palette
         "exclamationmark.triangle" -> Icons.Filled.Warning
         "hand.tap" -> Icons.Filled.TouchApp
         // Qibla

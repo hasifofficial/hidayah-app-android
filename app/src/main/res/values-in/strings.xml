@@ -191,6 +191,7 @@
     <string name="quran_reading_arabic_size">Ukuran Teks Arab</string>
     <string name="quran_reading_show_translation">Tampilkan Terjemahan</string>
     <string name="quran_reading_show_notes">Tampilkan Catatan</string>
+    <string name="quran_reading_show_tajweed">Warna Tajwid</string>
     <string name="tajweed_rule_ghunnah">Ghunnah</string>
     <string name="tajweed_rule_ikhfa">Ikhfa\' Haqiqi</string>
     <string name="tajweed_rule_ikhfa_shafawi">Ikhfa\' Syafawi</string>

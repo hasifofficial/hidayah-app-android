@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hasifofficial.hidayah.core.models.quran.TajweedText
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 
@@ -31,6 +32,8 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
  * @param arabicFontSize in sp; usually `ReadingPreferences.arabicFontSize`.
  * @param numberFontFamily when set, runs of Arabic-Indic digits (U+0660–U+0669, such as ayah
  *   end markers) use this font while the words stay in Kitab.
+ * @param tajweed when set, the Arabic is drawn from this, with each tajweed rule in its colour,
+ *   in place of [arabic].
  */
 @Composable
 fun ReaderTextBlock(
@@ -41,12 +44,18 @@ fun ReaderTextBlock(
     translation: String? = null,
     translationIsRTL: Boolean = false,
     numberFontFamily: FontFamily? = null,
+    tajweed: TajweedText? = null,
 ) {
     val colors = AppColors.current
     val onSurface = MaterialTheme.colorScheme.onSurface
     Column(modifier.fillMaxWidth()) {
-        val styled = remember(arabic, numberFontFamily) {
-            if (numberFontFamily != null) styledArabic(arabic, numberFontFamily) else AnnotatedString(arabic)
+        val isDark = colors.isDark
+        val styled = remember(arabic, numberFontFamily, tajweed, isDark) {
+            when {
+                tajweed != null -> tajweed.annotated(isDark)
+                numberFontFamily != null -> styledArabic(arabic, numberFontFamily)
+                else -> AnnotatedString(arabic)
+            }
         }
         Text(
             text = styled,
