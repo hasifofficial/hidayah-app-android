@@ -49,21 +49,25 @@ enum class TajweedRule(val code: Char) {
     }
 }
 
-/** One row of the tajweed colour key. Rules whose letters aren't pronounced share one grey row. */
-enum class TajweedLegendItem(@StringRes val titleRes: Int) {
-    GHUNNAH(R.string.tajweed_rule_ghunnah),
-    IKHFA(R.string.tajweed_rule_ikhfa),
-    IKHFA_SHAFAWI(R.string.tajweed_rule_ikhfa_shafawi),
-    IDGHAM_WITH_GHUNNAH(R.string.tajweed_rule_idgham_ghunnah),
-    IDGHAM_WITHOUT_GHUNNAH(R.string.tajweed_rule_idgham_no_ghunnah),
-    IDGHAM_SHAFAWI(R.string.tajweed_rule_idgham_shafawi),
-    IQLAB(R.string.tajweed_rule_iqlab),
-    QALQALAH(R.string.tajweed_rule_qalqalah),
-    MADD_NATURAL(R.string.tajweed_rule_madd_natural),
-    MADD_PERMISSIBLE(R.string.tajweed_rule_madd_permissible),
-    MADD_OBLIGATORY(R.string.tajweed_rule_madd_obligatory),
-    MADD_NECESSARY(R.string.tajweed_rule_madd_necessary),
-    NOT_PRONOUNCED(R.string.tajweed_rule_not_pronounced),
+/**
+ * One row of the tajweed colour key. Rules whose letters aren't pronounced share one grey row.
+ *
+ * @property descriptionRes one line on how the rule is read, for the Tajweed Guide.
+ */
+enum class TajweedLegendItem(@StringRes val titleRes: Int, @StringRes val descriptionRes: Int) {
+    GHUNNAH(R.string.tajweed_rule_ghunnah, R.string.tajweed_rule_ghunnah_description),
+    IKHFA(R.string.tajweed_rule_ikhfa, R.string.tajweed_rule_ikhfa_description),
+    IKHFA_SHAFAWI(R.string.tajweed_rule_ikhfa_shafawi, R.string.tajweed_rule_ikhfa_shafawi_description),
+    IDGHAM_WITH_GHUNNAH(R.string.tajweed_rule_idgham_ghunnah, R.string.tajweed_rule_idgham_ghunnah_description),
+    IDGHAM_WITHOUT_GHUNNAH(R.string.tajweed_rule_idgham_no_ghunnah, R.string.tajweed_rule_idgham_no_ghunnah_description),
+    IDGHAM_SHAFAWI(R.string.tajweed_rule_idgham_shafawi, R.string.tajweed_rule_idgham_shafawi_description),
+    IQLAB(R.string.tajweed_rule_iqlab, R.string.tajweed_rule_iqlab_description),
+    QALQALAH(R.string.tajweed_rule_qalqalah, R.string.tajweed_rule_qalqalah_description),
+    MADD_NATURAL(R.string.tajweed_rule_madd_natural, R.string.tajweed_rule_madd_natural_description),
+    MADD_PERMISSIBLE(R.string.tajweed_rule_madd_permissible, R.string.tajweed_rule_madd_permissible_description),
+    MADD_OBLIGATORY(R.string.tajweed_rule_madd_obligatory, R.string.tajweed_rule_madd_obligatory_description),
+    MADD_NECESSARY(R.string.tajweed_rule_madd_necessary, R.string.tajweed_rule_madd_necessary_description),
+    NOT_PRONOUNCED(R.string.tajweed_rule_not_pronounced, R.string.tajweed_rule_not_pronounced_description),
 }
 
 /**
