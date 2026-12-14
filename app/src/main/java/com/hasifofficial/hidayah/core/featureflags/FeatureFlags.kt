@@ -19,6 +19,7 @@ import kotlinx.serialization.json.JsonElement
 enum class FeatureFlagKey {
     isQuranEnabled,
     isMathuratEnabled,
+    isHisnulMuslimEnabled,
     isTasbihEnabled,
     isQiblaEnabled,
     isRakaatTrackerEnabled,
@@ -158,6 +159,7 @@ val AppFeature.flagKey: FeatureFlagKey
     get() = when (this) {
         AppFeature.QURAN -> FeatureFlagKey.isQuranEnabled
         AppFeature.MATHURAT -> FeatureFlagKey.isMathuratEnabled
+        AppFeature.HISN -> FeatureFlagKey.isHisnulMuslimEnabled
         AppFeature.TASBIH -> FeatureFlagKey.isTasbihEnabled
         AppFeature.QIBLA -> FeatureFlagKey.isQiblaEnabled
         AppFeature.RAKAAT -> FeatureFlagKey.isRakaatTrackerEnabled
@@ -170,10 +172,10 @@ val AppFeature.flagKey: FeatureFlagKey
 /**
  * Whether the feature shows when the config doesn't set its flag (key missing or the wrong type, or
  * no config downloaded yet). Quran, Al-Mathurat and the Istiqamah Tracker are on without the config;
- * Haid & Nifas stays hidden until the config turns it on.
+ * Haid & Nifas and Hisnul Muslim stay hidden until the config turns them on.
  */
 val AppFeature.isEnabledByDefault: Boolean
     get() = when (this) {
         AppFeature.QURAN, AppFeature.MATHURAT, AppFeature.TRACKER -> true
-        AppFeature.PRAYER, AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA, AppFeature.HAID -> false
+        AppFeature.HISN, AppFeature.PRAYER, AppFeature.TASBIH, AppFeature.QIBLA, AppFeature.RAKAAT, AppFeature.QADA, AppFeature.HAID -> false
     }

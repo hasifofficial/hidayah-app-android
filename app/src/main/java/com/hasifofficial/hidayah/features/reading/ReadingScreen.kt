@@ -34,7 +34,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReadingScreen(
-    onOpenQuran: () -> Unit, onOpenMathurat: () -> Unit, onOpenSettings: () -> Unit,
+    onOpenQuran: () -> Unit, onOpenMathurat: () -> Unit, onOpenHisnulMuslim: () -> Unit, onOpenSettings: () -> Unit,
 ) {
     val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val availability = LocalFeatureAvailability.current
@@ -79,6 +79,18 @@ fun ReadingScreen(
                         onClick = onOpenMathurat,
                         illustration = AppFeature.MATHURAT.illustration,
                         modifier = Modifier.fillMaxHeight().loadAnimation(delayMillis = 50),
+                    )
+                }
+            }
+            if (availability.isEnabled(AppFeature.HISN)) {
+                item(key = "hisn") {
+                    FeatureCard(
+                        icon = AppFeature.HISN.icon,
+                        title = stringResource(R.string.hisn_header_title),
+                        subtitle = stringResource(R.string.reading_hisn_subtitle),
+                        onClick = onOpenHisnulMuslim,
+                        illustration = AppFeature.HISN.illustration,
+                        modifier = Modifier.fillMaxHeight().loadAnimation(delayMillis = 100),
                     )
                 }
             }

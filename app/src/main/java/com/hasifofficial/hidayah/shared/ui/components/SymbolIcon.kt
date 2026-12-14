@@ -34,7 +34,7 @@ object SymbolIcon {
     /** Icons offered when creating a custom tracker category. */
     val categoryChoices = listOf(
         "folder", "bookmark", "star", "heart", "flag", "calendar", "alarm", "moon.stars",
-        "sunrise", "sun.max", "book", "checklist", "drop", "figure.walk", "hands.and.sparkles", "sparkles",
+        "sunrise", "sun.max", "book", "checklist", "drop", "figure.walk", "hands.and.sparkles", "hands.and.sparkles.fill", "sparkles",
     )
 
     fun vector(name: String): ImageVector = when (name) {

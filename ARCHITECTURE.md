@@ -22,7 +22,7 @@ app/src/main/java/com/hasifofficial/hidayah/
   HidayahApplication.kt, MainActivity.kt
 
 app/src/main/res/      Strings, fonts, illustrations, launcher icon, themes
-app/src/main/assets/   Bundled Mushaf pages and Al-Mathurat text
+app/src/main/assets/   Bundled Mushaf pages, Al-Mathurat and Hisnul Muslim text
 app/schemas/           Exported Room schemas, one JSON file per version
 ```
 
@@ -58,7 +58,7 @@ app/
 - `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
 - Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
 - What's New pages come from the `androidWhatsNewPagesConfig` flag. Their illustrations are hosted as 960×660 PNGs, light and dark (`https://hidayah.hasifofficial.com/mobile/assets/whatsnew/`, with a folder per release from 2.1, such as `2.1/`), shared with iOS and named by each page's `imageUrl` and `imageUrlDark`, and loaded by `WhatsNewImageLoader`, which keeps them in memory and in the cache directory for a week. Only `whats_new_performance` (the fallback page when the config has none) and `whats_new_placeholder` (shown while hosted art loads, or if it fails) are bundled. The art is drawn by scripts kept in the iOS repo's history; see "Illustrations" in its ARCHITECTURE.md.
-- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `hisn[/<chapter>]` (opens Reading › Hisnul Muslim, on the chapter when given), `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
 
@@ -71,6 +71,7 @@ core/
   notifications/   NotificationScheduling, AndroidNotificationScheduler, NotificationReceiver
   diagnostics/     CrashReporting (Firebase Crashlytics)
   mathurat/        MathuratLoading, AssetMathuratLoader, models
+  hisnulmuslim/    HisnLoading, AssetHisnLoader, models (HisnLanguage, HisnChapter, HisnDua, HisnBookmark)
   mushaf/          MushafLoading, AssetMushafLoader
   qibla/           QiblaMath, QiblaSensing, AndroidQiblaSensor
   prayer/          PrayerTimesManager, PrayerTimetableLoader, PrayerNotificationScheduler, PrayerRefreshJob,
@@ -87,7 +88,7 @@ core/
 - `TrackerNotificationScheduler` posts the daily cheer and progress milestones through `NotificationScheduling`. `AndroidNotificationScheduler` uses inexact `AlarmManager` alarms; `NotificationReceiver` posts them, reschedules repeating ones and restores schedules after a reboot or update.
 - `ApiClient` and `SurahService` are stateless and use `suspend` functions; requests and decoding run on `Dispatchers.IO`. Each `Endpoint` can set headers, its timeouts and whether the HTTP cache is used. `SurahCatalog` caches the surah list in the cache directory.
 - `FeatureService` downloads the feature flag file from `hidayah.hasifofficial.com`: `/experiments/staging/config.json` in debug builds, `/experiments/config.json` in release.
-- `AssetMathuratLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
+- `AssetMathuratLoader`, `AssetHisnLoader` and `AssetMushafLoader` read the bundled content. The Mushaf loader decodes page images off the main thread with downsampling and an LRU cache.
 - `AndroidQiblaSensor` uses the rotation vector sensor (accelerometer plus magnetometer as a fallback) and `LocationManager`, so no Google Play services are needed. Only Qibla in AR needs Google Play Services for AR (see Qibla AR).
 - `RakaatCounter` counts rakaat from proximity changes: the forehead near the phone for at least 0.8s is a sujood (shorter far gaps are merged as flicker), and two sujood make a rakaat. It takes times as arguments and has no timers or Android code; `RakaatViewModel` schedules the settle after each "far".
 - `QadaFastingManager` is the Qada fasting facade, one per process in `AppContainer`, shared by the Qada screen and Home. Its `ledger` (`QadaLedger`: days owed per Hijri year and the fasts kept) is Compose snapshot state. A new fast counts against the oldest Ramadan still owed. It reads and writes through `QadaStore`, which `HidayahStore` implements. `RamadanCalendar` answers the Hijri questions (latest Ramadan, days until the next) with java.time's Umm al-Qura chronology, which covers 1300–1600 AH.
@@ -97,7 +98,7 @@ core/
 
 ## Features
 
-One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `prayertimes`, `tasbih`, `qibla`, `rakaat`, `qada`, `haid`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
+One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `hisnulmuslim`, `prayertimes`, `tasbih`, `qibla`, `rakaat`, `qada`, `haid`, `tracker`, `search`, `settings` and `whatsnew`. Larger features split into sub-packages by screen (for example `quran/list`, `quran/detail`, `quran/mushaf`, `tracker/calendar`), each with its own `components/` where needed.
 
 ### MVVM rules
 
@@ -111,7 +112,7 @@ One package per feature: `home`, `explore`, `reading`, `quran`, `mathurat`, `pra
 View model scope:
 
 - Per screen: `viewModel { XxxViewModel(...) }`. Navigation 3's view model decorator scopes it to the back-stack entry, so it is cleared when the screen is popped.
-- App-wide, for state that must survive leaving a screen or switching tabs: `sharedViewModel { ... }` (activity scope). Used by `SurahListViewModel`, `BookmarkListViewModel`, `SearchViewModel`, `MathuratViewModel`, `TasbihViewModel` and `QiblaViewModel`, each behind a `remember...ViewModel()` accessor.
+- App-wide, for state that must survive leaving a screen or switching tabs: `sharedViewModel { ... }` (activity scope). Used by `SurahListViewModel`, `BookmarkListViewModel`, `SearchViewModel`, `MathuratViewModel`, `HisnulMuslimViewModel`, `TasbihViewModel` and `QiblaViewModel`, each behind a `remember...ViewModel()` accessor.
 
 Screen parameters are navigation callbacks only (`onBack`, `onOpenSettings`, `onSelectSurah`, ...); `RootScreen` wires them to `AppRouter`. Errors from loading go to `router.errorMessage`, which `RootScreen` shows as an alert.
 
@@ -138,6 +139,16 @@ The AR button in the Qibla top bar (shown once the compass is `READY` and the `i
 
 ARCore is optional (`com.google.ar.core` meta-data `optional`, camera feature not required), so the Play Store still offers the app to every device. Frames never leave the device.
 
+### Hisnul Muslim
+
+Follows the iOS `HisnulMuslim` feature and lives in `features/hisnulmuslim`, behind the `isHisnulMuslimEnabled` flag (off unless the config turns it on; the key is shared with iOS). It is reached from Reading, Explore, Search and the `hisn[/<chapter>]` deep link.
+
+- `HisnulMuslimViewModel` is app-wide and backs every screen: the chapters (read once from `AssetHisnLoader`), the search, the translation and the bookmarks. The translation is the app's language (`R.string.hisn_default_language`) until the reader picks one in the header card's language button; the choice is kept under `Storage.Key.hisnTranslationLanguage`, and Search reads it too.
+- `HisnulMuslimScreen` lists the chapters with a search field (chapter number, title in the chosen language or Arabic, or any du'a's translation, ignoring case and diacritics). `HisnChapterScreen` shows a chapter's du'as like the Quran reader, each with share and bookmark buttons and its reference, and follows the Quran reading settings (font size, translation on or off). `HisnBookmarkListScreen` lists saved du'as, newest first, from the bookmark button in the chapter list's bar.
+- Bookmarks (`HisnBookmark`) are one per du'a, keyed by the du'a id (unique across the book) with the chapter id kept, in the `hisn_bookmarks` table. A bookmark whose du'a is no longer in the bundled text is kept but not shown. Tapping one sets `focusedDuaId` and opens its chapter, which scrolls to it once.
+- Home shows up to five of them in their own section after the Quran's. With both Quran and Hisnul Muslim on, the sections are "Saved Ayahs" and "Saved Du'as"; with one, it is "Bookmarks". Each section is hidden while it has no bookmarks.
+- Search lists chapters whose title matches, under their own heading, and opens them on the Search stack.
+
 ## Shared
 
 ```
@@ -152,7 +163,7 @@ shared/
     forms/           Form controls, SelectionView/SelectionSheet, ReadingPreferences, ReadingSettingsSheet
     loading/         ShimmerBar, ListRowPlaceholder
     modifiers/       loadAnimation
-    reader/          Building blocks shared by the Quran reader and Al-Mathurat
+    reader/          Building blocks shared by the Quran reader, Al-Mathurat and Hisnul Muslim
 ```
 
 - `HidayahTheme` provides the Material 3 colour scheme and `AppColors` (the brand palette: `lightGreen`, `appBackground`, `backgroundGray`, `sheetBackground`, `title`, `textGray`, `placeholderGray`, `mushafGold`) in light and dark.
@@ -178,7 +189,7 @@ Every screen must work from 360dp phones to large tablets, in portrait and lands
 
 ## Persistence
 
-- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in eight tables: `tasks`, `categories`, `days`, `bookmarks`, the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration), Haid & Nifas in `haid_periods` (version 3, also an auto-migration), and Quran notes in `quran_notes` (version 4, also an auto-migration; one note per ayah, blank text deletes it). Resetting the tracker leaves bookmarks, Quran notes, the Qada ledger and Haid & Nifas alone.
+- **Room** (`core/persistence/database/HidayahDatabase.kt`) holds user data in nine tables: `tasks`, `categories`, `days`, `bookmarks`, the Qada ledger in `qada_years` and `qada_fasts` (added in version 2 by an auto-migration), Haid & Nifas in `haid_periods` (version 3, also an auto-migration), Quran notes in `quran_notes` (version 4, also an auto-migration; one note per ayah, blank text deletes it), and Hisnul Muslim bookmarks in `hisn_bookmarks` (version 5, also an auto-migration). Resetting the tracker leaves bookmarks (Quran and Hisnul Muslim), Quran notes, the Qada ledger and Haid & Nifas alone.
 - `days` keeps each day's counts in columns and the full `TrackerDayRecord` (with task snapshots) as JSON in `payload`. Startup loads only the counts.
 - **SharedPreferences** (`Storage`) holds small preferences and flags: selected editions, reminder toggles, reading settings, tracker active/start day and reset time, home shortcuts, and the Quran last-read ayah (`Storage.Key.quranLastRead`, written by `HidayahStore.saveQuranLastRead` as the reader scrolls or turns pages). The device-only file (`AppContainer.deviceStorage`, left out of backups) holds the last seen What's New version.
 - `HidayahStore` runs all database work in order on one background thread. Reads wait for it and writes are queued, so a read always sees earlier writes and the database is never touched on the main thread. Room keeps its own internal executors; do not pass the store's executor to Room (that deadlocks).
@@ -272,6 +283,7 @@ A woman logs haid (period) and nifas (postpartum bleeding) so that Ramadan days 
 ## Bundled content
 
 - `assets/mathurat/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both.
+- `assets/hisnulmuslim/hisn.json` — Hisnul Muslim, the same file as iOS: chapters in book order, each with its title in English, Malay, Indonesian and Arabic, and its du'as with the Arabic, a translation and the narration reference in each language. A missing or blank translation falls back to English. The Arabic is the book's, letter and haraka as printed; Quran passages are in Uthmani script inside ﴿ ﴾, starting and ending where the book's quotation does, each verse ending in its number, which the verse font (`AppFonts.uthmanicDouri`) draws in a verse circle as in Al-Mathurat. Outside them numbers use plain digits.
 - `assets/mushaf/` — the 604 Madani Mushaf page images (`page001.png`…`page604.png`) and `pages.json`, which maps surahs, ayahs, juz and quarter hizb to pages. PNGs are stored uncompressed in the APK (`noCompress`).
 - `res/drawable-nodpi/` and `res/drawable-night-nodpi/` — illustrations, with dark versions where they differ.
 
@@ -285,7 +297,7 @@ The app ships in English (`values`, the default), Bahasa Melayu (`values-ms`) an
 - When text must match the language the strings are shown in, use `AppLocale.current()` (`shared/services/AppLocale.kt`), not `Locale.getDefault()` or a fixed `Locale.ENGLISH`. Hijri dates on Home, Prayer Times, the tracker and the Haid & Nifas summary use it (the Haid & Nifas calendar still formats with the device locale, as on iOS).
 - Website links go through `AppLinks.websiteUrl(path)`, which opens the `/ms/` or `/id/` page for those languages.
 - Known gaps: the default tracker tasks are saved as English names, so they stay English in every language, and text from the Quran API (surah meanings, translations) is not localized by the app.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `qibla_`, `rakaat_`, `prayer_`, `qada_`, `haid_`, `whats_new_`, `widget_`).
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `hisn_`, `qibla_`, `rakaat_`, `prayer_`, `qada_`, `haid_`, `whats_new_`, `widget_`).
 - Strings with more than one argument use positional formats (`%1$s`, `%2$d`).
 - Map dynamic keys with an explicit `when` to `R.string.*`, never `getIdentifier`, so unused-resource shrinking and lint keep working.
 - Arabic Quran/dhikr content, user-created names and numeric values are data, not UI chrome.

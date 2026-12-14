@@ -29,6 +29,10 @@ sealed interface AppRoute {
     data object Explore : AppRoute
     data object QuranList : AppRoute
     data object Mathurat : AppRoute
+    data object HisnulMuslim : AppRoute
+    /** A Hisnul Muslim chapter, by its number in the book. */
+    data class HisnChapter(val chapterId: Int) : AppRoute
+    data object HisnBookmarks : AppRoute
     data object Tasbih : AppRoute
     data object Qibla : AppRoute
     data object Rakaat : AppRoute
@@ -170,6 +174,11 @@ class AppRouter {
     fun openMathurat(focusOrder: Int? = null) {
         openReading(listOf(AppRoute.Mathurat))
         mathuratFocusOrder = focusOrder
+    }
+
+    /** Opens Hisnul Muslim in the Reading tab, on the chapter numbered [chapter] when given. */
+    fun openHisnulMuslim(chapter: Int? = null) {
+        openReading(listOfNotNull(AppRoute.HisnulMuslim, chapter?.let { AppRoute.HisnChapter(it) }))
     }
 
     /** Opens Settings, straight on [route] with the list behind it when one is given. */

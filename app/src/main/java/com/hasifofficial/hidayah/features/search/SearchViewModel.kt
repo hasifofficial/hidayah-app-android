@@ -9,6 +9,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.core.hisnulmuslim.AssetHisnLoader
+import com.hasifofficial.hidayah.core.hisnulmuslim.HisnChapter
+import com.hasifofficial.hidayah.core.hisnulmuslim.HisnLanguage
+import com.hasifofficial.hidayah.core.hisnulmuslim.HisnLoading
 import com.hasifofficial.hidayah.core.mathurat.AssetMathuratLoader
 import com.hasifofficial.hidayah.core.mathurat.MathuratEntry
 import com.hasifofficial.hidayah.core.mathurat.MathuratLoading
@@ -26,7 +30,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 /**
- * Searches surahs, bookmarked ayahs, the reader's notes and the current Al-Mathurat session.
+ * Searches surahs, bookmarked ayahs, the reader's notes, the current Al-Mathurat session and
+ * Hisnul Muslim chapter titles.
  * Shared app-wide so the keyword survives tab switches; get it
  * with [rememberSearchViewModel].
  */
@@ -35,6 +40,9 @@ class SearchViewModel(
     private val catalog: SurahCatalog,
     private val store: HidayahStore,
     private val mathuratLoader: MathuratLoading,
+    private val hisnLoader: HisnLoading,
+    /** The translation Hisnul Muslim is shown in, read on each search so a change made there applies here too. */
+    private val hisnLanguage: () -> HisnLanguage,
     private val onError: (messageRes: Int) -> Unit,
     private val surahFallbackName: (surahNumber: Int) -> String,
     private val now: () -> LocalDateTime = LocalDateTime::now,
@@ -58,17 +66,22 @@ class SearchViewModel(
     var filteredMathurat by mutableStateOf<List<MathuratEntry>>(emptyList())
         private set
 
+    /** Hisnul Muslim chapters whose title matches, in the chosen translation or Arabic. */
+    var filteredHisn by mutableStateOf<List<HisnChapter>>(emptyList())
+        private set
+
     /** True when the trimmed keyword is empty, so the screen shows its initial state. */
     val isKeywordEmpty: Boolean get() = keyword.isBlank()
 
     /** True when a keyword is typed but nothing matches it. */
     val hasNoResults: Boolean
         get() = filteredSurahList.isEmpty() && filteredBookmarkedSurahs.isEmpty() && filteredNotes.isEmpty() &&
-            filteredMathurat.isEmpty()
+            filteredMathurat.isEmpty() && filteredHisn.isEmpty()
 
     private var bookmarkedSurahs: List<BookmarkedSurah> = emptyList()
     private var notes: List<QuranNoteItem> = emptyList()
     private val mathuratEntries = mutableMapOf<MathuratTime, List<MathuratEntry>>()
+    private val hisnChapters = mutableMapOf<HisnLanguage, List<HisnChapter>>()
     private var hasLoaded = false
 
     /** Call each time Search appears: loads once, then re-reads bookmarks and notes (they change in the reader). */
@@ -131,12 +144,27 @@ class SearchViewModel(
             filteredBookmarkedSurahs = emptyList()
             filteredNotes = emptyList()
             filteredMathurat = emptyList()
+            filteredHisn = emptyList()
             return
         }
         filteredSurahList = surahList.filter { it.englishName?.contains(query, ignoreCase = true) == true }
         filteredBookmarkedSurahs = bookmarkedSurahs.filter { it.surah.englishName?.contains(query, ignoreCase = true) == true }
         filteredNotes = notes.filter { it.matches(query) }
         filteredMathurat = currentMathuratEntries().filter { it.title?.contains(query, ignoreCase = true) == true }
+        filteredHisn = allHisnChapters().filter { it.titleMatches(query) }
+    }
+
+    /** The bundled chapters in the chosen translation, read once per language; a load failure just leaves the section empty. */
+    private fun allHisnChapters(): List<HisnChapter> {
+        val language = hisnLanguage()
+        return hisnChapters.getOrPut(language) {
+            try {
+                hisnLoader.chapters(language)
+            } catch (e: Exception) {
+                Log.w("Search", "Hisnul Muslim chapters unavailable", e)
+                emptyList()
+            }
+        }
     }
 
     /** The bundled entries for the current time of day; a load failure just leaves the section empty. */
@@ -163,6 +191,13 @@ fun rememberSearchViewModel(): SearchViewModel {
             catalog = container.surahCatalog,
             store = container.store,
             mathuratLoader = AssetMathuratLoader(container.context),
+            hisnLoader = AssetHisnLoader(container.context),
+            hisnLanguage = {
+                HisnLanguage.saved(
+                    container.storage,
+                    HisnLanguage.fromCode(container.context.getString(R.string.hisn_default_language)) ?: HisnLanguage.ENGLISH,
+                )
+            },
             onError = { res -> container.router.errorMessage = container.context.getString(res) },
             surahFallbackName = { container.context.getString(R.string.quran_mushaf_surah_fallback, it) },
         )

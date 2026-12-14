@@ -54,14 +54,14 @@ import com.hasifofficial.hidayah.app.root.HidayahLogo
 import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.features.explore.AppFeature
-import com.hasifofficial.hidayah.features.home.components.HomeBookmarksEmptyState
 import com.hasifofficial.hidayah.features.home.components.HomePrayerCard
 import com.hasifofficial.hidayah.features.home.components.HomeQadaCard
 import com.hasifofficial.hidayah.features.home.components.HomeSectionHeader
 import com.hasifofficial.hidayah.features.home.components.HomeSeeMoreCard
 import com.hasifofficial.hidayah.features.home.components.HomeShortcutRow
 import com.hasifofficial.hidayah.features.home.components.HomeTrackerCard
-import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkedSurah
+import com.hasifofficial.hidayah.features.hisnulmuslim.components.HisnBookmarkCard
+import com.hasifofficial.hidayah.features.hisnulmuslim.rememberHisnulMuslimViewModel
 import com.hasifofficial.hidayah.features.quran.bookmarks.rememberBookmarkListViewModel
 import com.hasifofficial.hidayah.features.quran.components.LocalQuickAccessSurahNumbers
 import com.hasifofficial.hidayah.features.quran.components.QuickAccessSurahCard
@@ -103,10 +103,14 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenQada: () -> Unit,
     onOpenPrayerTimes: () -> Unit,
+    onOpenHisnBookmarks: () -> Unit,
+    /** Opens the bookmarked du'a's chapter, with the view model's `focusedDuaId` already set. */
+    onSelectHisnChapter: (chapterId: Int) -> Unit,
 ) {
     val container = LocalAppContainer.current
     val quranViewModel = rememberSurahListViewModel()
     val bookmarkViewModel = rememberBookmarkListViewModel()
+    val hisnViewModel = rememberHisnulMuslimViewModel()
     val viewModel = viewModel { HomeViewModel(container.taskManager) }
     val savedShortcuts by rememberHomeShortcuts(container.storage)
     val availability = LocalFeatureAvailability.current
@@ -121,6 +125,15 @@ fun HomeScreen(
     // Refresh `today` on appear and whenever the app returns to the foreground.
     LifecycleResumeEffect(Unit) {
         viewModel.refreshToday()
+        onPauseOrDispose { }
+    }
+    // Du'as are bookmarked in the chapter reader; re-read them whenever Home shows again.
+    val showsHisn = availability.isEnabled(AppFeature.HISN)
+    LifecycleResumeEffect(showsHisn) {
+        if (showsHisn) {
+            hisnViewModel.loadIfNeeded()
+            hisnViewModel.refreshBookmarks()
+        }
         onPauseOrDispose { }
     }
 
@@ -209,21 +222,60 @@ fun HomeScreen(
                         )
                     }
 
-                    if (availability.isEnabled(AppFeature.QURAN)) {
+                    val showsQuran = availability.isEnabled(AppFeature.QURAN)
+                    if (showsQuran) {
                         QuickAccessSection(
                             surahs = quranViewModel.quickAccessSurahs(quickAccessNumbers),
                             onSelect = { onSelectSurah(it.number ?: 0, it.englishName, null) },
                             bleed = bleed,
                             modifier = Modifier.loadAnimation(delayMillis = 120),
                         )
+                    }
 
+                    // One bookmark section per feature that's on, each shown once it has bookmarks.
+                    // With one section it's just "Bookmarks"; with two, each says what it holds.
+                    val namesKinds = showsQuran && showsHisn
+                    val ayahs = bookmarkViewModel.bookmarks
+                    if (showsQuran && ayahs.isNotEmpty()) {
                         BookmarksSection(
-                            bookmarks = bookmarkViewModel.bookmarks,
-                            onOpenBookmarks = onOpenBookmarks,
-                            onSelect = { onSelectSurah(it.bookmark.surahNumber, it.surah.englishName, it.bookmark.numberInSurah) },
+                            title = stringResource(if (namesKinds) R.string.bookmark_list_saved_title else R.string.bookmark_list_header_title),
+                            seeAllLabel = stringResource(R.string.home_see_all_bookmarks_accessibility),
+                            seeMoreLabel = stringResource(R.string.home_see_more_bookmarks_accessibility),
+                            items = ayahs,
+                            onOpenList = onOpenBookmarks,
                             bleed = bleed,
                             modifier = Modifier.loadAnimation(delayMillis = 160),
-                        )
+                        ) { item, cardModifier ->
+                            QuickAccessSurahCard(
+                                surah = item.surah,
+                                onClick = { onSelectSurah(item.bookmark.surahNumber, item.surah.englishName, item.bookmark.numberInSurah) },
+                                detail = stringResource(R.string.bookmark_list_subtitle, item.bookmark.numberInSurah.toString()),
+                                illustration = Illustration.bookmark,
+                                width = 142.dp,
+                                modifier = cardModifier,
+                            )
+                        }
+                    }
+                    val duas = if (showsHisn) hisnViewModel.bookmarkedDuas else emptyList()
+                    if (duas.isNotEmpty()) {
+                        BookmarksSection(
+                            title = stringResource(if (namesKinds) R.string.hisn_bookmark_list_saved_title else R.string.bookmark_list_header_title),
+                            seeAllLabel = stringResource(R.string.home_see_all_hisn_bookmarks_accessibility),
+                            seeMoreLabel = stringResource(R.string.home_see_more_hisn_bookmarks_accessibility),
+                            items = duas,
+                            onOpenList = onOpenHisnBookmarks,
+                            bleed = bleed,
+                            modifier = Modifier.loadAnimation(delayMillis = 160),
+                        ) { item, cardModifier ->
+                            HisnBookmarkCard(
+                                item = item,
+                                onClick = {
+                                    hisnViewModel.focusedDuaId = item.dua.id
+                                    onSelectHisnChapter(item.chapter.id)
+                                },
+                                modifier = cardModifier,
+                            )
+                        }
                     }
                 }
             }
@@ -313,37 +365,24 @@ private fun QuickAccessSection(
     }
 }
 
+/** A bookmark section: a row of up to five cards, then a "See more" card when there are more. */
 @Composable
-private fun BookmarksSection(
-    bookmarks: List<BookmarkedSurah>,
-    onOpenBookmarks: () -> Unit,
-    onSelect: (BookmarkedSurah) -> Unit,
+private fun <T> BookmarksSection(
+    title: String,
+    seeAllLabel: String,
+    seeMoreLabel: String,
+    items: List<T>,
+    onOpenList: () -> Unit,
     bleed: Dp,
     modifier: Modifier = Modifier,
+    card: @Composable (item: T, cardModifier: Modifier) -> Unit,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        HomeSectionHeader(
-            title = stringResource(R.string.bookmark_list_header_title),
-            seeAllLabel = stringResource(R.string.home_see_all_bookmarks_accessibility),
-            onSeeAll = if (bookmarks.isEmpty()) null else onOpenBookmarks,
-        )
-        val shown = bookmarks.take(MAX_BOOKMARKS)
-        val hasMore = bookmarks.size > MAX_BOOKMARKS
-        val card = @Composable { item: BookmarkedSurah, cardModifier: Modifier, width: Dp ->
-            QuickAccessSurahCard(
-                surah = item.surah,
-                onClick = { onSelect(item) },
-                detail = stringResource(R.string.bookmark_list_subtitle, item.bookmark.numberInSurah.toString()),
-                illustration = Illustration.bookmark,
-                width = width,
-                modifier = cardModifier,
-            )
-        }
-        when {
-            bookmarks.isEmpty() -> HomeBookmarksEmptyState()
-            else -> SidewaysRow(bleed) {
-                shown.forEach { card(it, Modifier.fillMaxHeight(), 142.dp) }
-                if (hasMore) HomeSeeMoreCard(onClick = onOpenBookmarks, modifier = Modifier.width(110.dp))
+        HomeSectionHeader(title = title, seeAllLabel = seeAllLabel, onSeeAll = onOpenList)
+        SidewaysRow(bleed) {
+            items.take(MAX_BOOKMARKS).forEach { card(it, Modifier.fillMaxHeight()) }
+            if (items.size > MAX_BOOKMARKS) {
+                HomeSeeMoreCard(onClick = onOpenList, label = seeMoreLabel, modifier = Modifier.width(110.dp))
             }
         }
     }

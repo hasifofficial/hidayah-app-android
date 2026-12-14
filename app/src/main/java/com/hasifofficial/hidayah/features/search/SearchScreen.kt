@@ -50,7 +50,9 @@ import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.featureflags.FeatureAvailability
 import com.hasifofficial.hidayah.core.featureflags.LocalFeatureAvailability
+import com.hasifofficial.hidayah.core.hisnulmuslim.HisnChapter
 import com.hasifofficial.hidayah.core.mathurat.MathuratEntry
+import com.hasifofficial.hidayah.features.hisnulmuslim.components.HisnChapterRow
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.quran.bookmarks.BookmarkedSurah
@@ -65,17 +67,19 @@ import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.Illustration
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.forms.SearchField
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
  * The Search tab: a large title with a
- * pinned search field, then matching bookmarks, notes, surahs and Al-Mathurat entries.
+ * pinned search field, then matching bookmarks, notes, surahs, Al-Mathurat entries and Hisnul Muslim chapters.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     onSelectSurah: (surahNumber: Int, title: String?, bookmarkedAyah: Int?) -> Unit,
     onSelectMathurat: (order: Int) -> Unit,
+    onSelectHisnChapter: (chapterId: Int) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val viewModel = rememberSearchViewModel()
@@ -100,6 +104,7 @@ fun SearchScreen(
                     SearchField(
                         query = viewModel.keyword,
                         onQueryChange = viewModel::updateKeyword,
+                        placeholder = stringResource(R.string.search_textfield_placeholder),
                         modifier = Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                             // Same centred 760dp column as the results (and the other tablet screens).
@@ -121,9 +126,16 @@ fun SearchScreen(
                 .widthIn(max = 760.dp)
             when {
                 viewModel.isLoading && viewModel.surahList.isEmpty() -> QuranListLoadingState(contentModifier)
-                viewModel.isKeywordEmpty || results.isEmpty -> QuranEmptyState(
-                    title = stringResource(R.string.surah_list_search_empty_title),
-                    description = stringResource(R.string.surah_list_search_empty_subtitle),
+                // Before anything is typed it says what Search covers; with no match, what to try instead.
+                viewModel.isKeywordEmpty -> QuranEmptyState(
+                    title = stringResource(R.string.search_idle_title),
+                    description = stringResource(R.string.search_idle_subtitle),
+                    illustration = Illustration.search,
+                    modifier = contentModifier,
+                )
+                results.isEmpty -> QuranEmptyState(
+                    title = stringResource(R.string.search_empty_title),
+                    description = stringResource(R.string.search_empty_subtitle),
                     illustration = Illustration.search,
                     modifier = contentModifier,
                 )
@@ -131,53 +143,11 @@ fun SearchScreen(
                     results = results,
                     onSelectSurah = onSelectSurah,
                     onSelectMathurat = onSelectMathurat,
+                    onSelectHisnChapter = onSelectHisnChapter,
                     modifier = contentModifier,
                 )
             }
         }
-    }
-}
-
-/** A Material 3 search input with a magnifier and a clear button. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    val focusManager = LocalFocusManager.current
-    val colors = AppColors.current
-    Box(modifier.fillMaxWidth()) {
-        TextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, colors.lightGreen.copy(alpha = 0.12f), SearchBarDefaults.inputFieldShape),
-            placeholder = { Text(stringResource(R.string.search_textfield_placeholder), maxLines = 1) },
-            leadingIcon = { Icon(SymbolIcon.vector("magnifyingglass"), contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(SymbolIcon.vector("xmark.circle.fill"), contentDescription = stringResource(R.string.search_clear_accessibility))
-                    }
-                }
-            },
-            singleLine = true,
-            shape = SearchBarDefaults.inputFieldShape,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = colors.backgroundGray,
-                unfocusedContainerColor = colors.backgroundGray,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                cursorColor = colors.lightGreen,
-                focusedLeadingIconColor = colors.textGray,
-                unfocusedLeadingIconColor = colors.textGray,
-                // textGray, not placeholderGray: that one is the faint shimmer colour, too light for text.
-                focusedPlaceholderColor = colors.textGray,
-                unfocusedPlaceholderColor = colors.textGray,
-            ),
-        )
     }
 }
 
@@ -187,8 +157,10 @@ private data class SearchResultLists(
     val notes: List<QuranNoteItem>,
     val surahs: List<SurahListResponse>,
     val mathurat: List<MathuratEntry>,
+    val hisn: List<HisnChapter>,
 ) {
-    val isEmpty: Boolean get() = bookmarks.isEmpty() && notes.isEmpty() && surahs.isEmpty() && mathurat.isEmpty()
+    val isEmpty: Boolean
+        get() = bookmarks.isEmpty() && notes.isEmpty() && surahs.isEmpty() && mathurat.isEmpty() && hisn.isEmpty()
 
     companion object {
         fun of(viewModel: SearchViewModel, availability: FeatureAvailability): SearchResultLists {
@@ -198,6 +170,7 @@ private data class SearchResultLists(
                 notes = if (showsQuran) viewModel.filteredNotes else emptyList(),
                 surahs = if (showsQuran) viewModel.filteredSurahList else emptyList(),
                 mathurat = if (availability.isEnabled(AppFeature.MATHURAT)) viewModel.filteredMathurat else emptyList(),
+                hisn = if (availability.isEnabled(AppFeature.HISN)) viewModel.filteredHisn else emptyList(),
             )
         }
     }
@@ -208,6 +181,7 @@ private fun SearchResults(
     results: SearchResultLists,
     onSelectSurah: (surahNumber: Int, title: String?, bookmarkedAyah: Int?) -> Unit,
     onSelectMathurat: (order: Int) -> Unit,
+    onSelectHisnChapter: (chapterId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -263,6 +237,12 @@ private fun SearchResults(
                     badgeText = entry.order.toString(),
                     onClick = { onSelectMathurat(entry.order) },
                 )
+            }
+        }
+        if (results.hisn.isNotEmpty()) {
+            sectionHeader("hisn", R.string.search_hisn_section_title)
+            items(results.hisn, key = { "h-${it.id}" }) { chapter ->
+                HisnChapterRow(chapter = chapter, onClick = { onSelectHisnChapter(chapter.id) })
             }
         }
     }
