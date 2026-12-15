@@ -13,6 +13,7 @@ import com.hasifofficial.hidayah.core.models.quran.EditionResponse
 import com.hasifofficial.hidayah.core.models.quran.QuranNote
 import com.hasifofficial.hidayah.core.models.quran.Surah
 import com.hasifofficial.hidayah.core.models.quran.SurahBookmark
+import com.hasifofficial.hidayah.core.models.quran.TajweedText
 import com.hasifofficial.hidayah.core.models.quran.TextDirection
 import com.hasifofficial.hidayah.core.networking.RequestError
 import com.hasifofficial.hidayah.core.networking.SurahServiceable
@@ -33,6 +34,11 @@ data class SurahDetailAyah(
     val translation: String,
     val audioUrl: String?,
     val translationIsRTL: Boolean,
+    /**
+     * The ayah with tajweed marks, for display only: it spells some marks differently from
+     * [arabic], which sharing and notes keep using.
+     */
+    val tajweed: TajweedText? = null,
 )
 
 /**
@@ -128,9 +134,10 @@ class SurahDetailViewModel(
         isLoading = true
         val recitationId = QuranEditions.recitationId(storage)
         val translationId = QuranEditions.translationId(storage)
+        val includeTajweed = storage.getBoolean(Storage.Key.quranShowTajweed, false)
         loadJob = viewModelScope.launch {
             try {
-                val surah = surahService.getSurahDetail(surahNumber, recitationId, translationId)
+                val surah = surahService.getSurahDetail(surahNumber, recitationId, translationId, includeTajweed)
                 isLoading = false
                 handleSurahDetail(surah)
             } catch (e: CancellationException) {
@@ -140,6 +147,15 @@ class SurahDetailViewModel(
                 showError(formatString(e.requestErrorMessageRes(), emptyArray()))
             }
         }
+    }
+
+    /**
+     * Fetches the tajweed text when the Tajweed Colors setting is turned on after the surah
+     * loaded without it. Turning it off needs no request.
+     */
+    fun showTajweedChanged(isOn: Boolean) {
+        if (!isOn || ayahs.isEmpty() || ayahs.any { it.tajweed != null }) return
+        reload()
     }
 
     private fun handleSurahDetail(surah: Surah) {
@@ -170,6 +186,18 @@ class SurahDetailViewModel(
         )
 
         val translationIsRTL = translationEdition.direction == TextDirection.RIGHT_TO_LEFT
+        // The tajweed edition leaves the basmala out of each first ayah but Al-Fatiha's, so it
+        // needs no stripping.
+        val tajweedByAyah = editions
+            .firstOrNull { it.edition?.identifier == TajweedText.EDITION_IDENTIFIER }
+            ?.ayahs.orEmpty()
+            .mapNotNull { ayah ->
+                val n = ayah.numberInSurah ?: return@mapNotNull null
+                val text = ayah.text ?: return@mapNotNull null
+                n to TajweedText.parse(text)
+            }
+            .distinctBy { it.first }
+            .toMap()
         ayahs = arabicAyahs.mapIndexedNotNull { index, ayah ->
             val arabic = ayah.text ?: return@mapIndexedNotNull null
             val numberInSurah = ayah.numberInSurah ?: return@mapIndexedNotNull null
@@ -183,6 +211,7 @@ class SurahDetailViewModel(
                 translation = translation,
                 audioUrl = ayah.audio,
                 translationIsRTL = translationIsRTL,
+                tajweed = tajweedByAyah[numberInSurah],
             )
         }
         bookmarkedAyahs = bookmarkedNumbers()

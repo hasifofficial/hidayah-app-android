@@ -48,14 +48,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.models.quran.TajweedText
 import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.reader.NumberSealBadge
+import com.hasifofficial.hidayah.shared.ui.reader.TajweedLegend
+import com.hasifofficial.hidayah.shared.ui.reader.annotated
 import com.hasifofficial.hidayah.shared.ui.reader.arabicTextStyle
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.launch
@@ -116,7 +120,8 @@ fun ReadingSettingsSheet(
 
 /**
  * The body of Reading Settings without any container: reading-mode card (optional), a live
- * preview ayah, and the Arabic size slider and the translation and notes switches. Text settings are dimmed
+ * preview ayah, and the Arabic size slider and the translation, notes and tajweed switches.
+ * Notes and tajweed belong to the Quran, so they show only with the reading-mode choice. Text settings are dimmed
  * and disabled in Mushaf mode. Not scrollable by itself.
  */
 @Composable
@@ -142,6 +147,9 @@ fun ReadingSettingsContent(
 }
 
 private val cardShape = RoundedCornerShape(18.dp)
+
+/** Al-'Asr 2 as the `quran-tajweed` edition marks it. */
+private val previewTajweed = TajweedText.parse("إِ[g[نّ]َ [h:7137[ٱ]لْإِ[f:5969[نس]َ[n[ـٰ]نَ لَفِى خُسْرٍ")
 
 @Composable
 private fun Modifier.settingsCard(): Modifier {
@@ -175,8 +183,9 @@ private fun PreviewCard(preferences: ReadingPreferences, showsNotes: Boolean) {
                 Spacer(Modifier.weight(1f))
                 listOf("square.and.arrow.up", "play.fill", "bookmark").forEach { PreviewAction(it) }
             }
+            val arabic = "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ"
             Text(
-                "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ",
+                if (showsNotes && preferences.showTajweed) previewTajweed.annotated(colors.isDark) else AnnotatedString(arabic),
                 style = arabicTextStyle(fontSize),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp),
@@ -377,6 +386,47 @@ private fun TextSettingsCard(
                     checkedBorderColor = colors.lightGreen,
                 ),
             )
+        }
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.textGray.copy(alpha = 0.15f))
+        // Colours the Quran list reader's Arabic by tajweed rule, with the colour key below.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = preferences.showTajweed,
+                    enabled = enabled,
+                    role = Role.Switch,
+                    onValueChange = { preferences.showTajweed = it },
+                )
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                SymbolIcon.vector("paintpalette"),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                stringResource(R.string.quran_reading_show_tajweed),
+                fontSize = 14.sp,
+                color = colors.title,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = preferences.showTajweed,
+                onCheckedChange = null,
+                enabled = enabled,
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = colors.lightGreen,
+                    checkedThumbColor = Color.White,
+                    checkedBorderColor = colors.lightGreen,
+                ),
+            )
+        }
+        AnimatedVisibility(preferences.showTajweed) {
+            TajweedLegend(Modifier.padding(start = 46.dp, end = 16.dp, bottom = 16.dp))
         }
     }
 }

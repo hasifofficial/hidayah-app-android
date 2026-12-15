@@ -79,6 +79,7 @@ import com.hasifofficial.hidayah.shared.ui.reader.ReaderHeaderCard
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderRowDivider
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderSelectionButton
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderTextBlock
+import com.hasifofficial.hidayah.shared.ui.reader.TajweedGuideSheet
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -167,8 +168,12 @@ private fun SurahListReader(
     val colors = AppColors.current
     val listState = rememberLazyListState()
     var activeSelection by rememberSaveable { mutableStateOf<DetailSelection?>(null) }
+    var showingTajweedGuide by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
+
+    // Turning Tajweed Colors on after the surah loaded fetches the tajweed text.
+    LaunchedEffect(preferences.showTajweed) { viewModel.showTajweedChanged(preferences.showTajweed) }
 
     // Notes change in the editor; re-read them each time the reader shows again.
     LifecycleResumeEffect(viewModel) {
@@ -203,6 +208,15 @@ private fun SurahListReader(
                 title = viewModel.title,
                 onBack = onBack,
                 actions = {
+                    // Only while the colours are on, so the key is one tap away while reading.
+                    if (preferences.showTajweed) {
+                        IconButton(onClick = { showingTajweedGuide = true }) {
+                            Icon(
+                                SymbolIcon.vector("info.circle"),
+                                contentDescription = stringResource(R.string.tajweed_guide_title),
+                            )
+                        }
+                    }
                     IconButton(onClick = onOpenReadingSettings) {
                         Icon(
                             SymbolIcon.vector("textformat.size"),
@@ -253,6 +267,8 @@ private fun SurahListReader(
             }
         }
     }
+
+    if (showingTajweedGuide) TajweedGuideSheet(onDismiss = { showingTajweedGuide = false })
 
     when (activeSelection) {
         DetailSelection.RECITATION -> SelectionSheet(
@@ -398,6 +414,7 @@ private fun AyahRow(
             arabicFontSize = preferences.arabicFontSize,
             translation = if (preferences.showTranslation) ayah.translation else null,
             translationIsRTL = ayah.translationIsRTL,
+            tajweed = if (preferences.showTajweed) ayah.tajweed else null,
         )
         if (preferences.showNotes && note != null) {
             QuranNoteCard(
