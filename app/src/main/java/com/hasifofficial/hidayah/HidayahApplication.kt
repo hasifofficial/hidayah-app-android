@@ -1,6 +1,7 @@
 package com.hasifofficial.hidayah
 
 import android.app.Application
+import com.hasifofficial.hidayah.core.models.ReadingBook
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -15,6 +16,8 @@ class HidayahApplication : Application(), NotificationResync, PrayerRefreshing {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // Before any screen reads the reading settings.
+        ReadingBook.splitReadingSettingsIfNeeded(container.storage)
         container.syncNotifications()
         container.widgetRefresher.publishPreviewsIfNeeded()
         // Redraw placed Tracker widgets, e.g. ones still showing an older version's layout.

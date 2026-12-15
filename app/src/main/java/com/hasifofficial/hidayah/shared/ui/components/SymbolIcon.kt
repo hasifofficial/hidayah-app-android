@@ -84,7 +84,7 @@ object SymbolIcon {
         "sun.min" -> Icons.Outlined.WbSunny
         "sun.haze" -> Icons.Filled.WbCloudy
         "sun.dust" -> Icons.Filled.Brightness5
-        "sun.horizon.fill" -> Icons.Filled.WbTwilight
+        "sun.horizon", "sun.horizon.fill" -> Icons.Filled.WbTwilight
         "bed.double" -> Icons.Filled.Bed
         "folder" -> Icons.Filled.Folder
         "bookmark" -> Icons.Outlined.BookmarkBorder

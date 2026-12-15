@@ -38,6 +38,11 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         quranShowTajweed,
         hisnTranslationLanguage,
         appAppearance,
+        mathuratArabicFontSize,
+        mathuratShowTranslation,
+        hisnArabicFontSize,
+        hisnShowTranslation,
+        hasSplitReadingSettings,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)

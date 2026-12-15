@@ -34,7 +34,10 @@
     <string name="setting_header_title">Settings</string>
     <string name="setting_home_section_title">Home</string>
     <string name="setting_home_shortcuts_title">Home Shortcuts</string>
-    <string name="setting_quran_section_title">Quran</string>
+    <string name="setting_reading_section_title">Reading</string>
+    <string name="setting_reading_quran_title">Quran Settings</string>
+    <string name="setting_reading_mathurat_title">Al-Mathurat Settings</string>
+    <string name="setting_reading_hisn_title">Hisnul Muslim Settings</string>
     <string name="setting_quran_recitation_title">Recitation</string>
     <string name="setting_quran_translation_title">Translation</string>
     <string name="setting_tracker_section_title">Istiqamah Tracker</string>

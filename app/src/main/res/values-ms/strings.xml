@@ -34,7 +34,10 @@
     <string name="setting_header_title">Tetapan</string>
     <string name="setting_home_section_title">Utama</string>
     <string name="setting_home_shortcuts_title">Pintasan Utama</string>
-    <string name="setting_quran_section_title">Al-Quran</string>
+    <string name="setting_reading_section_title">Bacaan</string>
+    <string name="setting_reading_quran_title">Tetapan Al-Quran</string>
+    <string name="setting_reading_mathurat_title">Tetapan Al-Mathurat</string>
+    <string name="setting_reading_hisn_title">Tetapan Hisnul Muslim</string>
     <string name="setting_quran_recitation_title">Bacaan</string>
     <string name="setting_quran_translation_title">Terjemahan</string>
     <string name="setting_tracker_section_title">Penjejak Istiqamah</string>

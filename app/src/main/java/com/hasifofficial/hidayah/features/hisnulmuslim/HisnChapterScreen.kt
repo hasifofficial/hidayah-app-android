@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.models.ReadingBook
 import com.hasifofficial.hidayah.core.hisnulmuslim.HisnChapter
 import com.hasifofficial.hidayah.features.explore.AppFeature
 import com.hasifofficial.hidayah.features.hisnulmuslim.components.HisnDuaRow
@@ -60,7 +61,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
 @Composable
 fun HisnChapterScreen(chapterId: Int, onOpenSettings: () -> Unit, onBack: () -> Unit) {
     val viewModel = rememberHisnulMuslimViewModel()
-    val preferences = rememberReadingPreferences()
+    val preferences = rememberReadingPreferences(ReadingBook.HISN)
     val colors = AppColors.current
     var showingReadingSettings by rememberSaveable { mutableStateOf(false) }
 
@@ -115,7 +116,7 @@ fun HisnChapterScreen(chapterId: Int, onOpenSettings: () -> Unit, onBack: () -> 
     }
 
     if (showingReadingSettings) {
-        ReadingSettingsSheet(onDismiss = { showingReadingSettings = false }, showsReadingMode = false, preferences = preferences)
+        ReadingSettingsSheet(onDismiss = { showingReadingSettings = false }, book = ReadingBook.HISN, preferences = preferences)
     }
 }
 

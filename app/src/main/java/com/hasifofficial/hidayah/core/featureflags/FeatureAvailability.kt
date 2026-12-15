@@ -66,6 +66,8 @@ val SettingsRoute.feature: AppFeature?
         SettingsRoute.PrayerSettings, SettingsRoute.PrayerNotifications, SettingsRoute.PrayerAdjustments,
         SettingsRoute.PrayerPlace,
         -> AppFeature.PRAYER
+        SettingsRoute.QuranSettings -> AppFeature.QURAN
+        SettingsRoute.HisnSettings -> AppFeature.HISN
         SettingsRoute.Settings, SettingsRoute.HomeShortcuts, SettingsRoute.WidgetGuide -> null
     }
 

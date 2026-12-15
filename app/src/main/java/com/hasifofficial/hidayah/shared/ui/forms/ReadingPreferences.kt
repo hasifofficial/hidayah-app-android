@@ -12,12 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
+import com.hasifofficial.hidayah.core.models.ReadingBook
 import com.hasifofficial.hidayah.core.persistence.Storage
 
-/** How the Quran is read: as a list of ayahs, or as Mushaf pages. */
 /**
- * The reading preferences shared by the Quran list reader, the Mushaf and Al-Mathurat
- * (the settings `ReadingSettingsView` edits), backed by [Storage].
+ * One book's reading preferences (the settings `ReadingSettingsView` edits), backed by [Storage].
+ * The Arabic text size and translation switch are kept for each [ReadingBook]; the rest (List or
+ * Mushaf, notes, tajweed) belongs to the Quran and is the same in every instance.
  *
  * Every property is Compose state: read it in composition and the screen recomposes when it
  * changes. Assigning a property saves it straight away. Get the one shared instance with
@@ -25,9 +26,9 @@ import com.hasifofficial.hidayah.core.persistence.Storage
  * (e.g. to pass into a ViewModel). Changes written to [Storage] directly are picked up too.
  */
 @Stable
-class ReadingPreferences private constructor(private val storage: Storage) {
-    private var fontSizeState by mutableFloatStateOf(storage.getFloat(Storage.Key.quranArabicFontSize, DEFAULT_ARABIC_FONT_SIZE))
-    private var showTranslationState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTranslation, true))
+class ReadingPreferences private constructor(private val storage: Storage, val book: ReadingBook) {
+    private var fontSizeState by mutableFloatStateOf(storage.getFloat(book.arabicFontSizeKey, DEFAULT_ARABIC_FONT_SIZE))
+    private var showTranslationState by mutableStateOf(storage.getBoolean(book.showTranslationKey, true))
     private var showNotesState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowNotes, true))
     private var showTajweedState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTajweed, SHOWS_TAJWEED_BY_DEFAULT))
     private var readingModeState by mutableStateOf(QuranReadingMode.fromRawValue(storage.getString(Storage.Key.quranReadingMode)))
@@ -40,7 +41,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
         set(value) {
             val clamped = value.coerceIn(ARABIC_FONT_SIZE_RANGE)
             fontSizeState = clamped
-            storage.putFloat(Storage.Key.quranArabicFontSize, clamped)
+            storage.putFloat(book.arabicFontSizeKey, clamped)
         }
 
     /** Whether readers show the translation under each ayah. Default true. */
@@ -48,7 +49,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
         get() = showTranslationState
         set(value) {
             showTranslationState = value
-            storage.putBoolean(Storage.Key.quranShowTranslation, value)
+            storage.putBoolean(book.showTranslationKey, value)
         }
 
     /**
@@ -97,10 +98,11 @@ class ReadingPreferences private constructor(private val storage: Storage) {
             storage.putBoolean(Storage.Key.mushafScrollsVertically, value)
         }
 
-    /** Restores every reading preference to its default (the Reset button). */
+    /** Restores this book's reading preferences to their defaults (the Reset button); the Quran's settings only for the Quran. */
     fun reset() {
         arabicFontSize = DEFAULT_ARABIC_FONT_SIZE
         showTranslation = true
+        if (book != ReadingBook.QURAN) return
         showNotes = true
         showTajweed = SHOWS_TAJWEED_BY_DEFAULT
         readingMode = QuranReadingMode.LIST
@@ -111,10 +113,10 @@ class ReadingPreferences private constructor(private val storage: Storage) {
     // Held strongly: SharedPreferences keeps listeners in a weak map.
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
-            Storage.Key.quranArabicFontSize.name ->
-                fontSizeState = storage.getFloat(Storage.Key.quranArabicFontSize, DEFAULT_ARABIC_FONT_SIZE)
-            Storage.Key.quranShowTranslation.name ->
-                showTranslationState = storage.getBoolean(Storage.Key.quranShowTranslation, true)
+            book.arabicFontSizeKey.name ->
+                fontSizeState = storage.getFloat(book.arabicFontSizeKey, DEFAULT_ARABIC_FONT_SIZE)
+            book.showTranslationKey.name ->
+                showTranslationState = storage.getBoolean(book.showTranslationKey, true)
             Storage.Key.quranShowNotes.name ->
                 showNotesState = storage.getBoolean(Storage.Key.quranShowNotes, true)
             Storage.Key.quranShowTajweed.name ->
@@ -139,18 +141,20 @@ class ReadingPreferences private constructor(private val storage: Storage) {
         /** Up to large print, for reading at arm's length or with low vision. */
         val ARABIC_FONT_SIZE_RANGE = 16f..60f
 
-        @Volatile private var shared: ReadingPreferences? = null
+        @Volatile private var shared: Map<ReadingBook, ReadingPreferences> = emptyMap()
 
-        /** The process-wide instance for [storage] (the app container's `storage`). */
-        fun from(storage: Storage): ReadingPreferences {
-            shared?.takeIf { it.storage === storage }?.let { return it }
+        /** The process-wide instance of [book]'s preferences for [storage] (the app container's `storage`). */
+        fun from(storage: Storage, book: ReadingBook = ReadingBook.QURAN): ReadingPreferences {
+            shared[book]?.takeIf { it.storage === storage }?.let { return it }
             return synchronized(this) {
-                shared?.takeIf { it.storage === storage } ?: ReadingPreferences(storage).also { shared = it }
+                shared[book]?.takeIf { it.storage === storage }
+                    ?: ReadingPreferences(storage, book).also { shared = shared + (book to it) }
             }
         }
     }
 }
 
-/** The shared [ReadingPreferences], backed by the app container's storage. */
+/** [book]'s shared [ReadingPreferences], backed by the app container's storage. */
 @Composable
-fun rememberReadingPreferences(): ReadingPreferences = ReadingPreferences.from(LocalAppContainer.current.storage)
+fun rememberReadingPreferences(book: ReadingBook = ReadingBook.QURAN): ReadingPreferences =
+    ReadingPreferences.from(LocalAppContainer.current.storage, book)

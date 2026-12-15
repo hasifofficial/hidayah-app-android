@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.models.ReadingBook
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.models.quran.QuranReadingMode
 import com.hasifofficial.hidayah.features.quran.mushaf.MushafScreen
@@ -149,7 +150,7 @@ fun SurahDetailScreen(
     if (showingReadingSettings) {
         ReadingSettingsSheet(
             onDismiss = { showingReadingSettings = false },
-            showsReadingMode = true,
+            book = ReadingBook.QURAN,
             preferences = preferences,
         )
     }
