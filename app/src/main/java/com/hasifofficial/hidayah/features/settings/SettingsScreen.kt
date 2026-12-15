@@ -25,6 +25,9 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
+import com.hasifofficial.hidayah.core.models.AppAppearance
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -89,6 +92,8 @@ fun SettingsScreen(
     var activeSelection by rememberSaveable { mutableStateOf<SettingsSelection?>(null) }
     var showingReadingSettings by rememberSaveable { mutableStateOf(false) }
     var showingWhatsNew by rememberSaveable { mutableStateOf(false) }
+    var showingAppearanceSelection by rememberSaveable { mutableStateOf(false) }
+    var appearance by remember { mutableStateOf(AppAppearance.stored(container.storage)) }
 
     LaunchedEffect(Unit) { viewModel.loadEditionsIfNeeded() }
 
@@ -134,7 +139,16 @@ fun SettingsScreen(
                 modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
-                item { SettingsSectionHeader(stringResource(R.string.setting_home_section_title), topPadding = 16.dp) }
+                item { SettingsSectionHeader(stringResource(R.string.setting_appearance_section_title), topPadding = 16.dp) }
+                item {
+                    SettingsActionRow(
+                        icon = appearance.icon,
+                        title = stringResource(R.string.setting_appearance_title),
+                        value = stringResource(appearance.titleRes),
+                        onClick = { showingAppearanceSelection = true },
+                    )
+                }
+                item { SettingsSectionHeader(stringResource(R.string.setting_home_section_title)) }
                 item {
                     SettingsActionRow(
                         icon = "house",
@@ -294,6 +308,23 @@ fun SettingsScreen(
             selectedValue = viewModel.selectedValue(selection),
             onSelect = { viewModel.select(it, selection) },
             onDismiss = { activeSelection = null },
+        )
+    }
+
+    if (showingAppearanceSelection) {
+        SelectionSheet<Unit>(
+            title = stringResource(R.string.setting_appearance_drawer_title),
+            items = AppAppearance.entries.map { ItemSelector(stringResource(it.titleRes), it.storageValue) },
+            selectedValue = appearance.storageValue,
+            onSelect = { item ->
+                val choice = AppAppearance.entries.firstOrNull { it.storageValue == item.value }
+                if (choice != null && choice != appearance) {
+                    appearance = choice
+                    // Saving recreates the activity in the new appearance.
+                    AppAppearance.save(container.storage, choice)
+                }
+            },
+            onDismiss = { showingAppearanceSelection = false },
         )
     }
 

@@ -3,6 +3,9 @@
     <string name="home_shortcuts_remove_accessibility">Buang %1$s</string>
     <string name="home_shortcuts_move_up">Alih ke atas</string>
     <string name="home_shortcuts_move_down">Alih ke bawah</string>
+    <string name="setting_appearance_section_title">Paparan</string>
+    <string name="setting_appearance_title">Tema</string>
+    <string name="setting_appearance_drawer_title">Pilih tema</string>
     <string name="setting_appearance_system">Ikut Peranti</string>
     <string name="setting_appearance_light">Cerah</string>
     <string name="setting_appearance_dark">Gelap</string>
