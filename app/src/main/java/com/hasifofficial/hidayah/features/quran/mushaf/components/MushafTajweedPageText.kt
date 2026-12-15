@@ -17,6 +17,21 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.StickyNote2
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.core.content.res.ResourcesCompat
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.models.quran.MushafLayout
@@ -75,7 +90,7 @@ data class MushafPageText(
 
 /**
  * Where everything on a page goes at one size: each word's baseline and box, and each surah
- * title's band.
+ * title's band. Drawing and touch share it, so a highlighted ayah sits exactly on its words.
  */
 class MushafPageTextLayout(
     text: MushafPageText,
@@ -104,9 +119,37 @@ class MushafPageTextLayout(
     val words = ArrayList<PlacedWord>()
     val titles = ArrayList<Title>()
 
-    /** The space between words. */
+    /** The space between words, which highlights spread into. */
     var gap = 0f
         private set
+
+    /** The ayah under [point]: the word there, or the nearest word on that row, so the gaps between words count too. */
+    fun ayah(at: Offset): MushafLayout.AyahReference? {
+        val nearest = words
+            .filter { it.ayah != null && it.frame.top <= at.y && at.y < it.frame.bottom }
+            .minByOrNull { distance(it.frame, at.x) } ?: return null
+        return if (distance(nearest.frame, at.x) <= gap * 2) nearest.ayah else null
+    }
+
+    /** The ayah's words, one box per row they run across. */
+    fun highlightFrames(ayah: MushafLayout.AyahReference): List<Rect> =
+        words.filter { it.ayah == ayah }
+            .groupBy { it.row }
+            .toSortedMap()
+            .values
+            .map { onRow ->
+                val union = onRow.map { it.frame }.reduce { a, b -> Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom)) }
+                Rect(union.left - gap / 2, union.top + union.height * 0.06f, union.right + gap / 2, union.bottom - union.height * 0.06f)
+            }
+
+    /** The end-of-ayah marker's box, where the ayah's marks go. */
+    fun endMarkerFrame(ayah: MushafLayout.AyahReference): Rect? = words.lastOrNull { it.ayah == ayah }?.frame
+
+    /** The ayahs with words on the page, in reading order. */
+    val ayahs: List<MushafLayout.AyahReference> get() = words.mapNotNull { it.ayah }.distinct()
+
+    private fun distance(frame: Rect, x: Float): Float =
+        if (x < frame.left) frame.left - x else maxOf(x - frame.right, 0f)
 
     init {
         if (size.width > 0 && size.height > 0) {
@@ -186,7 +229,11 @@ class MushafPageTextLayout(
  * A Mushaf page set in its colour font, in tajweed colours or plain: 15 lines from the top, or on
  * pages 1 and 2 their 8 lines in the middle, as printed. Draws nothing until [typeface] is read.
  *
+ * An ayah can be highlighted behind its words, and marked above its end marker when it is
+ * bookmarked or has a note. A long press picks the ayah under the finger.
+ *
  * @param bismillahTypeface page 1's font, which the bismillah above each surah is set in.
+ * @param onLongPress called with the ayah under a long press; null for a page that can't be picked from.
  */
 @Composable
 fun MushafTajweedPageText(
@@ -194,6 +241,10 @@ fun MushafTajweedPageText(
     typeface: Typeface?,
     bismillahTypeface: Typeface?,
     modifier: Modifier = Modifier,
+    highlighted: MushafLayout.AyahReference? = null,
+    bookmarked: Set<MushafLayout.AyahReference> = emptySet(),
+    noted: Set<MushafLayout.AyahReference> = emptySet(),
+    onLongPress: ((MushafLayout.AyahReference) -> Unit)? = null,
 ) {
     val colors = AppColors.current
     val context = LocalContext.current
@@ -204,11 +255,92 @@ fun MushafTajweedPageText(
             textAlign = Paint.Align.CENTER
         }
     }
-    Canvas(modifier) {
+    val bookmarkMark = rememberVectorPainter(Icons.Filled.Bookmark)
+    val noteMark = rememberVectorPainter(Icons.AutoMirrored.Filled.StickyNote2)
+    val touchPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val currentText by rememberUpdatedState(text)
+    val currentTypeface by rememberUpdatedState(typeface)
+    val currentBismillah by rememberUpdatedState(bismillahTypeface)
+    val currentOnLongPress by rememberUpdatedState(onLongPress)
+
+    val touch = if (onLongPress == null) Modifier else Modifier.mushafLongPress { point, size ->
+        val face = currentTypeface ?: return@mushafLongPress false
+        val ayah = MushafPageTextLayout(currentText, size.toSize(), face, currentBismillah, touchPaint).ayah(point)
+            ?: return@mushafLongPress false
+        currentOnLongPress?.invoke(ayah)
+        true
+    }
+
+    Canvas(modifier.then(touch)) {
         typeface ?: return@Canvas
         val layout = MushafPageTextLayout(text, size, typeface, bismillahTypeface, paint)
+        highlighted?.let { ayah ->
+            layout.highlightFrames(ayah).forEach { frame ->
+                drawRoundRect(colors.lightGreen.copy(alpha = 0.22f), frame.topLeft, frame.size, CornerRadius(frame.height * 0.18f))
+            }
+        }
         layout.titles.forEach { drawTitle(it, titlePaint, colors.mushafGold, colors.lightGreen) }
         drawWords(layout, paint, colors.title)
+        if (bookmarked.isNotEmpty() || noted.isNotEmpty()) {
+            drawMarks(layout, bookmarked, noted, bookmarkMark, noteMark, colors.mushafGold)
+        }
+    }
+}
+
+/** A small bookmark or note sign above each marked ayah's end marker. */
+private fun DrawScope.drawMarks(
+    layout: MushafPageTextLayout,
+    bookmarked: Set<MushafLayout.AyahReference>,
+    noted: Set<MushafLayout.AyahReference>,
+    bookmarkMark: Painter,
+    noteMark: Painter,
+    gold: Color,
+) {
+    val tint = ColorFilter.tint(gold)
+    layout.ayahs.forEach { ayah ->
+        val marks = buildList {
+            if (ayah in bookmarked) add(bookmarkMark)
+            if (ayah in noted) add(noteMark)
+        }
+        val marker = layout.endMarkerFrame(ayah)
+        if (marks.isEmpty() || marker == null) return@forEach
+        val side = marker.height * 0.22f
+        val step = side * 1.3f
+        var x = marker.center.x - step * (marks.size - 1) / 2
+        marks.forEach { mark ->
+            translate(x - side / 2, marker.top) {
+                with(mark) { draw(Size(side, side), colorFilter = tint) }
+            }
+            x += step
+        }
+    }
+}
+
+/**
+ * Calls [onLongPress] with where a still finger was held down, and the element's size. A finger that moves, a second
+ * finger or an early lift lets the gesture go, so swipes, pinches and taps still win. When
+ * [onLongPress] takes the press (returns true) the rest of the touch is consumed, so lifting the
+ * finger isn't also a tap.
+ */
+private fun Modifier.mushafLongPress(onLongPress: (point: Offset, size: IntSize) -> Boolean): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val held = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+            while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull { it.id == down.id }
+                if (change == null || !change.pressed || event.changes.count { it.pressed } > 1) return@withTimeoutOrNull false
+                if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull false
+            }
+            @Suppress("UNREACHABLE_CODE")
+            false
+        } == null
+        if (!held || !onLongPress(down.position, size)) return@awaitEachGesture
+        while (true) {
+            val event = awaitPointerEvent()
+            event.changes.forEach { it.consume() }
+            if (event.changes.none { it.pressed }) break
+        }
     }
 }
 

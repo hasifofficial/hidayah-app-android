@@ -35,4 +35,15 @@
     <string name="quran_mushaf_add_note">Add note to page</string>
     <string name="quran_mushaf_edit_note">Edit page note</string>
     <string name="search_note_section_title">Notes</string>
+
+    <!-- Mushaf ayah actions -->
+    <string name="quran_mushaf_ayah_title_format">%1$s · Ayah %2$d</string>
+    <string name="quran_mushaf_ayah_play">Play from this ayah</string>
+    <string name="quran_mushaf_ayah_close">Close</string>
+    <string name="quran_mushaf_play_page">Play recitation</string>
+    <string name="quran_mushaf_recitation_pause">Pause recitation</string>
+    <string name="quran_mushaf_recitation_resume">Resume recitation</string>
+    <string name="quran_mushaf_recitation_stop">Stop recitation</string>
+    <string name="quran_mushaf_recitation_failed_title">Recitation unavailable</string>
+    <string name="quran_mushaf_recitation_failed">The recitation couldn\'t load. Check your internet connection and try again.</string>
 </resources>

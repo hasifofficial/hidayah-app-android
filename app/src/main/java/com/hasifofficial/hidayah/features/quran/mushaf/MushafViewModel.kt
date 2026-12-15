@@ -20,9 +20,18 @@ import com.hasifofficial.hidayah.core.mushaf.MushafTajweedPalette
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
 import com.hasifofficial.hidayah.core.persistence.HidayahStore
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafPageText
+import com.hasifofficial.hidayah.core.mushaf.MushafAudioPlayer
+import com.hasifofficial.hidayah.core.mushaf.MushafAudioPlaying
+import com.hasifofficial.hidayah.core.mushaf.MushafRecitationSource
+import com.hasifofficial.hidayah.core.persistence.Storage
+import com.hasifofficial.hidayah.shared.services.QuranEditions
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+typealias MushafAyah = MushafLayout.AyahReference
 
 class MushafViewModel(
     private val surahNumber: Int,
@@ -31,6 +40,9 @@ class MushafViewModel(
     private val catalog: SurahCatalog,
     private val store: HidayahStore,
     private val fonts: MushafPageFonts,
+    private val recitation: MushafRecitationSource? = null,
+    private val storage: Storage? = null,
+    private val makeAudioPlayer: () -> MushafAudioPlaying = { MushafAudioPlayer() },
 ) : ViewModel() {
     var layout by mutableStateOf<MushafLayout?>(null)
         private set
@@ -58,8 +70,38 @@ class MushafViewModel(
             }
         }
 
-    /** The ayahs holding a note, as surah to ayah numbers. */
-    private var notedAyahs by mutableStateOf<Set<Pair<Int, Int>>>(emptySet())
+    /** Ayahs with a note, marked on their pages. */
+    var notedAyahs by mutableStateOf<Set<MushafAyah>>(emptySet())
+        private set
+
+    /** Ayahs with a bookmark, marked on their pages. */
+    var bookmarkedAyahs by mutableStateOf<Set<MushafAyah>>(emptySet())
+        private set
+
+    /** The ayah picked by a long press, whose actions show in a bar. */
+    var selectedAyah by mutableStateOf<MushafAyah?>(null)
+        private set
+
+    /** The ayah being recited. */
+    var recitingAyah by mutableStateOf<MushafAyah?>(null)
+        private set
+    var isRecitationPaused by mutableStateOf(false)
+        private set
+
+    /** While an ayah's audio is being looked up. */
+    var isLoadingRecitation by mutableStateOf(false)
+        private set
+
+    /** Set when the recitation can't be loaded, for an alert. */
+    var recitationFailed by mutableStateOf(false)
+
+    /** Whether two pages show side by side, so the recitation only turns the page when it reads past both. The screen keeps it current. */
+    var showsSpread = false
+
+    private var audioPlayer: MushafAudioPlaying? = null
+    /** Each surah's ayah audio, by ayah, once looked up. */
+    private val audioUrls = HashMap<Int, Map<Int, String>>()
+    private var recitationJob: Job? = null
 
     /** Pages holding at least one bookmarked ayah. */
     var bookmarkedPages by mutableStateOf<Set<Int>>(emptySet())
@@ -133,7 +175,9 @@ class MushafViewModel(
     /** Re-reads bookmarks, which List mode may have changed. */
     fun refreshBookmarks() {
         val layout = layout ?: return
-        bookmarkedPages = store.bookmarks().map { layout.page(it.surahNumber, it.numberInSurah) }.toSet()
+        val bookmarks = store.bookmarks()
+        bookmarkedPages = bookmarks.map { layout.page(it.surahNumber, it.numberInSurah) }.toSet()
+        bookmarkedAyahs = bookmarks.map { MushafAyah(it.surahNumber, it.numberInSurah) }.toSet()
     }
 
     fun isBookmarked(page: Int): Boolean = page in bookmarkedPages
@@ -185,10 +229,11 @@ class MushafViewModel(
 
     /** Re-reads which ayahs hold notes, which the editor changes. */
     fun refreshNotes() {
-        notedAyahs = store.quranNotes().map { it.surahNumber to it.numberInSurah }.toSet()
+        notedAyahs = store.quranNotes().map { MushafAyah(it.surahNumber, it.numberInSurah) }.toSet()
     }
 
-    fun hasNote(page: Int): Boolean = readingPosition(page)?.let { it in notedAyahs } == true
+    fun hasNote(page: Int): Boolean =
+        readingPosition(page)?.let { (surah, ayah) -> MushafAyah(surah, ayah) in notedAyahs } == true
 
     // endregion
 
@@ -276,6 +321,152 @@ class MushafViewModel(
     fun toggleChrome() {
         isChromeHidden = !isChromeHidden
     }
+
+    // region Ayahs
+    // A long press on an ayah selects it, and its bookmark and note are the same as in List mode.
+
+    fun select(ayah: MushafAyah) {
+        selectedAyah = ayah
+    }
+
+    fun clearSelection() {
+        selectedAyah = null
+    }
+
+    /** A tap on the page lets go of the selected ayah, or else shows or hides the bars. */
+    fun tapPage() {
+        if (selectedAyah != null) selectedAyah = null else toggleChrome()
+    }
+
+    /** The ayah drawn highlighted: the one selected, else the one recited. */
+    val highlightedAyah: MushafAyah? get() = selectedAyah ?: recitingAyah
+
+    fun isBookmarked(ayah: MushafAyah): Boolean = ayah in bookmarkedAyahs
+
+    /** Returns true when the bookmark was added. */
+    fun toggleBookmark(ayah: MushafAyah): Boolean {
+        val added = !isBookmarked(ayah)
+        store.toggleBookmark(SurahBookmark(ayah.surah, ayah.ayah))
+        refreshBookmarks()
+        return added
+    }
+
+    fun hasNote(ayah: MushafAyah): Boolean = ayah in notedAyahs
+
+    // endregion
+
+    // region Recitation
+    // Plays from an ayah on through the ones after it, turning the page when the recitation reads
+    // past it, in the reciter chosen in List mode.
+
+    val isReciting: Boolean get() = recitingAyah != null
+
+    fun startRecitation(from: MushafAyah) {
+        selectedAyah = null
+        audioPlayer?.stop()
+        recitingAyah = from
+        isRecitationPaused = false
+        showPage(from)
+        play(from)
+    }
+
+    /** Recites from the page's first ayah. */
+    fun startRecitation(onPage: Int) {
+        val layout = layout ?: return
+        startRecitation(layout.pageStarts[layout.clampedPage(onPage) - 1])
+    }
+
+    fun toggleRecitationPause() {
+        if (!isReciting || isLoadingRecitation) return
+        if (isRecitationPaused) audioPlayer?.resume() else audioPlayer?.pause()
+        isRecitationPaused = !isRecitationPaused
+    }
+
+    fun stopRecitation() {
+        recitationJob?.cancel()
+        recitationJob = null
+        audioPlayer?.stop()
+        recitingAyah = null
+        isRecitationPaused = false
+        isLoadingRecitation = false
+    }
+
+    /** Moves on when an ayah's audio ends, stopping after An-Nas. */
+    fun recitationDidFinishAyah() {
+        val current = recitingAyah ?: return
+        val next = ayahAfter(current)
+        if (next == null) {
+            stopRecitation()
+            return
+        }
+        recitingAyah = next
+        showPage(next)
+        play(next)
+    }
+
+    private fun ayahAfter(ayah: MushafAyah): MushafAyah? {
+        if (audioUrls[ayah.surah]?.containsKey(ayah.ayah + 1) == true) return MushafAyah(ayah.surah, ayah.ayah + 1)
+        if (ayah.surah >= MushafLayout.SURAH_COUNT) return null
+        return MushafAyah(ayah.surah + 1, 1)
+    }
+
+    /** Turns to the ayah's page unless it is already on screen. */
+    private fun showPage(ayah: MushafAyah) {
+        val layout = layout ?: return
+        val page = layout.page(ayah.surah, ayah.ayah)
+        val onScreen = if (showsSpread) layout.spreadPages(currentPage) else listOf(currentPage)
+        if (page !in onScreen) scrolledPage = page
+    }
+
+    private fun play(ayah: MushafAyah) {
+        recitationJob?.cancel()
+        recitationJob = viewModelScope.launch {
+            val urls = audioUrls(ayah.surah)
+            if (recitingAyah != ayah) return@launch
+            val url = urls?.get(ayah.ayah)
+            if (url == null) {
+                failRecitation()
+                return@launch
+            }
+            val player = audioPlayer ?: makeAudioPlayer().also { audioPlayer = it }
+            player.play(
+                url,
+                onFinish = { recitationDidFinishAyah() },
+                onError = { failRecitation() },
+            )
+            // Paused while the audio was looked up: the new ayah waits too.
+            if (isRecitationPaused) player.pause()
+        }
+    }
+
+    private fun failRecitation() {
+        stopRecitation()
+        recitationFailed = true
+    }
+
+    private suspend fun audioUrls(surah: Int): Map<Int, String>? {
+        audioUrls[surah]?.let { return it }
+        val recitation = recitation ?: return null
+        isLoadingRecitation = true
+        try {
+            val recitationId = storage?.let { QuranEditions.recitationId(it) } ?: QuranEditions.DEFAULT_RECITATION_ID
+            val urls = runCatching { recitation.audioUrls(surah, recitationId) }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
+                ?.takeIf { it.isNotEmpty() } ?: return null
+            audioUrls[surah] = urls
+            return urls
+        } finally {
+            isLoadingRecitation = false
+        }
+    }
+
+    override fun onCleared() {
+        stopRecitation()
+        audioPlayer = null
+    }
+
+    // endregion
 
     // endregion
 

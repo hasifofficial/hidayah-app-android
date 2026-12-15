@@ -26,12 +26,17 @@ sealed class SurahEndpoints(override val path: String) : Endpoint {
             (if (includeTajweed) listOf(recitationId, TajweedText.EDITION_IDENTIFIER, translationId) else listOf(recitationId, translationId))
                 .joinToString(","),
     )
+
+    /** Only the recitation, for each ayah's audio. */
+    data class GetSurahRecitation(val surahNo: Int, val recitationId: String) :
+        SurahEndpoints("/v1/surah/$surahNo/editions/$recitationId")
 }
 
 interface SurahServiceable {
     suspend fun getSurahEdition(): Edition
     suspend fun getSurahList(): SurahList
     suspend fun getSurahDetail(surahNo: Int, recitationId: String, translationId: String, includeTajweed: Boolean = false): Surah
+    suspend fun getSurahRecitation(surahNo: Int, recitationId: String): Surah
 }
 
 class SurahService(private val apiClient: ApiClient) : SurahServiceable {
@@ -43,6 +48,9 @@ class SurahService(private val apiClient: ApiClient) : SurahServiceable {
 
     override suspend fun getSurahDetail(surahNo: Int, recitationId: String, translationId: String, includeTajweed: Boolean): Surah =
         apiClient.request(SurahEndpoints.GetSurahDetail(surahNo, recitationId, translationId, includeTajweed), Surah.serializer())
+
+    override suspend fun getSurahRecitation(surahNo: Int, recitationId: String): Surah =
+        apiClient.request(SurahEndpoints.GetSurahRecitation(surahNo, recitationId), Surah.serializer())
 }
 
 /** Caches the surah list on disk so lists work offline after the first load. Main thread only. */

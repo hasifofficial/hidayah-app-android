@@ -30,4 +30,15 @@
     <string name="quran_mushaf_add_note">Tambah catatan ke halaman</string>
     <string name="quran_mushaf_edit_note">Edit catatan halaman</string>
     <string name="search_note_section_title">Catatan</string>
+
+    <!-- Mushaf ayah actions -->
+    <string name="quran_mushaf_ayah_title_format">%1$s · Ayat %2$d</string>
+    <string name="quran_mushaf_ayah_play">Putar dari ayat ini</string>
+    <string name="quran_mushaf_ayah_close">Tutup</string>
+    <string name="quran_mushaf_play_page">Putar bacaan</string>
+    <string name="quran_mushaf_recitation_pause">Jeda bacaan</string>
+    <string name="quran_mushaf_recitation_resume">Lanjutkan bacaan</string>
+    <string name="quran_mushaf_recitation_stop">Hentikan bacaan</string>
+    <string name="quran_mushaf_recitation_failed_title">Bacaan tidak tersedia</string>
+    <string name="quran_mushaf_recitation_failed">Bacaan tidak dapat dimuat. Periksa koneksi internet Anda dan coba lagi.</string>
 </resources>

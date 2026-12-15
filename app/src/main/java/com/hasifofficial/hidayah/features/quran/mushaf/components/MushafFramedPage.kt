@@ -134,6 +134,7 @@ fun MushafFramedPage(
         viewModel.surahs(page).map { surahDisplayName(viewModel, it) }.joinToString(", "),
         viewModel.juz(page),
     ) + if (isBookmarked) stringResource(R.string.quran_mushaf_bookmarked_suffix) else ""
+    val playAction = stringResource(R.string.quran_mushaf_play_page)
     val bookmarkAction = stringResource(
         if (isBookmarked) R.string.quran_mushaf_remove_bookmark else R.string.quran_mushaf_add_bookmark,
     )
@@ -151,13 +152,16 @@ fun MushafFramedPage(
                 .pointerInput(viewModel) {
                     detectTapGestures(
                         onDoubleTap = { viewModel.toggleZoom(pageOrigin + it) },
-                        onTap = { viewModel.toggleChrome() },
+                        onTap = { viewModel.tapPage() },
                     )
                 }
-                .semantics { onClick { viewModel.toggleChrome(); true } }
+                .semantics { onClick { viewModel.tapPage(); true } }
                 .semantics {
                     contentDescription = pageLabel
-                    customActions = listOf(CustomAccessibilityAction(bookmarkAction) { onToggleBookmark(page); true })
+                    customActions = listOf(
+                        CustomAccessibilityAction(bookmarkAction) { onToggleBookmark(page); true },
+                        CustomAccessibilityAction(playAction) { viewModel.startRecitation(onPage = page); true },
+                    )
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -182,7 +186,7 @@ fun MushafFramedPage(
                         if (fillsSpace) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        MushafPage(page, viewModel, Modifier.size(imageSize)) {
+                        MushafPage(page, viewModel, Modifier.size(imageSize), interactive = true) {
                             PagePlaceholder(Modifier.size(imageSize))
                         }
                     }
@@ -241,12 +245,16 @@ private fun RunningHead(page: Int, viewModel: MushafViewModel, modifier: Modifie
 /**
  * The page set in its font, once the font is read off the main thread; [placeholder] until then.
  * When the palette changes the page keeps its old colours until the new font is ready.
+ *
+ * @param interactive whether ayahs can be picked with a long press, and the selected, recited,
+ *   bookmarked and noted ones are drawn. Thumbnails aren't.
  */
 @Composable
 fun MushafPage(
     page: Int,
     viewModel: MushafViewModel,
     modifier: Modifier = Modifier,
+    interactive: Boolean = false,
     placeholder: @Composable () -> Unit = {},
 ) {
     val palette = viewModel.palette(AppColors.current.isDark)
@@ -260,7 +268,17 @@ fun MushafPage(
     val bismillah = viewModel.cachedTypeface(1, palette) ?: loadedBismillah
     val text = viewModel.pageText(page)
     if (text != null && typeface != null) {
-        MushafTajweedPageText(text, typeface, bismillah, modifier)
+        if (interactive) {
+            MushafTajweedPageText(
+                text, typeface, bismillah, modifier,
+                highlighted = viewModel.highlightedAyah,
+                bookmarked = viewModel.bookmarkedAyahs,
+                noted = viewModel.notedAyahs,
+                onLongPress = { viewModel.select(it) },
+            )
+        } else {
+            MushafTajweedPageText(text, typeface, bismillah, modifier)
+        }
     } else {
         placeholder()
     }

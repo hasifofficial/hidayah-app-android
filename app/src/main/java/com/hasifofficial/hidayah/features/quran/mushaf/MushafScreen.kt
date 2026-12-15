@@ -69,6 +69,9 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.hasifofficial.hidayah.core.mushaf.SurahRecitationSource
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
@@ -83,6 +86,8 @@ import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafPaper
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafSpreadPager
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafStar
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafToolbar
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafAyahBar
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafRecitationBar
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafVerticalPager
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafZoomedPage
 import com.hasifofficial.hidayah.features.quran.mushaf.components.mushafPinch
@@ -136,6 +141,8 @@ fun MushafScreen(
         MushafViewModel(
             surahNumber, ayahNumber, loader, container.surahCatalog, container.store,
             MushafPageFonts.shared(context),
+            recitation = SurahRecitationSource(container.surahService),
+            storage = container.storage,
         )
     }
     val preferences = rememberReadingPreferences()
@@ -192,6 +199,14 @@ fun MushafScreen(
         onPauseOrDispose { }
     }
 
+    // Leaving the Mushaf stops the recitation and lets go of the selected ayah.
+    DisposableEffect(viewModel) {
+        onDispose {
+            viewModel.stopRecitation()
+            viewModel.clearSelection()
+        }
+    }
+
     // TalkBack users keep the bar: there is no page to tap.
     val screenReaderOn = remember {
         (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
@@ -210,6 +225,7 @@ fun MushafScreen(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val isSpread = !scrollsVertically && allowsSpread && mushafShowsSpread(maxWidth, maxHeight)
+        viewModel.showsSpread = isSpread
         val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val cutoutTop = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
         val layout = viewModel.layout
@@ -319,13 +335,94 @@ fun MushafScreen(
                     )
                 }
             }
+
+            MushafAyahBars(
+                viewModel = viewModel,
+                onOpenNote = onOpenNote,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                    .padding(bottom = 12.dp),
+            )
         }
     }
 
     if (showingTajweedGuide) TajweedGuideSheet(onDismiss = { showingTajweedGuide = false })
 
+    if (viewModel.recitationFailed) {
+        AlertDialog(
+            onDismissRequest = { viewModel.recitationFailed = false },
+            title = { Text(stringResource(R.string.quran_mushaf_recitation_failed_title)) },
+            text = { Text(stringResource(R.string.quran_mushaf_recitation_failed)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.recitationFailed = false }) { Text(stringResource(R.string.common_ok)) }
+            },
+        )
+    }
+
     if (showingNavigator && viewModel.layout != null) {
         MushafNavigatorSheet(viewModel = viewModel, onDismiss = { showingNavigator = false })
+    }
+}
+
+/** The selected ayah's actions, or the recitation's controls while it plays. */
+@Composable
+private fun MushafAyahBars(
+    viewModel: MushafViewModel,
+    onOpenNote: ((Int, Int) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    val selected = viewModel.selectedAyah
+    val reciting = viewModel.recitingAyah
+    // Keeps the last bar's contents while it slides away.
+    val shown = selected ?: reciting
+    var lastShown by remember { mutableStateOf<MushafAyah?>(null) }
+    var lastWasSelection by remember { mutableStateOf(true) }
+    if (shown != null) {
+        lastShown = shown
+        lastWasSelection = selected != null
+    }
+    LaunchedEffect(selected) { if (selected != null) AppHaptics.selection(view) }
+
+    AnimatedVisibility(
+        visible = shown != null,
+        enter = slideInVertically { it } + fadeIn(),
+        exit = slideOutVertically { it } + fadeOut(),
+        modifier = modifier,
+    ) {
+        val ayah = lastShown ?: return@AnimatedVisibility
+        val title = stringResource(
+            R.string.quran_mushaf_ayah_title_format,
+            viewModel.surahName(ayah.surah) ?: stringResource(R.string.quran_mushaf_surah_fallback, ayah.surah),
+            ayah.ayah,
+        )
+        if (lastWasSelection) {
+            MushafAyahBar(
+                title = title,
+                isBookmarked = viewModel.isBookmarked(ayah),
+                hasNote = viewModel.hasNote(ayah),
+                onPlay = { viewModel.startRecitation(from = ayah) },
+                onBookmark = {
+                    if (viewModel.toggleBookmark(ayah)) AppHaptics.success(view) else AppHaptics.tap(view)
+                },
+                onNote = onOpenNote?.let { open ->
+                    {
+                        viewModel.clearSelection()
+                        open(ayah.surah, ayah.ayah)
+                    }
+                },
+                onClose = { viewModel.clearSelection() },
+            )
+        } else {
+            MushafRecitationBar(
+                title = title,
+                isPaused = viewModel.isRecitationPaused,
+                isLoading = viewModel.isLoadingRecitation,
+                onPauseResume = { viewModel.toggleRecitationPause() },
+                onStop = { viewModel.stopRecitation() },
+            )
+        }
     }
 }
 
