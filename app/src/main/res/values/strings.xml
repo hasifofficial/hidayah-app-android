@@ -201,8 +201,8 @@
     <string name="tajweed_rule_iqlab">Iqlab</string>
     <string name="tajweed_rule_qalqalah">Qalqalah</string>
     <string name="tajweed_rule_madd_natural">Natural Madd (2)</string>
-    <string name="tajweed_rule_madd_permissible">Permissible Madd (2, 4, 6)</string>
-    <string name="tajweed_rule_madd_obligatory">Obligatory Madd (4–5)</string>
+    <string name="tajweed_rule_madd_permissible">Madd at a Stop (2, 4, 6)</string>
+    <string name="tajweed_rule_madd_obligatory">Obligatory and Separated Madd (4–5)</string>
     <string name="tajweed_rule_madd_necessary">Necessary Madd (6)</string>
     <string name="tajweed_rule_not_pronounced">Not pronounced</string>
     <string name="tajweed_guide_title">Tajweed Guide</string>
@@ -216,8 +216,8 @@
     <string name="tajweed_rule_iqlab_description">Noon sakinah or tanween before ب is read as a hidden meem.</string>
     <string name="tajweed_rule_qalqalah_description">An echoing bounce on ق ط ب ج د when they have sukun.</string>
     <string name="tajweed_rule_madd_natural_description">Stretch for 2 counts.</string>
-    <string name="tajweed_rule_madd_permissible_description">Stretch for 2, 4 or 6 counts.</string>
-    <string name="tajweed_rule_madd_obligatory_description">Stretch for 4 or 5 counts.</string>
+    <string name="tajweed_rule_madd_permissible_description">Before a letter you stop on, stretch for 2, 4 or 6 counts.</string>
+    <string name="tajweed_rule_madd_obligatory_description">Before a hamzah, in the same word or the next, stretch for 4 or 5 counts.</string>
     <string name="tajweed_rule_madd_necessary_description">Stretch for 6 counts.</string>
     <string name="tajweed_rule_not_pronounced_description">Written but not read aloud.</string>
     <string name="quran_reading_preview_note">A reminder to stay patient.</string>
