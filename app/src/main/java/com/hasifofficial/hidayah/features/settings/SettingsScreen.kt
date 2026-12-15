@@ -27,6 +27,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
 import com.hasifofficial.hidayah.core.models.AppAppearance
+import com.hasifofficial.hidayah.core.models.AppLanguageStore
+import com.hasifofficial.hidayah.core.models.AppLanguage
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,6 +60,9 @@ import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.forms.ReadingSettingsSheet
 import com.hasifofficial.hidayah.shared.ui.forms.SelectionSheet
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
+
+@Composable
+private fun AppLanguage.title(): String = nativeName ?: stringResource(R.string.setting_language_system)
 
 /**
  * Settings, with its own back stack. Shown full
@@ -94,6 +99,9 @@ fun SettingsScreen(
     var showingWhatsNew by rememberSaveable { mutableStateOf(false) }
     var showingAppearanceSelection by rememberSaveable { mutableStateOf(false) }
     var appearance by remember { mutableStateOf(AppAppearance.stored(container.storage)) }
+    var showingLanguageSelection by rememberSaveable { mutableStateOf(false) }
+    // Android 13 and later keep a language for each app; earlier versions follow the device.
+    val languageStore = remember { if (AppLanguageStore.isAvailable) AppLanguageStore(context) else null }
 
     LaunchedEffect(Unit) { viewModel.loadEditionsIfNeeded() }
 
@@ -139,7 +147,7 @@ fun SettingsScreen(
                 modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
-                item { SettingsSectionHeader(stringResource(R.string.setting_appearance_section_title), topPadding = 16.dp) }
+                item { SettingsSectionHeader(stringResource(R.string.setting_general_section_title), topPadding = 16.dp) }
                 item {
                     SettingsActionRow(
                         icon = appearance.icon,
@@ -147,6 +155,16 @@ fun SettingsScreen(
                         value = stringResource(appearance.titleRes),
                         onClick = { showingAppearanceSelection = true },
                     )
+                }
+                if (languageStore != null) {
+                    item {
+                        SettingsActionRow(
+                            icon = "character.bubble",
+                            title = stringResource(R.string.setting_language_title),
+                            value = languageStore.language.title(),
+                            onClick = { showingLanguageSelection = true },
+                        )
+                    }
                 }
                 item { SettingsSectionHeader(stringResource(R.string.setting_home_section_title)) }
                 item {
@@ -325,6 +343,20 @@ fun SettingsScreen(
                 }
             },
             onDismiss = { showingAppearanceSelection = false },
+        )
+    }
+
+    if (showingLanguageSelection && languageStore != null) {
+        SelectionSheet<Unit>(
+            title = stringResource(R.string.setting_language_drawer_title),
+            items = AppLanguage.entries.map { ItemSelector(it.title(), it.name) },
+            selectedValue = languageStore.language.name,
+            onSelect = { item ->
+                val choice = AppLanguage.entries.firstOrNull { it.name == item.value }
+                // Android recreates the app in the new language straight away.
+                if (choice != null && choice != languageStore.language) languageStore.setLanguage(choice)
+            },
+            onDismiss = { showingLanguageSelection = false },
         )
     }
 
