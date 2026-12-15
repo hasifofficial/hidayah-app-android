@@ -27,7 +27,7 @@ android {
         applicationId = "com.hasifofficial.hidayah"
         minSdk = 26
         targetSdk = 37
-        versionCode = 13
+        versionCode = 14
         versionName = "1.1.0"
     }
 
