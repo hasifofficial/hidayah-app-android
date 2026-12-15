@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_remove_accessibility">%1$s-ஐ அகற்று</string>
+    <string name="home_shortcuts_move_up">மேலே நகர்த்து</string>
+    <string name="home_shortcuts_move_down">கீழே நகர்த்து</string>
+    <string name="setting_general_section_title">பொது</string>
+    <string name="setting_appearance_title">தீம்</string>
+    <string name="setting_appearance_drawer_title">தீமைத் தேர்வுசெய்க</string>
+    <string name="setting_language_title">மொழி</string>
+    <string name="setting_language_system">சாதனத்தைப் பின்பற்று</string>
+    <string name="setting_language_drawer_title">மொழியைத் தேர்வுசெய்க</string>
+    <string name="setting_appearance_system">சாதனத்தைப் பின்பற்று</string>
+    <string name="setting_appearance_light">வெளிர்</string>
+    <string name="setting_appearance_dark">இருள்</string>
+</resources>

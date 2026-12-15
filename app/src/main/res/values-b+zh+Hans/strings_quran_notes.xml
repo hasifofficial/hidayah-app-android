@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quran_last_read_title">继续阅读</string>
+    <string name="quran_last_read_ayah_format">第%1$d节，共%2$d节</string>
+    <string name="quran_last_read_continue">继续</string>
+    <string name="quran_last_read_hint">打开你上次停下的章</string>
+    <string name="quran_note_reference_format">%1$s · 第%2$d节</string>
+    <string name="quran_note_add_title">添加笔记</string>
+    <string name="quran_note_edit_title">编辑笔记</string>
+    <string name="quran_note_editor_subtitle">写下关于这一节的感悟、提醒或任何您想记住的内容。</string>
+    <string name="quran_note_editor_section_title">您的笔记</string>
+    <string name="quran_note_editor_placeholder">这一节对您有什么意义？</string>
+    <string name="quran_note_save_button">保存</string>
+    <string name="quran_note_delete_button">删除笔记</string>
+    <string name="quran_note_cancel_button">取消</string>
+    <string name="quran_note_delete_confirmation_title">删除此笔记？</string>
+    <string name="quran_note_list_header_title">笔记</string>
+    <string name="quran_note_list_saved_title">我的笔记</string>
+    <plurals name="quran_note_list_count">
+        <item quantity="other">%d条笔记</item>
+    </plurals>
+    <string name="quran_note_list_search_prompt">搜索笔记、章或 18:10</string>
+    <string name="quran_note_list_empty_title">您还没有笔记</string>
+    <string name="quran_note_list_empty_subtitle">阅读时轻点某节上的笔记图标即可写笔记。</string>
+    <string name="quran_note_list_no_results_title">没有“%1$s”的结果</string>
+    <string name="quran_note_list_no_results_subtitle">请检查拼写或尝试新的搜索。</string>
+    <string name="surah_detail_add_note_ayah">添加笔记</string>
+    <string name="surah_detail_edit_note_ayah">编辑笔记</string>
+    <string name="surah_detail_note_accessibility">您的笔记：%1$s</string>
+    <string name="quran_mushaf_add_note">为此页添加笔记</string>
+    <string name="quran_mushaf_edit_note">编辑此页笔记</string>
+    <string name="search_note_section_title">笔记</string>
+    <string name="quran_mushaf_ayah_title_format">%1$s · 第%2$d节</string>
+    <string name="quran_mushaf_ayah_play">从这一节开始播放</string>
+    <string name="quran_mushaf_ayah_close">关闭</string>
+    <string name="quran_mushaf_play_page">播放诵读</string>
+    <string name="quran_mushaf_recitation_pause">暂停诵读</string>
+    <string name="quran_mushaf_recitation_resume">继续诵读</string>
+    <string name="quran_mushaf_recitation_stop">停止诵读</string>
+    <string name="quran_mushaf_recitation_failed_title">诵读不可用</string>
+    <string name="quran_mushaf_recitation_failed">诵读无法加载。请检查网络连接后重试。</string>
+</resources>

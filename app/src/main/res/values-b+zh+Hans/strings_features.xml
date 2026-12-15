@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qibla_calibration_hint">以8字形移动手机进行校准</string>
+    <string name="qibla_locating_message">将手机平放在你面前。</string>
+    <string name="qibla_location_off_title">位置已关闭</string>
+    <string name="qibla_location_off_message">请在设备设置中开启位置，Hidayah才能根据你所在的位置算出天房的方向。</string>
+    <string name="qibla_location_off_action">打开位置设置</string>
+    <string name="qibla_ar_button">在AR中显示朝向</string>
+    <string name="qibla_ar_close">关闭</string>
+    <string name="qibla_ar_reset">重新校准</string>
+    <string name="qibla_ar_move_hint">轻点地面以移动礼拜毯</string>
+    <string name="qibla_ar_point_hint">将手机对准你的前方</string>
+    <string name="qibla_ar_calibrating_hint">拿稳手机以对准北方</string>
+    <string name="qibla_ar_interference_hint">指南针不稳定。请远离金属物品。</string>
+    <string name="qibla_ar_floor_hint">缓慢移动手机以找到地面</string>
+    <string name="qibla_ar_camera_denied_title">相机已关闭</string>
+    <string name="qibla_ar_camera_denied_message">在设置中为Hidayah开启相机访问，即可在AR中查看朝向。</string>
+    <string name="qibla_ar_camera_permission_action">允许使用相机</string>
+    <string name="qibla_ar_unsupported_title">AR不可用</string>
+    <string name="qibla_ar_unsupported_message">此设备无法在AR中显示朝向。请改用指南针。</string>
+    <string name="qibla_ar_install_title">获取AR支持</string>
+    <string name="qibla_ar_install_message">AR朝向需要Google Play Services for AR。请从Play商店安装后继续。</string>
+    <string name="qibla_ar_install_action">安装</string>
+    <string name="qibla_ar_failed_title">AR已停止</string>
+    <string name="qibla_ar_failed_message">相机被中断了。请稍后再试。</string>
+    <string name="qibla_ar_try_again">重试</string>
+</resources>

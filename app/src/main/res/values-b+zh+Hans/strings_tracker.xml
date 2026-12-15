@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracker_calendar_previous_month">上个月</string>
+    <string name="tracker_calendar_next_month">下个月</string>
+    <string name="tracker_edit_category_header_title">编辑类别</string>
+    <string name="tracker_edit_category_intro_title">编辑你的类别</string>
+    <string name="tracker_edit_category_intro_subtitle">重新命名或选择其他图标。</string>
+    <string name="tracker_delete_category_alert_title">删除类别？</string>
+    <string name="tracker_delete_category_alert_message">“%1$s”中的所有任务也会被删除。此操作无法撤销。</string>
+</resources>

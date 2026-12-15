@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_settings_mushaf_wide_note">டேப்லெட், விரிக்கப்பட்ட மடிக்கும் கைப்பேசி அல்லது பக்கவாட்டில் வைத்த கைப்பேசிக்கு. ஒரு பக்கம் பெரிய எழுத்துகளைக் காட்டும்.</string>
+    <string name="shared_no_browser">இந்த இணைப்பைத் திறக்க எந்த ஆப்பும் இல்லை.</string>
+    <string name="shared_no_email_app">இந்தச் சாதனத்தில் மின்னஞ்சல் ஆப் எதுவும் அமைக்கப்படவில்லை.</string>
+</resources>

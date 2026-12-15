@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracker_calendar_previous_month">முந்தைய மாதம்</string>
+    <string name="tracker_calendar_next_month">அடுத்த மாதம்</string>
+    <string name="tracker_edit_category_header_title">வகையைத் திருத்து</string>
+    <string name="tracker_edit_category_intro_title">உங்கள் வகையைத் திருத்துங்கள்</string>
+    <string name="tracker_edit_category_intro_subtitle">அதன் பெயரை மாற்றவும் அல்லது வேறு ஐகானைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="tracker_delete_category_alert_title">வகையை நீக்கவா?</string>
+    <string name="tracker_delete_category_alert_message">\"%1$s\"-இல் உள்ள எல்லா பணிகளும் நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.</string>
+</resources>
