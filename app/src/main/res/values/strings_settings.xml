@@ -4,4 +4,7 @@
     <string name="home_shortcuts_remove_accessibility">Remove %1$s</string>
     <string name="home_shortcuts_move_up">Move up</string>
     <string name="home_shortcuts_move_down">Move down</string>
+    <string name="setting_appearance_system">Follow Device</string>
+    <string name="setting_appearance_light">Light</string>
+    <string name="setting_appearance_dark">Dark</string>
 </resources>

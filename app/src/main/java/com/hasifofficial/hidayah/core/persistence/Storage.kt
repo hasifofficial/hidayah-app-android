@@ -37,6 +37,7 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         quranShowNotes,
         quranShowTajweed,
         hisnTranslationLanguage,
+        appAppearance,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)

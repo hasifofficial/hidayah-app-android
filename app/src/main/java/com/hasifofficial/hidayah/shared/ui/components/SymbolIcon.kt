@@ -1,6 +1,8 @@
 package com.hasifofficial.hidayah.shared.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.PhotoCamera
@@ -75,6 +77,8 @@ object SymbolIcon {
         "sunrise", "sunrise.fill" -> Icons.Filled.WbTwilight
         "sunset" -> Icons.Outlined.WbTwilight
         "moon" -> Icons.Outlined.DarkMode
+        "circle.lefthalf.filled" -> Icons.Filled.Contrast
+        "character.bubble" -> Icons.Filled.Translate
         "moon.stars", "moon.stars.fill" -> Icons.Filled.NightsStay
         "sun.max" -> Icons.Filled.WbSunny
         "sun.min" -> Icons.Outlined.WbSunny

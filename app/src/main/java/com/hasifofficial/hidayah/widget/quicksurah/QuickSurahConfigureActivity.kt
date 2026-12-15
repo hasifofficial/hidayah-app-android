@@ -5,6 +5,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.hasifofficial.hidayah.shared.ui.theme.AppAppearanceActivity
+import android.content.Context
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
@@ -65,6 +67,11 @@ import kotlinx.coroutines.launch
  */
 class QuickSurahConfigureActivity : ComponentActivity() {
     private val viewModel: QuickSurahConfigureViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        AppAppearanceActivity.applyTo(this, newBase)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
