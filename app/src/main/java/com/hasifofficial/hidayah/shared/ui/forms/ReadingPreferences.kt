@@ -29,7 +29,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
     private var fontSizeState by mutableFloatStateOf(storage.getFloat(Storage.Key.quranArabicFontSize, DEFAULT_ARABIC_FONT_SIZE))
     private var showTranslationState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTranslation, true))
     private var showNotesState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowNotes, true))
-    private var showTajweedState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTajweed, false))
+    private var showTajweedState by mutableStateOf(storage.getBoolean(Storage.Key.quranShowTajweed, SHOWS_TAJWEED_BY_DEFAULT))
     private var readingModeState by mutableStateOf(QuranReadingMode.fromRawValue(storage.getString(Storage.Key.quranReadingMode)))
     private var showsSpreadState by mutableStateOf(storage.getBoolean(Storage.Key.mushafShowsSpread, true))
     private var scrollsVerticallyState by mutableStateOf(storage.getBoolean(Storage.Key.mushafScrollsVertically, false))
@@ -64,7 +64,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
 
     /**
      * Whether the Quran list reader colours each ayah by tajweed rule. Turning it on makes the
-     * reader fetch the tajweed text. Default false.
+     * reader fetch the tajweed text. On by default ([SHOWS_TAJWEED_BY_DEFAULT]).
      */
     var showTajweed: Boolean
         get() = showTajweedState
@@ -102,7 +102,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
         arabicFontSize = DEFAULT_ARABIC_FONT_SIZE
         showTranslation = true
         showNotes = true
-        showTajweed = false
+        showTajweed = SHOWS_TAJWEED_BY_DEFAULT
         readingMode = QuranReadingMode.LIST
         mushafShowsSpread = true
         mushafScrollsVertically = false
@@ -118,7 +118,7 @@ class ReadingPreferences private constructor(private val storage: Storage) {
             Storage.Key.quranShowNotes.name ->
                 showNotesState = storage.getBoolean(Storage.Key.quranShowNotes, true)
             Storage.Key.quranShowTajweed.name ->
-                showTajweedState = storage.getBoolean(Storage.Key.quranShowTajweed, false)
+                showTajweedState = storage.getBoolean(Storage.Key.quranShowTajweed, SHOWS_TAJWEED_BY_DEFAULT)
             Storage.Key.quranReadingMode.name ->
                 readingModeState = QuranReadingMode.fromRawValue(storage.getString(Storage.Key.quranReadingMode))
             Storage.Key.mushafShowsSpread.name ->
@@ -134,6 +134,8 @@ class ReadingPreferences private constructor(private val storage: Storage) {
 
     companion object {
         const val DEFAULT_ARABIC_FONT_SIZE = 22f
+        /** Tajweed Colors until the reader turns them off, in List mode and the Mushaf alike. */
+        const val SHOWS_TAJWEED_BY_DEFAULT = true
         /** Up to large print, for reading at arm's length or with low vision. */
         val ARABIC_FONT_SIZE_RANGE = 16f..60f
 

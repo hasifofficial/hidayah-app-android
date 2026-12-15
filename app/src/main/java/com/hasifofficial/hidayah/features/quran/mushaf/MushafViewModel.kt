@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.features.quran.mushaf
 
+import com.hasifofficial.hidayah.shared.ui.forms.ReadingPreferences
 import android.graphics.Typeface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -52,7 +53,7 @@ class MushafViewModel(
         private set
 
     /** Whether pages are drawn in tajweed colours rather than plain. The screen keeps it in step with the reading setting. */
-    var showsTajweed by mutableStateOf(false)
+    var showsTajweed by mutableStateOf(ReadingPreferences.SHOWS_TAJWEED_BY_DEFAULT)
     var loadError by mutableStateOf<MushafLoadError?>(null)
         private set
 

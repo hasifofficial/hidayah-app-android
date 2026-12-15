@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.features.quran.detail
 
+import com.hasifofficial.hidayah.shared.ui.forms.ReadingPreferences
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
@@ -134,7 +135,7 @@ class SurahDetailViewModel(
         isLoading = true
         val recitationId = QuranEditions.recitationId(storage)
         val translationId = QuranEditions.translationId(storage)
-        val includeTajweed = storage.getBoolean(Storage.Key.quranShowTajweed, false)
+        val includeTajweed = storage.getBoolean(Storage.Key.quranShowTajweed, ReadingPreferences.SHOWS_TAJWEED_BY_DEFAULT)
         loadJob = viewModelScope.launch {
             try {
                 val surah = surahService.getSurahDetail(surahNumber, recitationId, translationId, includeTajweed)
