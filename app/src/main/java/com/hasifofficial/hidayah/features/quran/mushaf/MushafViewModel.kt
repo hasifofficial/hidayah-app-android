@@ -2,8 +2,11 @@ package com.hasifofficial.hidayah.features.quran.mushaf
 
 import android.graphics.Typeface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hasifofficial.hidayah.core.models.quran.MushafLayout
@@ -49,7 +52,10 @@ class MushafViewModel(
         private set(value) {
             val old = scrolledPageState
             scrolledPageState = value
-            if (value != null && value != old) recordLastRead(value)
+            if (value != null && value != old) {
+                recordLastRead(value)
+                resetZoom()
+            }
         }
 
     /** The ayahs holding a note, as surah to ayah numbers. */
@@ -64,6 +70,17 @@ class MushafViewModel(
         private set
 
     private var isLoading = false
+
+    /** How far the page on screen is zoomed in: 1 when it fits the screen. */
+    var zoomScale by mutableFloatStateOf(1f)
+        private set
+
+    /** The point of the page to keep in view when zooming in, as fractions of its width and height. */
+    var zoomAnchor by mutableStateOf(Offset(0.5f, 0.5f))
+        private set
+
+    /** The reading area in root coordinates, so a double tap anywhere on a page zooms in around that spot. */
+    var readingArea: Rect = Rect.Zero
 
     /** The page the reader opens on: the ayah's page when one was given, otherwise the surah's first page. */
     val startPage: Int
@@ -222,6 +239,40 @@ class MushafViewModel(
         scrolledPage = layout.startPageOfSurah(surah)
     }
 
+    // region Zoom
+    // While zoomed, the reader shows only the page or spread on screen, drawn larger and scrolled
+    // around. Turning a page zooms back out.
+
+    val isZoomed: Boolean get() = zoomScale > 1f
+
+    /** Zooms by a pinch's [factor], keeping [anchor] of the page (fractions of it) in view. */
+    fun zoom(by: Float, around: Offset) {
+        val scale = (zoomScale * by).coerceIn(1f, MAX_ZOOM)
+        zoomAnchor = Offset(around.x.coerceIn(0f, 1f), around.y.coerceIn(0f, 1f))
+        zoomScale = if (scale < SNAP_TO_FIT) 1f else scale
+    }
+
+    /** A double tap zooms in around [point], in root coordinates, or back out when zoomed. */
+    fun toggleZoom(point: Offset) {
+        if (isZoomed) {
+            resetZoom()
+            return
+        }
+        val area = readingArea
+        val anchor = if (area.width > 0 && area.height > 0) {
+            Offset((point.x - area.left) / area.width, (point.y - area.top) / area.height)
+        } else {
+            Offset(0.5f, 0.5f)
+        }
+        zoom(DOUBLE_TAP_ZOOM, anchor)
+    }
+
+    fun resetZoom() {
+        if (isZoomed) zoomScale = 1f
+    }
+
+    // endregion
+
     fun toggleChrome() {
         isChromeHidden = !isChromeHidden
     }
@@ -255,6 +306,11 @@ class MushafViewModel(
     // endregion
 
     companion object {
+        const val MAX_ZOOM = 4f
+        const val DOUBLE_TAP_ZOOM = 2.5f
+        /** Pinching back to within this of fitting the screen snaps to it. */
+        private const val SNAP_TO_FIT = 1.1f
+
         /** Arabic-Indic digits, mapped one by one so the page always matches print. */
         fun arabicNumber(number: Int): String =
             number.toString().map { c -> if (c in '0'..'9') (0x0660 + (c - '0')).toChar() else c }.joinToString("")

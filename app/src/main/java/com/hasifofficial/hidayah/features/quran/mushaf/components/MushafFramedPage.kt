@@ -8,6 +8,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -133,15 +138,23 @@ fun MushafFramedPage(
         if (isBookmarked) R.string.quran_mushaf_remove_bookmark else R.string.quran_mushaf_add_bookmark,
     )
 
+    // Where the page sits on screen, to place a double tap within the reading area.
+    var pageOrigin by remember { mutableStateOf(Offset.Zero) }
+
     // The page's own geometry is physical, whatever the app's language.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             modifier
                 .size(size)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) { viewModel.toggleChrome() }
+                .onGloballyPositioned { pageOrigin = it.positionInRoot() }
+                // A double tap zooms; a single tap waits for it to fail.
+                .pointerInput(viewModel) {
+                    detectTapGestures(
+                        onDoubleTap = { viewModel.toggleZoom(pageOrigin + it) },
+                        onTap = { viewModel.toggleChrome() },
+                    )
+                }
+                .semantics { onClick { viewModel.toggleChrome(); true } }
                 .semantics {
                     contentDescription = pageLabel
                     customActions = listOf(CustomAccessibilityAction(bookmarkAction) { onToggleBookmark(page); true })

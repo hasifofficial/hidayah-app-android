@@ -59,6 +59,15 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hasifofficial.hidayah.R
@@ -75,6 +84,8 @@ import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafSpreadPa
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafStar
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafToolbar
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafVerticalPager
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafZoomedPage
+import com.hasifofficial.hidayah.features.quran.mushaf.components.mushafPinch
 import com.hasifofficial.hidayah.features.quran.mushaf.components.juzAndHizbLabel
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.forms.rememberReadingPreferences
@@ -162,6 +173,13 @@ fun MushafScreen(
 
     var showingNavigator by rememberSaveable { mutableStateOf(false) }
     var showingTajweedGuide by rememberSaveable { mutableStateOf(false) }
+    // The pinch under way, as a factor of the current zoom, and where it began.
+    var pinchScale by remember { mutableFloatStateOf(1f) }
+    var pinchAnchor by remember { mutableStateOf(Offset.Zero) }
+    // Where the zoomed page is scrolled to, and the reading area's size, to find the point of the
+    // page under a pinch.
+    var zoomScroll by remember { mutableStateOf(Offset.Zero) }
+    var readingSize by remember { mutableStateOf(Size.Zero) }
 
     LaunchedEffect(Unit) {
         viewModel.loadIfNeeded()
@@ -208,7 +226,44 @@ fun MushafScreen(
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
             ) {
                 when {
-                    layout != null -> when {
+                    layout != null -> BoxWithConstraints(
+                        Modifier
+                            .fillMaxSize()
+                            .clipToBounds()
+                            .onGloballyPositioned { viewModel.readingArea = it.boundsInRoot() }
+                            .mushafPinch(
+                                onPinch = { scale, anchor ->
+                                    pinchScale = scale
+                                    pinchAnchor = anchor
+                                },
+                                onPinchEnd = { scale, anchor ->
+                                    pinchScale = 1f
+                                    viewModel.zoom(scale, pageAnchor(anchor, viewModel.zoomScale, zoomScroll, readingSize))
+                                },
+                            )
+                            // Follows the fingers while pinching; the page is redrawn at its new
+                            // size when they lift, so the text stays sharp.
+                            .graphicsLayer {
+                                val zoom = viewModel.zoomScale
+                                val live = (zoom * pinchScale).coerceIn(0.85f, MushafViewModel.MAX_ZOOM * 1.1f) / zoom
+                                scaleX = live
+                                scaleY = live
+                                if (size.width > 0 && size.height > 0) {
+                                    transformOrigin = TransformOrigin(pinchAnchor.x / size.width, pinchAnchor.y / size.height)
+                                }
+                            },
+                    ) {
+                    readingSize = with(LocalDensity.current) { Size(maxWidth.toPx(), maxHeight.toPx()) }
+                    when {
+                        viewModel.isZoomed -> key("zoomed") {
+                            MushafZoomedPage(
+                                layout = layout,
+                                viewModel = viewModel,
+                                isSpread = isSpread,
+                                onToggleBookmark = onToggleBookmark,
+                                onScroll = { zoomScroll = it },
+                            )
+                        }
                         scrollsVertically -> key("vertical") {
                             MushafVerticalPager(layout, viewModel, onToggleBookmark)
                         }
@@ -223,6 +278,7 @@ fun MushafScreen(
                         else -> key("page") {
                             MushafPagePager(layout, viewModel, onToggleBookmark)
                         }
+                    }
                     }
                     viewModel.loadError != null -> ErrorState(onRetry = viewModel::retry)
                     else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -271,6 +327,19 @@ fun MushafScreen(
     if (showingNavigator && viewModel.layout != null) {
         MushafNavigatorSheet(viewModel = viewModel, onDismiss = { showingNavigator = false })
     }
+}
+
+/**
+ * The point of the page under [anchor] of the reading area, as fractions of the page: the same
+ * point until zoomed, then wherever the zoomed page has been scrolled to.
+ */
+private fun pageAnchor(anchor: Offset, zoom: Float, scroll: Offset, viewport: Size): Offset {
+    if (viewport.width <= 0 || viewport.height <= 0) return Offset(0.5f, 0.5f)
+    if (zoom <= 1f) return Offset(anchor.x / viewport.width, anchor.y / viewport.height)
+    return Offset(
+        (anchor.x + scroll.x) / (viewport.width * zoom),
+        (anchor.y + scroll.y) / (viewport.height * zoom),
+    )
 }
 
 /** Hides the status bar while the page has the screen to itself; a swipe from the edge shows it briefly. */
