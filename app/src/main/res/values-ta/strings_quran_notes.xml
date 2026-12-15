@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quran_last_read_title">தொடர்ந்து ஓதுங்கள்</string>
+    <string name="quran_last_read_ayah_format">வசனம் %1$d / %2$d</string>
+    <string name="quran_last_read_continue">தொடர்</string>
+    <string name="quran_last_read_hint">நீங்கள் நிறுத்திய சூராவைத் திறக்கும்</string>
+    <string name="quran_note_reference_format">%1$s · வசனம் %2$d</string>
+    <string name="quran_note_add_title">குறிப்பு சேர்</string>
+    <string name="quran_note_edit_title">குறிப்பைத் திருத்து</string>
+    <string name="quran_note_editor_subtitle">இந்த வசனம் பற்றிய சிந்தனை, நினைவூட்டல் அல்லது நினைவில் வைக்க விரும்பும் எதையும் எழுதுங்கள்.</string>
+    <string name="quran_note_editor_section_title">உங்கள் குறிப்பு</string>
+    <string name="quran_note_editor_placeholder">இந்த வசனம் உங்களுக்கு என்ன உணர்த்துகிறது?</string>
+    <string name="quran_note_save_button">சேமி</string>
+    <string name="quran_note_delete_button">குறிப்பை நீக்கு</string>
+    <string name="quran_note_cancel_button">ரத்துசெய்</string>
+    <string name="quran_note_delete_confirmation_title">இந்தக் குறிப்பை நீக்கவா?</string>
+    <string name="quran_note_list_header_title">குறிப்புகள்</string>
+    <string name="quran_note_list_saved_title">என் குறிப்புகள்</string>
+    <plurals name="quran_note_list_count">
+        <item quantity="one">%d குறிப்பு</item>
+        <item quantity="other">%d குறிப்புகள்</item>
+    </plurals>
+    <string name="quran_note_list_search_prompt">குறிப்பு, சூரா அல்லது 18:10 தேடு</string>
+    <string name="quran_note_list_empty_title">குறிப்புகள் எதுவும் இல்லை</string>
+    <string name="quran_note_list_empty_subtitle">ஓதும்போது ஒரு வசனத்தின் குறிப்பு ஐகானைத் தட்டி எழுதுங்கள்.</string>
+    <string name="quran_note_list_no_results_title">“%1$s”-க்கு முடிவுகள் இல்லை</string>
+    <string name="quran_note_list_no_results_subtitle">எழுத்துப்பிழையைச் சரிபார்க்கவும் அல்லது புதிய தேடலை முயலவும்.</string>
+    <string name="surah_detail_add_note_ayah">குறிப்பு சேர்</string>
+    <string name="surah_detail_edit_note_ayah">குறிப்பைத் திருத்து</string>
+    <string name="surah_detail_note_accessibility">உங்கள் குறிப்பு: %1$s</string>
+    <string name="quran_mushaf_add_note">பக்கத்துக்குக் குறிப்பு சேர்</string>
+    <string name="quran_mushaf_edit_note">பக்கக் குறிப்பைத் திருத்து</string>
+    <string name="search_note_section_title">குறிப்புகள்</string>
+    <string name="quran_mushaf_ayah_title_format">%1$s · வசனம் %2$d</string>
+    <string name="quran_mushaf_ayah_play">இந்த வசனத்திலிருந்து இயக்கு</string>
+    <string name="quran_mushaf_ayah_close">மூடு</string>
+    <string name="quran_mushaf_play_page">ஓதுதலை இயக்கு</string>
+    <string name="quran_mushaf_recitation_pause">ஓதுதலை இடைநிறுத்து</string>
+    <string name="quran_mushaf_recitation_resume">ஓதுதலைத் தொடர்</string>
+    <string name="quran_mushaf_recitation_stop">ஓதுதலை நிறுத்து</string>
+    <string name="quran_mushaf_recitation_failed_title">ஓதுதல் கிடைக்கவில்லை</string>
+    <string name="quran_mushaf_recitation_failed">ஓதுதலை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.</string>
+</resources>

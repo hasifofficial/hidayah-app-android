@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_remove_accessibility">移除%1$s</string>
+    <string name="home_shortcuts_move_up">上移</string>
+    <string name="home_shortcuts_move_down">下移</string>
+    <string name="setting_general_section_title">通用</string>
+    <string name="setting_appearance_title">主题</string>
+    <string name="setting_appearance_drawer_title">选择主题</string>
+    <string name="setting_language_title">语言</string>
+    <string name="setting_language_system">跟随设备</string>
+    <string name="setting_language_drawer_title">选择语言</string>
+    <string name="setting_appearance_system">跟随设备</string>
+    <string name="setting_appearance_light">浅色</string>
+    <string name="setting_appearance_dark">深色</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qibla_calibration_hint">அளவீடு செய்ய உங்கள் கைப்பேசியை 8 வடிவில் அசைக்கவும்</string>
+    <string name="qibla_locating_message">உங்கள் கைப்பேசியை உங்களுக்கு முன்னால் தட்டையாகப் பிடிக்கவும்.</string>
+    <string name="qibla_location_off_title">இருப்பிடம் முடக்கத்தில் உள்ளது</string>
+    <string name="qibla_location_off_message">நீங்கள் இருக்கும் இடத்திலிருந்து கஅபாவின் திசையை Hidayah கணக்கிட, உங்கள் சாதன அமைப்புகளில் இருப்பிடத்தை இயக்கவும்.</string>
+    <string name="qibla_location_off_action">இருப்பிட அமைப்புகளைத் திற</string>
+    <string name="qibla_ar_button">கிப்லாவை AR-இல் காட்டு</string>
+    <string name="qibla_ar_close">மூடு</string>
+    <string name="qibla_ar_reset">மீண்டும் அளவீடு</string>
+    <string name="qibla_ar_move_hint">தொழுகை விரிப்பை நகர்த்த தரையைத் தட்டவும்</string>
+    <string name="qibla_ar_point_hint">உங்கள் கைப்பேசியை முன்னோக்கிக் காட்டவும்</string>
+    <string name="qibla_ar_calibrating_hint">வடக்குடன் சீரமைக்க உங்கள் கைப்பேசியை அசையாமல் பிடிக்கவும்</string>
+    <string name="qibla_ar_interference_hint">திசைகாட்டி நிலையாக இல்லை. உலோகப் பொருட்களிலிருந்து விலகிச் செல்லவும்.</string>
+    <string name="qibla_ar_floor_hint">தரையைக் கண்டறிய உங்கள் கைப்பேசியை மெதுவாக அசைக்கவும்</string>
+    <string name="qibla_ar_camera_denied_title">கேமரா முடக்கத்தில்</string>
+    <string name="qibla_ar_camera_denied_message">கிப்லாவை AR-இல் காண, அமைப்புகளில் Hidayah-வுக்கு கேமரா அணுகலை இயக்கவும்.</string>
+    <string name="qibla_ar_camera_permission_action">கேமராவை அனுமதி</string>
+    <string name="qibla_ar_unsupported_title">AR கிடைக்கவில்லை</string>
+    <string name="qibla_ar_unsupported_message">இந்தச் சாதனத்தில் கிப்லாவை AR-இல் காட்ட முடியாது. அதற்குப் பதிலாகத் திசைகாட்டியைப் பயன்படுத்தவும்.</string>
+    <string name="qibla_ar_install_title">AR ஆதரவைப் பெறுக</string>
+    <string name="qibla_ar_install_message">AR-இல் கிப்லாவுக்கு Google Play Services for AR தேவை. தொடர, அதை Play Store-இலிருந்து நிறுவவும்.</string>
+    <string name="qibla_ar_install_action">நிறுவு</string>
+    <string name="qibla_ar_failed_title">AR நின்றது</string>
+    <string name="qibla_ar_failed_message">கேமரா இடையூறுக்குள்ளானது. சிறிது நேரத்தில் மீண்டும் முயலவும்.</string>
+    <string name="qibla_ar_try_again">மீண்டும் முயல்க</string>
+</resources>

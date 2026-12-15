@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_settings_mushaf_wide_note">适用于平板电脑、展开的折叠屏手机或横放的手机。单页显示的文字更大。</string>
+    <string name="shared_no_browser">没有可以打开此链接的App。</string>
+    <string name="shared_no_email_app">此设备上未设置电子邮件App。</string>
+</resources>
