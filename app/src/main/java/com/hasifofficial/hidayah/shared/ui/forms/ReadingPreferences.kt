@@ -134,7 +134,8 @@ class ReadingPreferences private constructor(private val storage: Storage) {
 
     companion object {
         const val DEFAULT_ARABIC_FONT_SIZE = 22f
-        val ARABIC_FONT_SIZE_RANGE = 16f..34f
+        /** Up to large print, for reading at arm's length or with low vision. */
+        val ARABIC_FONT_SIZE_RANGE = 16f..60f
 
         @Volatile private var shared: ReadingPreferences? = null
 

@@ -22,6 +22,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -169,6 +170,9 @@ private fun Modifier.settingsCard(): Modifier {
         .border(1.dp, colors.textGray.copy(alpha = 0.06f), cardShape)
 }
 
+/** The tallest the preview grows before it scrolls. */
+private val PREVIEW_MAX_HEIGHT = 240.dp
+
 @Composable
 private fun PreviewCard(preferences: ReadingPreferences, showsNotes: Boolean) {
     val colors = AppColors.current
@@ -180,8 +184,15 @@ private fun PreviewCard(preferences: ReadingPreferences, showsNotes: Boolean) {
             fontWeight = FontWeight.SemiBold,
             color = colors.textGray,
         )
-        // One ayah, long enough to judge the text size.
-        Column(Modifier.settingsCard().padding(top = 14.dp, bottom = 16.dp)) {
+        // One ayah, long enough to judge the text size. Its height is capped, scrolling inside at
+        // large print, so the slider below stays put while it is dragged.
+        Column(
+            Modifier
+                .settingsCard()
+                .heightIn(max = PREVIEW_MAX_HEIGHT)
+                .verticalScroll(rememberScrollState())
+                .padding(top = 14.dp, bottom = 16.dp),
+        ) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
