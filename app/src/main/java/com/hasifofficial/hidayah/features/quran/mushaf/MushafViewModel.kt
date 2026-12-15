@@ -1,21 +1,22 @@
 package com.hasifofficial.hidayah.features.quran.mushaf
 
-import android.graphics.Bitmap
-import android.util.LruCache
+import android.graphics.Typeface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hasifofficial.hidayah.core.models.quran.MushafLayout
+import com.hasifofficial.hidayah.core.models.quran.MushafTajweedLines
 import com.hasifofficial.hidayah.core.models.quran.SurahBookmark
 import com.hasifofficial.hidayah.core.mushaf.MushafLoadError
 import com.hasifofficial.hidayah.core.mushaf.MushafLoadException
 import com.hasifofficial.hidayah.core.mushaf.MushafLoading
+import com.hasifofficial.hidayah.core.mushaf.MushafPageFonts
+import com.hasifofficial.hidayah.core.mushaf.MushafTajweedPalette
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
 import com.hasifofficial.hidayah.core.persistence.HidayahStore
+import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafPageText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,9 +27,17 @@ class MushafViewModel(
     private val loader: MushafLoading,
     private val catalog: SurahCatalog,
     private val store: HidayahStore,
+    private val fonts: MushafPageFonts,
 ) : ViewModel() {
     var layout by mutableStateOf<MushafLayout?>(null)
         private set
+
+    /** The words on each line of each page. */
+    var lines by mutableStateOf<MushafTajweedLines?>(null)
+        private set
+
+    /** Whether pages are drawn in tajweed colours rather than plain. The screen keeps it in step with the reading setting. */
+    var showsTajweed by mutableStateOf(false)
     var loadError by mutableStateOf<MushafLoadError?>(null)
         private set
 
@@ -56,17 +65,6 @@ class MushafViewModel(
 
     private var isLoading = false
 
-    /**
-     * Decoded pages near the ones on screen. Each phone-width page is several megabytes, so the
-     * cache is bounded by bytes: enough for a spread and its neighbours.
-     */
-    private val images = object : LruCache<Int, ImageBitmap>(pageCacheBytes()) {
-        override fun sizeOf(key: Int, value: ImageBitmap): Int = value.width * value.height * 4
-    }
-
-    /** Small page images for the navigator's filmstrip, kept apart from the full pages. */
-    private val thumbnails = LruCache<Int, ImageBitmap>(40)
-
     /** The page the reader opens on: the ayah's page when one was given, otherwise the surah's first page. */
     val startPage: Int
         get() {
@@ -84,10 +82,18 @@ class MushafViewModel(
         if (layout != null || isLoading) return
         isLoading = true
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { loader.layout() } }
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val layout = loader.layout()
+                    val lines = loader.tajweedLines()
+                    if (lines.pageCount != layout.pageCount) throw MushafLoadException(MushafLoadError.CORRUPT)
+                    layout to lines
+                }
+            }
             isLoading = false
-            result.onSuccess {
-                layout = it
+            result.onSuccess { (loadedLayout, loadedLines) ->
+                lines = loadedLines
+                layout = loadedLayout
                 loadError = null
                 scrolledPage = startPage
                 refreshBookmarks()
@@ -222,55 +228,33 @@ class MushafViewModel(
 
     // endregion
 
-    // region Images
+    // region Page text
 
-    /** A cached page, if it is still in memory. */
-    fun cachedImage(page: Int): ImageBitmap? = images.get(page)
-
-    /** The page decoded off the main thread, from the cache when it is still there. */
-    suspend fun image(page: Int, maxPixelWidth: Int): ImageBitmap? {
-        images.get(page)?.let { if (it.width >= maxPixelWidth * 0.9 || it.width >= MAX_DECODED_WIDTH) return it }
-        val bitmap = withContext(Dispatchers.IO) {
-            loader.pageImage(page, maxPixelWidth.coerceIn(1, MAX_DECODED_WIDTH))?.toImage()
-        }
-        bitmap?.let { images.put(page, it) }
-        return bitmap
+    /** The page's lines, or null before they load. */
+    fun pageText(page: Int): MushafPageText? {
+        val lines = lines ?: return null
+        val pageLines = lines.lines(page) ?: return null
+        return MushafPageText(
+            lines = pageLines,
+            endsSurah = pageLines.indices.map { lines.endsSurah(page, it) },
+            centresLines = page <= 2,
+            bismillah = lines.bismillahWords,
+        )
     }
 
-    fun cachedThumbnail(page: Int): ImageBitmap? = thumbnails.get(page)
+    /** The palette pages are drawn in: tajweed colours or plain, light or dark. */
+    fun palette(isDark: Boolean): MushafTajweedPalette = MushafTajweedPalette.of(showsTajweed, isDark)
 
-    /** A small copy of the page for the navigator. */
-    suspend fun thumbnail(page: Int): ImageBitmap? {
-        thumbnails.get(page)?.let { return it }
-        val bitmap = withContext(Dispatchers.IO) {
-            loader.pageImage(page, THUMBNAIL_PIXEL_WIDTH)?.toImage()
-        }
-        bitmap?.let { thumbnails.put(page, it) }
-        return bitmap
-    }
+    /** The page's font if it is already read. */
+    fun cachedTypeface(page: Int, palette: MushafTajweedPalette): Typeface? = fonts.cached(page, palette)
 
-    private fun Bitmap.toImage(): ImageBitmap {
-        prepareToDraw()
-        return asImageBitmap()
-    }
-
-    override fun onCleared() {
-        images.evictAll()
-        thumbnails.evictAll()
-    }
+    /** The page's font, read off the main thread, or null when it can't be read. */
+    suspend fun typeface(page: Int, palette: MushafTajweedPalette): Typeface? =
+        fonts.cached(page, palette) ?: withContext(Dispatchers.IO) { fonts.typeface(page, palette) }
 
     // endregion
 
     companion object {
-        const val THUMBNAIL_PIXEL_WIDTH = 180
-
-        /** Wider than the source text block (1880 px) gains nothing. */
-        const val MAX_DECODED_WIDTH = 1880
-
-        /** An eighth of the heap, up to 64 MB: about eight phone-width pages. */
-        private fun pageCacheBytes(): Int =
-            (Runtime.getRuntime().maxMemory() / 8).coerceAtMost(64L * 1024 * 1024).toInt()
-
         /** Arabic-Indic digits, mapped one by one so the page always matches print. */
         fun arabicNumber(number: Int): String =
             number.toString().map { c -> if (c in '0'..'9') (0x0660 + (c - '0')).toChar() else c }.joinToString("")

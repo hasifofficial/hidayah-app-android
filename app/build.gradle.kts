@@ -53,8 +53,6 @@ android {
     }
 
     androidResources {
-        // Mushaf pages are already-compressed PNGs.
-        noCompress += "png"
         // The Mushaf page fonts are stored deflated already.
         noCompress += "deflate"
         // Lists English, Malay and Indonesian (from res/resources.properties and the values-

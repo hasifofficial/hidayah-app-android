@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -136,13 +137,20 @@ fun ReadingSettingsContent(
         if (showsReadingMode) ReadingModeCard(preferences)
 
         if (isMushaf) {
+            MushafTajweedCard(preferences)
             Text(stringResource(R.string.quran_reading_mushaf_note), fontSize = 13.sp, color = colors.textGray)
         } else {
             PreviewCard(preferences, showsNotes = showsReadingMode)
         }
 
         // Notes belong to the Quran; Al-Mathurat leaves their switch off.
-        TextSettingsCard(preferences, enabled = !isMushaf, showsNotes = showsReadingMode, modifier = Modifier.alpha(if (isMushaf) 0.4f else 1f))
+        TextSettingsCard(
+            preferences,
+            enabled = !isMushaf,
+            showsNotes = showsReadingMode,
+            showsTajweedRow = showsReadingMode && !isMushaf,
+            modifier = Modifier.alpha(if (isMushaf) 0.4f else 1f),
+        )
     }
 }
 
@@ -276,6 +284,7 @@ private fun TextSettingsCard(
     preferences: ReadingPreferences,
     enabled: Boolean,
     showsNotes: Boolean,
+    showsTajweedRow: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = AppColors.current
@@ -387,48 +396,65 @@ private fun TextSettingsCard(
                 ),
             )
         }
+        // In Mushaf mode the switch has its own card, which stays usable.
+        if (!showsTajweedRow) return@Column
         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.textGray.copy(alpha = 0.15f))
-        // Colours the Quran list reader's Arabic by tajweed rule, with the colour key below.
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = preferences.showTajweed,
-                    enabled = enabled,
-                    role = Role.Switch,
-                    onValueChange = { preferences.showTajweed = it },
-                )
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                SymbolIcon.vector("paintpalette"),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(22.dp),
-            )
-            Text(
-                stringResource(R.string.quran_reading_show_tajweed),
-                fontSize = 14.sp,
-                color = colors.title,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(
-                checked = preferences.showTajweed,
-                onCheckedChange = null,
-                enabled = enabled,
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = colors.lightGreen,
-                    checkedThumbColor = Color.White,
-                    checkedBorderColor = colors.lightGreen,
-                ),
-            )
-        }
-        AnimatedVisibility(preferences.showTajweed) {
-            TajweedLegend(Modifier.padding(start = 46.dp, end = 16.dp, bottom = 16.dp))
-        }
+        TajweedRow(preferences, enabled)
     }
+}
+
+/** The Tajweed Colors switch, with the colour key below it while it is on. */
+@Composable
+private fun ColumnScope.TajweedRow(preferences: ReadingPreferences, enabled: Boolean = true) {
+    val colors = AppColors.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = preferences.showTajweed,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = { preferences.showTajweed = it },
+            )
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            SymbolIcon.vector("paintpalette"),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            stringResource(R.string.quran_reading_show_tajweed),
+            fontSize = 14.sp,
+            color = colors.title,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = preferences.showTajweed,
+            onCheckedChange = null,
+            enabled = enabled,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = colors.lightGreen,
+                checkedThumbColor = Color.White,
+                checkedBorderColor = colors.lightGreen,
+            ),
+        )
+    }
+    AnimatedVisibility(preferences.showTajweed) {
+        TajweedLegend(Modifier.padding(start = 46.dp, end = 16.dp, bottom = 16.dp))
+    }
+}
+
+/**
+ * Mushaf pages take tajweed colours too, so in Mushaf mode the switch gets its own card, usable
+ * while the text settings are greyed out.
+ */
+@Composable
+private fun MushafTajweedCard(preferences: ReadingPreferences) {
+    Column(Modifier.settingsCard()) { TajweedRow(preferences) }
 }
 
 @Composable

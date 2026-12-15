@@ -45,6 +45,8 @@ fun MushafToolbar(
     modifier: Modifier = Modifier,
     hasNote: Boolean = false,
     onOpenNote: (() -> Unit)? = null,
+    /** Shown while tajweed colours are on. */
+    onOpenTajweedGuide: (() -> Unit)? = null,
 ) {
     val colors = AppColors.current
     val navigatorHint = stringResource(R.string.quran_mushaf_navigator_hint)
@@ -91,6 +93,9 @@ fun MushafToolbar(
                     stringResource(if (hasNote) R.string.quran_mushaf_edit_note else R.string.quran_mushaf_add_note),
                     onOpenNote,
                 )
+            }
+            if (onOpenTajweedGuide != null) {
+                ToolbarIcon("info.circle", stringResource(R.string.tajweed_guide_title), onOpenTajweedGuide)
             }
             ToolbarIcon("textformat.size", stringResource(R.string.quran_reading_settings_title), onOpenSettings)
         }

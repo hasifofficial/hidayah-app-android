@@ -406,8 +406,6 @@ private fun MushafThumbnail(
     onClick: () -> Unit,
 ) {
     val colors = AppColors.current
-    var image by remember(page) { mutableStateOf<ImageBitmap?>(viewModel.cachedThumbnail(page)) }
-    LaunchedEffect(page) { if (image == null) image = viewModel.thumbnail(page) }
     val label = stringResource(R.string.quran_mushaf_go_to_page_format, page)
     val shape = RoundedCornerShape(4.dp)
 
@@ -431,14 +429,7 @@ private fun MushafThumbnail(
                     ),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                image?.let {
-                    Image(
-                        bitmap = it,
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(colors.title),
-                        modifier = Modifier.fillMaxSize().padding(3.dp),
-                    )
-                }
+                MushafPage(page, viewModel, Modifier.fillMaxSize().padding(3.dp))
                 if (isBookmarked) {
                     Icon(
                         SymbolIcon.vector("bookmark.fill"),

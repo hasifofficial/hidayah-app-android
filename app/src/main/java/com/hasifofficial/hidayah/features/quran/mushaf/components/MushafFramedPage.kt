@@ -1,11 +1,11 @@
 package com.hasifofficial.hidayah.features.quran.mushaf.components
 
+import android.graphics.Typeface
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,10 +40,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -61,11 +57,10 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.features.quran.mushaf.MushafViewModel
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
-import kotlin.math.roundToInt
 
 /** The sizes a framed page is built from, shared by the page and the pagers that lay pages out. */
 object MushafPageMetrics {
-    /** Width over height of the bundled page images (1920 × 3106). */
+    /** Width over height of the printed page's text block. */
     const val PAGE_ASPECT = 1920f / 3106f
     /** Space around the frame. */
     val margin = 10.dp
@@ -76,7 +71,7 @@ object MushafPageMetrics {
     val runningHeadHeight = 26.dp
     val footHeight = 36.dp
 
-    /** Everything around the image across one side. */
+    /** Everything around the text across one side. */
     val sideInset: Dp get() = margin + frameWidth + innerPadding
 
     /** The image size that fits [size] with room for the frame, the running head and the foot. */
@@ -107,9 +102,10 @@ object MushafPaper {
 }
 
 /**
- * One Mushaf page as printed: the page image in a green double-ruled frame, with a running head,
+ * One Mushaf page as printed: the page text in a green double-ruled frame, with a running head,
  * a star medallion holding the page number, margin marks where a quarter hizb begins, and a
- * bookmark ribbon. The image is tinted with the text colour, so it reads in dark mode too.
+ * bookmark ribbon. The text is set in the page's own font, in tajweed colours or plain, white on
+ * black in dark mode.
  *
  * [fillsSpace] stretches the frame to fill [size], with the text centred inside, rather than
  * hugging the text. Spreads use it so the open book fills the screen.
@@ -124,14 +120,7 @@ fun MushafFramedPage(
     spine: MushafSpine = MushafSpine.NONE,
     fillsSpace: Boolean = false,
 ) {
-    val density = LocalDensity.current
     val imageSize = MushafPageMetrics.imageSize(size)
-    val maxPixelWidth = with(density) { imageSize.width.toPx() }.roundToInt()
-
-    var image by remember(page) { mutableStateOf(viewModel.cachedImage(page)) }
-    LaunchedEffect(page, maxPixelWidth) {
-        image = viewModel.image(page, maxPixelWidth) ?: image
-    }
 
     val isBookmarked = viewModel.isBookmarked(page)
     val pageLabel = stringResource(
@@ -180,7 +169,9 @@ fun MushafFramedPage(
                         if (fillsSpace) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        PageImage(image, Modifier.size(imageSize))
+                        MushafPage(page, viewModel, Modifier.size(imageSize)) {
+                            PagePlaceholder(Modifier.size(imageSize))
+                        }
                     }
                     Box(Modifier.fillMaxWidth().height(MushafPageMetrics.footHeight), contentAlignment = Alignment.Center) {
                         MushafStarMedallion(MushafViewModel.arabicNumber(page))
@@ -234,20 +225,38 @@ private fun RunningHead(page: Int, viewModel: MushafViewModel, modifier: Modifie
     }
 }
 
+/**
+ * The page set in its font, once the font is read off the main thread; [placeholder] until then.
+ * When the palette changes the page keeps its old colours until the new font is ready.
+ */
 @Composable
-private fun PageImage(image: ImageBitmap?, modifier: Modifier) {
-    if (image != null) {
-        Image(
-            bitmap = image,
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            colorFilter = ColorFilter.tint(AppColors.current.title),
-            modifier = modifier,
-        )
+fun MushafPage(
+    page: Int,
+    viewModel: MushafViewModel,
+    modifier: Modifier = Modifier,
+    placeholder: @Composable () -> Unit = {},
+) {
+    val palette = viewModel.palette(AppColors.current.isDark)
+    var loaded by remember(page) { mutableStateOf<Typeface?>(null) }
+    var loadedBismillah by remember { mutableStateOf<Typeface?>(null) }
+    LaunchedEffect(page, palette) {
+        loaded = viewModel.typeface(page, palette)
+        loadedBismillah = viewModel.typeface(1, palette)
+    }
+    val typeface = viewModel.cachedTypeface(page, palette) ?: loaded
+    val bismillah = viewModel.cachedTypeface(1, palette) ?: loadedBismillah
+    val text = viewModel.pageText(page)
+    if (text != null && typeface != null) {
+        MushafTajweedPageText(text, typeface, bismillah, modifier)
     } else {
-        Column(modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            repeat(8) { ShimmerBar(Modifier.fillMaxWidth().height(14.dp)) }
-        }
+        placeholder()
+    }
+}
+
+@Composable
+private fun PagePlaceholder(modifier: Modifier) {
+    Column(modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        repeat(8) { ShimmerBar(Modifier.fillMaxWidth().height(14.dp)) }
     }
 }
 

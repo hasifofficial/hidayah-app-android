@@ -135,7 +135,7 @@ the defaults.
 - **widget**: the Tracker and Prayer Times widgets (RemoteViews) and the Quick
   Surahs widget (Jetpack Glance)
 - **res** and **assets**: strings, fonts, illustrations and bundled content
-  (Al-Mathurat and Hisnul Muslim text, and Mushaf pages)
+  (Al-Mathurat and Hisnul Muslim text, and the Mushaf page fonts and lines)
 
 ```mermaid
 flowchart LR

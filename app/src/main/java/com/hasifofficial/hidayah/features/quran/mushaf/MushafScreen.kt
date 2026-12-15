@@ -65,6 +65,7 @@ import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.mushaf.AssetMushafLoader
 import com.hasifofficial.hidayah.core.mushaf.MushafLoading
+import com.hasifofficial.hidayah.core.mushaf.MushafPageFonts
 import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafBookPager
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafNavigatorSheet
@@ -76,6 +77,8 @@ import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafToolbar
 import com.hasifofficial.hidayah.features.quran.mushaf.components.MushafVerticalPager
 import com.hasifofficial.hidayah.features.quran.mushaf.components.juzAndHizbLabel
 import com.hasifofficial.hidayah.shared.services.AppHaptics
+import com.hasifofficial.hidayah.shared.ui.forms.rememberReadingPreferences
+import com.hasifofficial.hidayah.shared.ui.reader.TajweedGuideSheet
 import com.hasifofficial.hidayah.shared.ui.components.LocalWidthClass
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
 import com.hasifofficial.hidayah.shared.ui.components.WidthClass
@@ -119,8 +122,15 @@ fun MushafScreen(
     val view = LocalView.current
     val loader = remember { MushafLoaderFactory.loader(context) }
     val viewModel = viewModel(key = "mushaf-$surahNumber-${ayahNumber ?: 0}") {
-        MushafViewModel(surahNumber, ayahNumber, loader, container.surahCatalog, container.store)
+        MushafViewModel(
+            surahNumber, ayahNumber, loader, container.surahCatalog, container.store,
+            MushafPageFonts.shared(context),
+        )
     }
+    val preferences = rememberReadingPreferences()
+    // Pages follow the Tajweed Colors setting, which Reading Settings changes behind the page. Set
+    // before the pages compose, so the first frame is already in the right colours.
+    if (viewModel.showsTajweed != preferences.showTajweed) viewModel.showsTajweed = preferences.showTajweed
     val colors = AppColors.current
 
     val storage = container.storage
@@ -151,6 +161,7 @@ fun MushafScreen(
     }
 
     var showingNavigator by rememberSaveable { mutableStateOf(false) }
+    var showingTajweedGuide by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.loadIfNeeded()
@@ -248,11 +259,14 @@ fun MushafScreen(
                                 viewModel.readingPosition(viewModel.currentPage)?.let { (surah, ayah) -> open(surah, ayah) }
                             }
                         },
+                        onOpenTajweedGuide = if (preferences.showTajweed) ({ showingTajweedGuide = true }) else null,
                     )
                 }
             }
         }
     }
+
+    if (showingTajweedGuide) TajweedGuideSheet(onDismiss = { showingTajweedGuide = false })
 
     if (showingNavigator && viewModel.layout != null) {
         MushafNavigatorSheet(viewModel = viewModel, onDismiss = { showingNavigator = false })
