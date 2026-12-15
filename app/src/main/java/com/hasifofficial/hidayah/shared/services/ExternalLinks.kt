@@ -13,14 +13,15 @@ object AppLinks {
     const val FEEDBACK_EMAIL = "mohammadhasifafiq@gmail.com"
     const val WEBSITE_BASE_URL = "https://hidayah.hasifofficial.com"
 
-    // The website pages open in the app's language: Malay and Indonesian live under
-    // /ms/ and /id/, English at the root.
+    // The website pages open in the app's language: Malay, Chinese, Tamil and Indonesian live
+    // under /ms/, /zh/, /ta/ and /id/, English at the root. Chinese is `zh-Hans` in the app but
+    // `zh` on the website, which is what the language code gives.
     val websiteUrl: String get() = websiteUrl("")
     val privacyUrl: String get() = websiteUrl("privacy_policy.html")
     val termsUrl: String get() = websiteUrl("term_condition.html")
 
     /** Languages the website has its own pages for, besides English. */
-    val websiteLanguages: Set<String> = setOf("ms", "id")
+    val websiteLanguages: Set<String> = setOf("ms", "zh", "ta", "id")
 
     fun websiteUrl(path: String, language: Locale = AppLocale.current()): String {
         val code = AppLocale.languageCode(language)
