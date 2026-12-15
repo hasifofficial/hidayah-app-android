@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.models.ReadingBook
 import com.hasifofficial.hidayah.core.models.quran.TajweedText
 import com.hasifofficial.hidayah.shared.ui.components.ContentWidth
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
@@ -73,15 +74,15 @@ import kotlin.math.roundToInt
  * Every change is saved immediately through [preferences], so screens that read
  * [ReadingPreferences] update live behind the sheet.
  *
- * @param showsReadingMode shows the List / Mushaf choice (Quran reader, Mushaf and Settings);
- *   Al-Mathurat leaves it off.
+ * @param book whose settings these are. The Quran also offers the List / Mushaf choice, notes
+ *   and tajweed colours.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReadingSettingsSheet(
     onDismiss: () -> Unit,
-    showsReadingMode: Boolean = false,
-    preferences: ReadingPreferences = rememberReadingPreferences(),
+    book: ReadingBook,
+    preferences: ReadingPreferences = rememberReadingPreferences(book),
 ) {
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
@@ -113,7 +114,7 @@ fun ReadingSettingsSheet(
         ContentWidth(maxWidth = 640.dp) {
             ReadingSettingsContent(
                 preferences = preferences,
-                showsReadingMode = showsReadingMode,
+                showsReadingMode = book == ReadingBook.QURAN,
                 modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding(),
             )
         }

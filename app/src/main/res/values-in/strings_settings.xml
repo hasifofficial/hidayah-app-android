@@ -3,4 +3,13 @@
     <string name="home_shortcuts_remove_accessibility">Hapus %1$s</string>
     <string name="home_shortcuts_move_up">Pindahkan ke atas</string>
     <string name="home_shortcuts_move_down">Pindahkan ke bawah</string>
+    <string name="setting_general_section_title">Umum</string>
+    <string name="setting_appearance_title">Tema</string>
+    <string name="setting_appearance_drawer_title">Pilih tema</string>
+    <string name="setting_language_title">Bahasa</string>
+    <string name="setting_language_system">Ikuti Perangkat</string>
+    <string name="setting_language_drawer_title">Pilih bahasa</string>
+    <string name="setting_appearance_system">Ikuti Perangkat</string>
+    <string name="setting_appearance_light">Terang</string>
+    <string name="setting_appearance_dark">Gelap</string>
 </resources>

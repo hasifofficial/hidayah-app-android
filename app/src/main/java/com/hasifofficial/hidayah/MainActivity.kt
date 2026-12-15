@@ -1,7 +1,9 @@
 package com.hasifofficial.hidayah
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.app.root.RootScreen
+import com.hasifofficial.hidayah.shared.ui.theme.AppAppearanceActivity
 import com.hasifofficial.hidayah.shared.ui.theme.HidayahTheme
 
 class MainActivity : ComponentActivity() {
@@ -24,6 +27,13 @@ class MainActivity : ComponentActivity() {
             if (granted) container.syncNotifications()
         }
 
+    private var appearanceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        AppAppearanceActivity.applyTo(this, newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         enableEdgeToEdge()
@@ -32,6 +42,7 @@ class MainActivity : ComponentActivity() {
         // Not only on a fresh start: when Android restores the app (after an update, or after it
         // was killed in the background and a notification is tapped) the link must still open.
         handleIntent(intent)
+        appearanceListener = AppAppearanceActivity.observe(this, container.storage)
         // Only on a fresh start, and only when still needed. Folding, unfolding and rotating
         // recreate the activity; asking then put Android's permission screen over the app on
         // every fold, and on foldables it could be left on top and swallow taps.
@@ -46,6 +57,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        appearanceListener?.let { AppAppearanceActivity.stopObserving(container.storage, it) }
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

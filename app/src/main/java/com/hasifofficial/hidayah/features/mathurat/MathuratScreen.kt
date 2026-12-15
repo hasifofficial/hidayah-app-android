@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.models.ReadingBook
 import com.hasifofficial.hidayah.features.mathurat.components.MathuratEntryRow
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
@@ -94,7 +95,7 @@ fun MathuratScreen(
     focusOrder: Int?, onFocusConsumed: () -> Unit, onOpenSettings: () -> Unit, onBack: () -> Unit,
 ) {
     val viewModel = rememberMathuratViewModel()
-    val preferences = rememberReadingPreferences()
+    val preferences = rememberReadingPreferences(ReadingBook.MATHURAT)
     val colors = AppColors.current
     val view = LocalView.current
     val density = LocalDensity.current
@@ -231,7 +232,7 @@ fun MathuratScreen(
     }
 
     if (showingReadingSettings) {
-        ReadingSettingsSheet(onDismiss = { showingReadingSettings = false }, showsReadingMode = false, preferences = preferences)
+        ReadingSettingsSheet(onDismiss = { showingReadingSettings = false }, book = ReadingBook.MATHURAT, preferences = preferences)
     }
 }
 

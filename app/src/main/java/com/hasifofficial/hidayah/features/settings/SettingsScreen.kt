@@ -25,6 +25,12 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
+import com.hasifofficial.hidayah.core.models.AppAppearance
+import com.hasifofficial.hidayah.core.models.ReadingBook
+import com.hasifofficial.hidayah.core.models.AppLanguageStore
+import com.hasifofficial.hidayah.core.models.AppLanguage
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,21 +62,16 @@ import com.hasifofficial.hidayah.shared.ui.forms.ReadingSettingsSheet
 import com.hasifofficial.hidayah.shared.ui.forms.SelectionSheet
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
-/**
- * Settings, with its own back stack. Shown full
- * screen in a Dialog by `RootScreen`, so it draws its own opaque background and insets.
- * Android leaves out the App Store row.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Books with reading settings; the Reading section shows while any of them is available. */
+private val READING_FEATURES = listOf(AppFeature.QURAN, AppFeature.MATHURAT, AppFeature.HISN)
+
+/** A [SettingsViewModel] for the current Settings page. */
 @Composable
-fun SettingsScreen(
-    onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onOpenWidgetGuide: () -> Unit, onOpenPrayerSettings: () -> Unit,
-    onClose: () -> Unit,
-) {
+internal fun rememberSettingsViewModel(): SettingsViewModel {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val unknownLanguage = stringResource(R.string.quran_language_unknown)
-    val viewModel = viewModel {
+    return viewModel {
         SettingsViewModel(
             surahService = container.surahService,
             storage = container.storage,
@@ -82,15 +83,37 @@ fun SettingsScreen(
             versionCode = BuildConfig.VERSION_CODE,
         )
     }
+}
+
+@Composable
+private fun AppLanguage.title(): String = nativeName ?: stringResource(R.string.setting_language_system)
+
+/**
+ * Settings, with its own back stack. Shown full
+ * screen in a Dialog by `RootScreen`, so it draws its own opaque background and insets.
+ * Android leaves out the App Store row.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onOpenWidgetGuide: () -> Unit, onOpenPrayerSettings: () -> Unit,
+    onOpenQuranSettings: () -> Unit, onOpenHisnSettings: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val container = LocalAppContainer.current
+    val context = LocalContext.current
+    val viewModel = rememberSettingsViewModel()
     val colors = AppColors.current
     val availability = LocalFeatureAvailability.current
     val whatsNewRelease = LocalWhatsNewRelease.current
 
-    var activeSelection by rememberSaveable { mutableStateOf<SettingsSelection?>(null) }
-    var showingReadingSettings by rememberSaveable { mutableStateOf(false) }
+    var showingMathuratReadingSettings by rememberSaveable { mutableStateOf(false) }
     var showingWhatsNew by rememberSaveable { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) { viewModel.loadEditionsIfNeeded() }
+    var showingAppearanceSelection by rememberSaveable { mutableStateOf(false) }
+    var appearance by remember { mutableStateOf(AppAppearance.stored(container.storage)) }
+    var showingLanguageSelection by rememberSaveable { mutableStateOf(false) }
+    // Android 13 and later keep a language for each app; earlier versions follow the device.
+    val languageStore = remember { if (AppLanguageStore.isAvailable) AppLanguageStore(context) else null }
 
     Scaffold(
         containerColor = colors.sheetBackground,
@@ -134,7 +157,26 @@ fun SettingsScreen(
                 modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
-                item { SettingsSectionHeader(stringResource(R.string.setting_home_section_title), topPadding = 16.dp) }
+                item { SettingsSectionHeader(stringResource(R.string.setting_general_section_title), topPadding = 16.dp) }
+                item {
+                    SettingsActionRow(
+                        icon = appearance.icon,
+                        title = stringResource(R.string.setting_appearance_title),
+                        value = stringResource(appearance.titleRes),
+                        onClick = { showingAppearanceSelection = true },
+                    )
+                }
+                if (languageStore != null) {
+                    item {
+                        SettingsActionRow(
+                            icon = "character.bubble",
+                            title = stringResource(R.string.setting_language_title),
+                            value = languageStore.language.title(),
+                            onClick = { showingLanguageSelection = true },
+                        )
+                    }
+                }
+                item { SettingsSectionHeader(stringResource(R.string.setting_home_section_title)) }
                 item {
                     SettingsActionRow(
                         icon = "house",
@@ -154,36 +196,34 @@ fun SettingsScreen(
                     }
                 }
 
-                if (availability.isEnabled(AppFeature.QURAN)) {
-                    item { SettingsSectionHeader(stringResource(R.string.setting_quran_section_title)) }
-                    item {
-                        SettingsActionRow(
-                            icon = "speaker.wave.2.bubble",
-                            title = stringResource(R.string.setting_quran_recitation_title),
-                            value = viewModel.selectedRecitationName,
-                            onClick = {
-                                if (viewModel.recitationItems.isNotEmpty()) activeSelection = SettingsSelection.RECITATION
-                                else viewModel.loadEditionsIfNeeded()
-                            },
-                        )
+                if (READING_FEATURES.any(availability::isEnabled)) {
+                    item { SettingsSectionHeader(stringResource(R.string.setting_reading_section_title)) }
+                    if (availability.isEnabled(AppFeature.QURAN)) {
+                        item {
+                            SettingsActionRow(
+                                icon = "book.closed",
+                                title = stringResource(R.string.setting_reading_quran_title),
+                                onClick = onOpenQuranSettings,
+                            )
+                        }
                     }
-                    item {
-                        SettingsActionRow(
-                            icon = "globe",
-                            title = stringResource(R.string.setting_quran_translation_title),
-                            value = viewModel.selectedTranslationName,
-                            onClick = {
-                                if (viewModel.translationItems.isNotEmpty()) activeSelection = SettingsSelection.TRANSLATION
-                                else viewModel.loadEditionsIfNeeded()
-                            },
-                        )
+                    if (availability.isEnabled(AppFeature.MATHURAT)) {
+                        item {
+                            SettingsActionRow(
+                                icon = "sun.horizon",
+                                title = stringResource(R.string.setting_reading_mathurat_title),
+                                onClick = { showingMathuratReadingSettings = true },
+                            )
+                        }
                     }
-                    item {
-                        SettingsActionRow(
-                            icon = "text.book.closed",
-                            title = stringResource(R.string.setting_quran_font_size_title),
-                            onClick = { showingReadingSettings = true },
-                        )
+                    if (availability.isEnabled(AppFeature.HISN)) {
+                        item {
+                            SettingsActionRow(
+                                icon = "hands.and.sparkles",
+                                title = stringResource(R.string.setting_reading_hisn_title),
+                                onClick = onOpenHisnSettings,
+                            )
+                        }
                     }
                 }
 
@@ -287,17 +327,38 @@ fun SettingsScreen(
         WhatsNewDialog(release = whatsNewRelease, onDismiss = { showingWhatsNew = false })
     }
 
-    activeSelection?.let { selection ->
-        SelectionSheet(
-            title = stringResource(selection.titleRes),
-            items = viewModel.items(selection),
-            selectedValue = viewModel.selectedValue(selection),
-            onSelect = { viewModel.select(it, selection) },
-            onDismiss = { activeSelection = null },
+    if (showingAppearanceSelection) {
+        SelectionSheet<Unit>(
+            title = stringResource(R.string.setting_appearance_drawer_title),
+            items = AppAppearance.entries.map { ItemSelector(stringResource(it.titleRes), it.storageValue) },
+            selectedValue = appearance.storageValue,
+            onSelect = { item ->
+                val choice = AppAppearance.entries.firstOrNull { it.storageValue == item.value }
+                if (choice != null && choice != appearance) {
+                    appearance = choice
+                    // Saving recreates the activity in the new appearance.
+                    AppAppearance.save(container.storage, choice)
+                }
+            },
+            onDismiss = { showingAppearanceSelection = false },
         )
     }
 
-    if (showingReadingSettings) {
-        ReadingSettingsSheet(onDismiss = { showingReadingSettings = false }, showsReadingMode = true)
+    if (showingLanguageSelection && languageStore != null) {
+        SelectionSheet<Unit>(
+            title = stringResource(R.string.setting_language_drawer_title),
+            items = AppLanguage.entries.map { ItemSelector(it.title(), it.name) },
+            selectedValue = languageStore.language.name,
+            onSelect = { item ->
+                val choice = AppLanguage.entries.firstOrNull { it.name == item.value }
+                // Android recreates the app in the new language straight away.
+                if (choice != null && choice != languageStore.language) languageStore.setLanguage(choice)
+            },
+            onDismiss = { showingLanguageSelection = false },
+        )
+    }
+
+    if (showingMathuratReadingSettings) {
+        ReadingSettingsSheet(onDismiss = { showingMathuratReadingSettings = false }, book = ReadingBook.MATHURAT)
     }
 }

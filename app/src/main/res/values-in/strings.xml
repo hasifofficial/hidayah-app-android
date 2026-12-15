@@ -34,7 +34,10 @@
     <string name="setting_header_title">Pengaturan</string>
     <string name="setting_home_section_title">Beranda</string>
     <string name="setting_home_shortcuts_title">Pintasan Beranda</string>
-    <string name="setting_quran_section_title">Al-Qur\'an</string>
+    <string name="setting_reading_section_title">Bacaan</string>
+    <string name="setting_reading_quran_title">Pengaturan Al-Quran</string>
+    <string name="setting_reading_mathurat_title">Pengaturan Al-Mathurat</string>
+    <string name="setting_reading_hisn_title">Pengaturan Hisnul Muslim</string>
     <string name="setting_quran_recitation_title">Bacaan</string>
     <string name="setting_quran_translation_title">Terjemahan</string>
     <string name="setting_tracker_section_title">Pelacak Istiqamah</string>
