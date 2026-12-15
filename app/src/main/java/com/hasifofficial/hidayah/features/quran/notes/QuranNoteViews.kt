@@ -68,8 +68,8 @@ fun QuranNoteRow(
     val shape = RoundedCornerShape(16.dp)
     val hasMenu = onEdit != null || onDelete != null
     var menuOpen by remember { mutableStateOf(false) }
-    val editLabel = stringResource(R.string.quran_note_edit_title)
-    val deleteLabel = stringResource(R.string.quran_note_delete_button)
+    val editLabel = stringResource(R.string.common_edit)
+    val deleteLabel = stringResource(R.string.common_delete)
     val updated = DateUtils.getRelativeTimeSpanString(
         item.note.updatedAt,
         System.currentTimeMillis(),

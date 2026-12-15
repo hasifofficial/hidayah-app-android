@@ -295,6 +295,7 @@
     <string name="tasbih_start_again">Start Again</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
+    <string name="common_edit">Edit</string>
     <string name="quran_font_size_value_format">%1$d pt</string>
     <string name="quran_revelation_makkan">Makkiyah</string>
     <string name="quran_revelation_madani">Madaniyah</string>
