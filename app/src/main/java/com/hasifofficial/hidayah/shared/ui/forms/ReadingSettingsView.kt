@@ -410,13 +410,13 @@ private fun TextSettingsCard(
         // In Mushaf mode the switch has its own card, which stays usable.
         if (!showsTajweedRow) return@Column
         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.textGray.copy(alpha = 0.15f))
-        TajweedRow(preferences, enabled)
+        TajweedRow(preferences, enabled, includesHeavyLetters = false)
     }
 }
 
 /** The Tajweed Colors switch, with the colour key below it while it is on. */
 @Composable
-private fun ColumnScope.TajweedRow(preferences: ReadingPreferences, enabled: Boolean = true) {
+private fun ColumnScope.TajweedRow(preferences: ReadingPreferences, enabled: Boolean = true, includesHeavyLetters: Boolean) {
     val colors = AppColors.current
     Row(
         Modifier
@@ -455,7 +455,7 @@ private fun ColumnScope.TajweedRow(preferences: ReadingPreferences, enabled: Boo
         )
     }
     AnimatedVisibility(preferences.showTajweed) {
-        TajweedLegend(Modifier.padding(start = 46.dp, end = 16.dp, bottom = 16.dp))
+        TajweedLegend(Modifier.padding(start = 46.dp, end = 16.dp, bottom = 16.dp), includesHeavyLetters)
     }
 }
 
@@ -465,7 +465,8 @@ private fun ColumnScope.TajweedRow(preferences: ReadingPreferences, enabled: Boo
  */
 @Composable
 private fun MushafTajweedCard(preferences: ReadingPreferences) {
-    Column(Modifier.settingsCard()) { TajweedRow(preferences) }
+    // The Mushaf colours heavy letters too.
+    Column(Modifier.settingsCard()) { TajweedRow(preferences, includesHeavyLetters = true) }
 }
 
 @Composable

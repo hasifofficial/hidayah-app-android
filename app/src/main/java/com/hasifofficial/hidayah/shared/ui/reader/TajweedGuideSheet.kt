@@ -42,10 +42,12 @@ import kotlinx.coroutines.launch
 /**
  * What each tajweed colour means, opened from the Quran reader. It opens at half height so the
  * ayahs stay in view, and can be dragged up for the whole list.
+ *
+ * @param includesHeavyLetters heavy letters are coloured in the Mushaf only.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TajweedGuideSheet(onDismiss: () -> Unit) {
+fun TajweedGuideSheet(onDismiss: () -> Unit, includesHeavyLetters: Boolean = false) {
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
     val colors = AppColors.current
@@ -87,7 +89,7 @@ fun TajweedGuideSheet(onDismiss: () -> Unit) {
                         .clip(RoundedCornerShape(18.dp))
                         .background(colors.backgroundGray),
                 ) {
-                    TajweedLegendItem.entries.forEachIndexed { index, item ->
+                    TajweedLegendItem.items(includesHeavyLetters).forEachIndexed { index, item ->
                         if (index > 0) {
                             HorizontalDivider(
                                 Modifier.padding(start = 40.dp),

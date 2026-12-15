@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -36,6 +37,7 @@ fun TajweedSwatch.color(isDark: Boolean): Color {
         TajweedSwatch.MADD_NATURAL -> 0xCE9E00 to 0xFFC1E0
         TajweedSwatch.GHUNNAH -> 0x09B000 to 0x26B55D
         TajweedSwatch.QALQALAH -> 0x2FADFF to 0x00DEFF
+        TajweedSwatch.HEAVY_LETTERS -> 0x3F48E6 to 0x3C84D5
         TajweedSwatch.NOT_PRONOUNCED -> 0xA5A5A5 to 0x9D9999
     }
     return Color(0xFF000000 or (if (isDark) dark else light).toLong())
@@ -55,29 +57,32 @@ fun TajweedText.annotated(isDark: Boolean): AnnotatedString = buildAnnotatedStri
     }
 }
 
-/** The colour key: a dot and the rule's name for each colour, two to a row. */
+/**
+ * The colour key: a dot for each colour and the names of the rules that share it.
+ *
+ * @param includesHeavyLetters heavy letters are coloured in the Mushaf only.
+ */
 @Composable
-fun TajweedLegend(modifier: Modifier = Modifier) {
+fun TajweedLegend(modifier: Modifier = Modifier, includesHeavyLetters: Boolean = false) {
+    val items = TajweedLegendItem.items(includesHeavyLetters)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TajweedLegendItem.entries.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { LegendEntry(it, Modifier.weight(1f)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
+        TajweedSwatch.entries.forEach { swatch ->
+            val shared = items.filter { it.swatch == swatch }
+            if (shared.isNotEmpty()) LegendEntry(swatch, shared)
         }
     }
 }
 
 @Composable
-private fun LegendEntry(item: TajweedLegendItem, modifier: Modifier = Modifier) {
+private fun LegendEntry(swatch: TajweedSwatch, items: List<TajweedLegendItem>) {
     val colors = AppColors.current
-    val title = stringResource(item.titleRes)
+    val title = items.map { stringResource(it.titleRes) }.joinToString(", ")
     Row(
-        modifier.clearAndSetSemantics { contentDescription = title },
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = title },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
-        Box(Modifier.size(10.dp).background(item.color(colors.isDark), CircleShape))
-        Text(title, fontSize = 12.sp, lineHeight = 15.sp, color = colors.title)
+        Box(Modifier.padding(top = 3.dp).size(10.dp).background(swatch.color(colors.isDark), CircleShape))
+        Text(title, fontSize = 12.sp, lineHeight = 16.sp, color = colors.title)
     }
 }

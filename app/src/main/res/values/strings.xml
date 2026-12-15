@@ -204,6 +204,7 @@
     <string name="tajweed_rule_madd_permissible">Madd at a Stop (2, 4, 6)</string>
     <string name="tajweed_rule_madd_obligatory">Obligatory and Separated Madd (4–5)</string>
     <string name="tajweed_rule_madd_necessary">Necessary Madd (6)</string>
+    <string name="tajweed_rule_heavy_letters">Heavy Letters (Tafkhim)</string>
     <string name="tajweed_rule_not_pronounced">Not pronounced</string>
     <string name="tajweed_guide_title">Tajweed Guide</string>
     <string name="tajweed_guide_intro">Each color marks the letters a tajweed rule applies to.</string>
@@ -219,6 +220,7 @@
     <string name="tajweed_rule_madd_permissible_description">Before a letter you stop on, stretch for 2, 4 or 6 counts.</string>
     <string name="tajweed_rule_madd_obligatory_description">Before a hamzah, in the same word or the next, stretch for 4 or 5 counts.</string>
     <string name="tajweed_rule_madd_necessary_description">Stretch for 6 counts.</string>
+    <string name="tajweed_rule_heavy_letters_description">Read with a full, heavy sound. Colored in the Mushaf only.</string>
     <string name="tajweed_rule_not_pronounced_description">Written but not read aloud.</string>
     <string name="quran_reading_preview_note">A reminder to stay patient.</string>
     <string name="quran_reading_reset">Reset</string>

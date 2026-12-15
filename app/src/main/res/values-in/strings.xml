@@ -204,6 +204,7 @@
     <string name="tajweed_rule_madd_permissible">Mad ‘Aridh Lissukun (2, 4, 6)</string>
     <string name="tajweed_rule_madd_obligatory">Mad Wajib dan Jaiz Munfasil (4–5)</string>
     <string name="tajweed_rule_madd_necessary">Mad Lazim (6)</string>
+    <string name="tajweed_rule_heavy_letters">Huruf Tebal (Tafkhim)</string>
     <string name="tajweed_rule_not_pronounced">Tidak dibaca</string>
     <string name="tajweed_guide_title">Panduan Tajwid</string>
     <string name="tajweed_guide_intro">Setiap warna menandai huruf yang terkena hukum tajwid.</string>
@@ -219,6 +220,7 @@
     <string name="tajweed_rule_madd_permissible_description">Sebelum huruf yang diwaqafkan, panjang 2, 4, atau 6 harakat.</string>
     <string name="tajweed_rule_madd_obligatory_description">Sebelum hamzah, dalam kata yang sama atau berikutnya, panjang 4 atau 5 harakat.</string>
     <string name="tajweed_rule_madd_necessary_description">Panjang 6 harakat.</string>
+    <string name="tajweed_rule_heavy_letters_description">Dibaca dengan suara tebal. Diwarnai di Mushaf saja.</string>
     <string name="tajweed_rule_not_pronounced_description">Ditulis tetapi tidak dibaca.</string>
     <string name="quran_reading_preview_note">Pengingat untuk tetap bersabar.</string>
     <string name="quran_reading_reset">Atur Ulang</string>

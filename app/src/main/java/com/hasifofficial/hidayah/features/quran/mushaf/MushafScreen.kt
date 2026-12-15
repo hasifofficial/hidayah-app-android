@@ -347,7 +347,7 @@ fun MushafScreen(
         }
     }
 
-    if (showingTajweedGuide) TajweedGuideSheet(onDismiss = { showingTajweedGuide = false })
+    if (showingTajweedGuide) TajweedGuideSheet(onDismiss = { showingTajweedGuide = false }, includesHeavyLetters = true)
 
     if (viewModel.recitationFailed) {
         AlertDialog(

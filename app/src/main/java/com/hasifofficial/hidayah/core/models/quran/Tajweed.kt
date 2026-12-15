@@ -52,8 +52,8 @@ enum class TajweedRule(val code: Char) {
 /**
  * One row of the tajweed colour key. Rules whose letters aren't pronounced share one grey row.
  *
- * Listed in the order of the Mushaf's colour key: the madd reds and golds, the ghunnah green, the
- * qalqalah blue, then grey.
+ * Listed in the order of the Mushaf's colour key: the madd reds and golds, the ghunnah greens, the
+ * blues, then grey.
  *
  * @property descriptionRes one line on how the rule is read, for the Tajweed Guide.
  */
@@ -70,6 +70,8 @@ enum class TajweedLegendItem(@StringRes val titleRes: Int, @StringRes val descri
     IDGHAM_SHAFAWI(R.string.tajweed_rule_idgham_shafawi, R.string.tajweed_rule_idgham_shafawi_description),
     IQLAB(R.string.tajweed_rule_iqlab, R.string.tajweed_rule_iqlab_description),
     QALQALAH(R.string.tajweed_rule_qalqalah, R.string.tajweed_rule_qalqalah_description),
+    /** Heavy letters. The Mushaf colours them; the List mode text doesn't mark them. */
+    HEAVY_LETTERS(R.string.tajweed_rule_heavy_letters, R.string.tajweed_rule_heavy_letters_description),
     NOT_PRONOUNCED(R.string.tajweed_rule_not_pronounced, R.string.tajweed_rule_not_pronounced_description),
     ;
 
@@ -82,9 +84,16 @@ enum class TajweedLegendItem(@StringRes val titleRes: Int, @StringRes val descri
             MADD_NATURAL -> TajweedSwatch.MADD_NATURAL
             GHUNNAH, IKHFA, IKHFA_SHAFAWI, IDGHAM_WITH_GHUNNAH, IDGHAM_SHAFAWI, IQLAB -> TajweedSwatch.GHUNNAH
             QALQALAH -> TajweedSwatch.QALQALAH
+            HEAVY_LETTERS -> TajweedSwatch.HEAVY_LETTERS
             // The merged noon isn't heard, so it is grey as in the Mushaf.
             IDGHAM_WITHOUT_GHUNNAH, NOT_PRONOUNCED -> TajweedSwatch.NOT_PRONOUNCED
         }
+
+    companion object {
+        /** The rows for a key or guide; heavy letters only where they are coloured. */
+        fun items(includingHeavyLetters: Boolean): List<TajweedLegendItem> =
+            entries.filter { includingHeavyLetters || it != HEAVY_LETTERS }
+    }
 }
 
 /** The colours of the Mushaf's tajweed key, one per group of rules, in the order the key lists them. */
@@ -95,6 +104,7 @@ enum class TajweedSwatch {
     MADD_NATURAL,
     GHUNNAH,
     QALQALAH,
+    HEAVY_LETTERS,
     NOT_PRONOUNCED,
 }
 
