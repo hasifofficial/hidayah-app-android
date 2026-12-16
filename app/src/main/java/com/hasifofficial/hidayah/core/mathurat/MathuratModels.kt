@@ -10,7 +10,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import com.hasifofficial.hidayah.core.persistence.Storage
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
+import com.hasifofficial.hidayah.core.models.prayer.Prayer
+import com.hasifofficial.hidayah.core.models.prayer.PrayerMoment
+import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
 
 /** Morning or evening session of Al-Mathurat. */
 enum class MathuratTime(val rawValue: String) {
@@ -47,17 +52,44 @@ enum class MathuratTime(val rawValue: String) {
         }
 
     companion object {
-        /** Evening starts at 15:00 local time; everything before it, from midnight, is morning. */
+        /** Without prayer times, evening starts at 15:00 local time and everything before it, from midnight, is morning. */
         const val EVENING_START_HOUR = 15
 
-        fun current(at: LocalDateTime = LocalDateTime.now()): MathuratTime =
-            if (at.hour < EVENING_START_HOUR) MORNING else EVENING
+        /**
+         * Morning runs from Fajr until Asr, and evening from Asr until the next Fajr, by [prayers]
+         * when they cover [at]; otherwise by the clock.
+         */
+        fun current(
+            at: LocalDateTime = LocalDateTime.now(),
+            prayers: PrayerSchedule? = null,
+            zone: ZoneId = ZoneId.systemDefault(),
+        ): MathuratTime {
+            val instant = at.atZone(zone).toInstant()
+            boundaries(prayers, instant).lastOrNull { !it.date.isAfter(instant) }?.let {
+                return if (it.prayer == Prayer.FAJR) MORNING else EVENING
+            }
+            return if (at.hour < EVENING_START_HOUR) MORNING else EVENING
+        }
 
-        /** The next moment the time of day changes: 15:00 today, or midnight. */
-        fun nextChange(after: LocalDateTime): LocalDateTime {
+        /** The next moment the time of day changes: the next Fajr or Asr, or without prayer times 15:00 today, or midnight. */
+        fun nextChange(
+            after: LocalDateTime,
+            prayers: PrayerSchedule? = null,
+            zone: ZoneId = ZoneId.systemDefault(),
+        ): LocalDateTime {
+            val instant = after.atZone(zone).toInstant()
+            boundaries(prayers, instant).firstOrNull { it.date.isAfter(instant) }?.let {
+                return LocalDateTime.ofInstant(it.date, zone)
+            }
             val startOfDay = after.toLocalDate().atStartOfDay()
             val eveningStart = startOfDay.plusHours(EVENING_START_HOUR.toLong())
             return if (after.isBefore(eveningStart)) eveningStart else startOfDay.plusDays(1)
+        }
+
+        /** The Fajr and Asr times of [prayers], when it has the day of [date]. */
+        private fun boundaries(prayers: PrayerSchedule?, date: Instant): List<PrayerMoment> {
+            if (prayers == null || prayers.day(date) == null) return emptyList()
+            return prayers.moments.filter { it.prayer == Prayer.FAJR || it.prayer == Prayer.ASR }
         }
     }
 }

@@ -17,6 +17,7 @@ import com.hasifofficial.hidayah.core.mathurat.MathuratLoadError
 import com.hasifofficial.hidayah.core.mathurat.MathuratLoadException
 import com.hasifofficial.hidayah.core.mathurat.MathuratLoading
 import com.hasifofficial.hidayah.core.mathurat.MathuratTime
+import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
 import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import java.time.Duration
@@ -33,9 +34,11 @@ enum class MathuratCountFeedback { TAP, SUCCESS }
 class MathuratViewModel(
     private val loader: MathuratLoading,
     private val storage: Storage,
+    /** The reader's prayer times, which set when morning and evening start. */
+    private val prayers: () -> PrayerSchedule? = { null },
     private val now: () -> LocalDateTime = LocalDateTime::now,
 ) : ViewModel() {
-    var time by mutableStateOf(MathuratTime.current(now()))
+    var time by mutableStateOf(MathuratTime.current(now(), prayers()))
         private set
     var edition by mutableStateOf(MathuratEdition.saved(storage))
         private set
@@ -69,7 +72,7 @@ class MathuratViewModel(
     val millisUntilTimeChange: Long
         get() {
             val current = now()
-            val next = MathuratTime.nextChange(current)
+            val next = MathuratTime.nextChange(current, prayers())
             return maxOf(Duration.between(current, next).toMillis(), 1_000L)
         }
 
@@ -107,7 +110,7 @@ class MathuratViewModel(
 
     /** Re-reads the clock and switches between morning and evening when the time of day has changed. */
     fun refreshTime() {
-        val current = MathuratTime.current(now())
+        val current = MathuratTime.current(now(), prayers())
         if (current == time) return
         time = current
         load()
@@ -178,7 +181,13 @@ class MathuratViewModel(
 @Composable
 fun rememberMathuratViewModel(): MathuratViewModel {
     val container = LocalAppContainer.current
-    return sharedViewModel { MathuratViewModel(AssetMathuratLoader(container.context), container.storage) }
+    return sharedViewModel {
+        MathuratViewModel(
+            loader = AssetMathuratLoader(container.context),
+            storage = container.storage,
+            prayers = { container.prayerManager.sharedSchedule },
+        )
+    }
 }
 
 /** The entry's name: its title, or "Dhikr [number]" for unnamed entries. */

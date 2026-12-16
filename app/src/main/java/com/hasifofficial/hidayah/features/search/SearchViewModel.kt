@@ -19,6 +19,7 @@ import com.hasifofficial.hidayah.core.mathurat.MathuratEntry
 import com.hasifofficial.hidayah.core.mathurat.MathuratLanguage
 import com.hasifofficial.hidayah.core.mathurat.MathuratLoading
 import com.hasifofficial.hidayah.core.mathurat.MathuratTime
+import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
 import com.hasifofficial.hidayah.core.models.quran.SurahListResponse
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
 import com.hasifofficial.hidayah.core.networking.SurahServiceable
@@ -50,6 +51,8 @@ class SearchViewModel(
     private val mathuratLanguage: () -> MathuratLanguage,
     private val onError: (messageRes: Int) -> Unit,
     private val surahFallbackName: (surahNumber: Int) -> String,
+    /** The reader's prayer times, which set when morning and evening start. */
+    private val prayers: () -> PrayerSchedule? = { null },
     private val now: () -> LocalDateTime = LocalDateTime::now,
 ) : ViewModel() {
     var keyword by mutableStateOf("")
@@ -174,7 +177,7 @@ class SearchViewModel(
 
     /** The bundled entries of the chosen edition for the current time of day; a load failure just leaves the section empty. */
     private fun currentMathuratEntries(): List<MathuratEntry> {
-        val time = MathuratTime.current(now())
+        val time = MathuratTime.current(now(), prayers())
         val edition = mathuratEdition()
         val language = mathuratLanguage()
         return mathuratEntries.getOrPut(Triple(edition, language, time)) {
@@ -207,6 +210,7 @@ fun rememberSearchViewModel(): SearchViewModel {
             },
             mathuratEdition = { MathuratEdition.saved(container.storage) },
             mathuratLanguage = { MathuratLanguage.saved(container.storage) },
+            prayers = { container.prayerManager.sharedSchedule },
             onError = { res -> container.router.errorMessage = container.context.getString(res) },
             surahFallbackName = { container.context.getString(R.string.quran_mushaf_surah_fallback, it) },
         )
