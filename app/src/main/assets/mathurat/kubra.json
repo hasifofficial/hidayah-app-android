@@ -1,0 +1,762 @@
+{
+  "translations": [
+    "ms",
+    "en",
+    "id"
+  ],
+  "entries": [
+    {
+      "id": 1,
+      "order": 1,
+      "title": {
+        "ms": "Isti'azah (Memohon Perlindungan)",
+        "en": "Isti'adhah (Seeking Refuge)",
+        "id": "Isti'adzah (Memohon Perlindungan)"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "اَعُوذُ بِٱللهِ السَّمِيْعِ الْعَلِيْمِ مِنَ الشَّيْطَانِ الرَّجِيْمِ",
+      "translation": {
+        "ms": "Aku berlindung dengan Allah yang Maha Mendengar lagi Maha Mengetahui daripada gangguan syaitan terkutuk.",
+        "en": "I seek refuge in Allah, the All-Hearing, the All-Knowing, from the accursed Satan.",
+        "id": "Aku berlindung kepada Allah Yang Maha Mendengar lagi Maha Mengetahui dari godaan setan yang terkutuk."
+      }
+    },
+    {
+      "id": 2,
+      "order": 2,
+      "title": "Al-Faatiha (1-7)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ١ ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ٢ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ٣ مَٰلِكِ يَوۡمِ ٱلدِّينِ٤ إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ٥ ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ٦ صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ٧",
+      "translation": {
+        "ms": "(1) Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (2) Segala puji tertentu bagi Allah, Tuhan yang memelihara dan mentadbirkan sekalian 'alam. (3) Yang Maha Pemurah, lagi Maha Mengasihani. (4) Yang Menguasai pemerintahan Hari Pembalasan (Hari Akhirat). (5) Engkaulah sahaja (Ya Allah) yang kami sembah, dan kepada Engkaulah sahaja kami memohon pertolongan. (6) Tunjuklah kami jalan yang lurus. (7) Iaitu jalan orang yang Engkau telah kurniakan nikmat kepada mereka, bukan (jalan) orang yang Engkau telah murkai, dan bukan pula (jalan) orang yang sesat.",
+        "en": "(1) In the name of Allah, the Entirely Merciful, the Especially Merciful. (2) [All] praise is [due] to Allah, Lord of the worlds - (3) The Entirely Merciful, the Especially Merciful, (4) Sovereign of the Day of Recompense. (5) It is You we worship and You we ask for help. (6) Guide us to the straight path - (7) The path of those upon whom You have bestowed favor, not of those who have earned [Your] anger or of those who are astray.",
+        "id": "(1) Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (2) Segala puji bagi Allah, Tuhan seluruh alam, (3) Yang Maha Pengasih, Maha Penyayang, (4) Pemilik hari pembalasan. (5) Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan. (6) Tunjukilah kami jalan yang lurus, (7) (yaitu) jalan orang-orang yang telah Engkau beri nikmat kepadanya; bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat."
+      }
+    },
+    {
+      "id": 3,
+      "order": 3,
+      "title": "Al-Baqara (1-5)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nالٓمٓ١ ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِۛ هُدٗى لِّلۡمُتَّقِينَ٢ ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقۡنَٰهُمۡ يُنفِقُونَ٣ وَٱلَّذِينَ يُؤۡمِنُونَ بِمَآ أُنزِلَ إِلَيۡكَ وَمَآ أُنزِلَ مِن قَبۡلِكَ وَبِٱلۡأٓخِرَةِ هُمۡ يُوقِنُونَ٤ أُوْلَٰٓئِكَ عَلَىٰ هُدٗى مِّن رَّبِّهِمۡۖ وَأُوْلَٰٓئِكَ هُمُ ٱلۡمُفۡلِحُونَ٥",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Alif, Laam, Miim. (2) Kitab Al-Qur'an ini, tidak ada sebarang syak padanya (tentang datangnya dari Allah dan tentang sempurnanya); ia pula menjadi petunjuk bagi orang-orang yang (hendak) bertakwa; (3) Iaitu orang-orang yang beriman kepada perkara-perkara yang ghaib, dan mendirikan (mengerjakan) sembahyang serta membelanjakan (menderma) sebahagian dari rezeki yang Kami berikan kepada mereka. (4) Dan juga orang-orang yang beriman kepada Kitab \"Al-Qur'an\" yang diturunkan kepadamu (wahai Muhammad), dan kitab-kitab yang diturunkan dahulu daripadamu, serta mereka yakin akan (adanya) hari akhirat (dengan sepenuhnya). (5) Mereka itulah yang tetap mendapat petunjuk dari Tuhan mereka, dan merekalah orang-orang yang berjaya.",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) Alif, Lām, Meem. (2) This is the Book about which there is no doubt, a guidance for those conscious of Allah - (3) Who believe in the unseen, establish prayer, and spend out of what We have provided for them, (4) And who believe in what has been revealed to you, [O Muḥammad], and what was revealed before you, and of the Hereafter they are certain [in faith]. (5) Those are upon [right] guidance from their Lord, and it is those who are the successful.",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Alif Lām Mīm. (2) Kitab (Alquran) ini tidak ada keraguan padanya; petunjuk bagi mereka yang bertakwa, (3) (Yaitu) mereka yang beriman kepada yang gaib, melaksanakan salat, dan menginfakkan sebagian rezeki yang Kami berikan kepada mereka, (4) dan mereka beriman kepada (Alquran) yang diturunkan kepadamu (Muhammad) dan (kitab-kitab) yang telah diturunkan sebelum engkau, dan mereka yakin akan adanya akhirat. (5) Merekalah yang mendapat petunjuk dari Tuhannya, dan mereka itulah orang-orang yang beruntung."
+      }
+    },
+    {
+      "id": 4,
+      "order": 4,
+      "title": "Al-Baqara (255)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٞ وَلَا نَوۡمٞۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٖ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ٢٥٥",
+      "translation": {
+        "ms": "(255) Allah, tiada Tuhan (yang berhak disembah) melainkan Dia, Yang Tetap Hidup, Yang Kekal selama-lamanya mentadbirkan (sekalian makhluk-Nya). Yang tidak mengantuk usahkan tidur, Yang memiliki segala yang ada di langit dan yang ada di bumi. Tiada sesiapa yang dapat memberi syafa'at (pertolongan) di sisi-Nya melainkan dengan izin-Nya. Yang mengetahui apa yang ada di hadapan mereka dan apa yang ada di belakang mereka, sedang mereka tidak mengetahui sesuatu pun dari (kandungan) ilmu Allah melainkan apa yang Allah kehendaki (memberitahu kepadanya). Luasnya Kursi Allah (ilmu-Nya dan kekuasaan-Nya) meliputi langit dan bumi dan tiadalah menjadi keberatan kepada Allah menjaga serta memelihara keduanya. Dan Dialah Yang Maha Tinggi (darjat kemuliaan-Nya) lagi Maha Besar (kekuasaan-Nya).",
+        "en": "(255) Allah - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+        "id": "(255) Allah, tidak ada tuhan selain Dia. Yang Mahahidup, Yang terus menerus mengurus (makhluk-Nya), tidak mengantuk dan tidak tidur. Milik-Nya apa yang ada di langit dan apa yang ada di bumi. Tidak ada yang dapat memberi syafaat di sisi-Nya tanpa izin-Nya. Dia mengetahui apa yang dihadapan mereka dan apa yang di belakang mereka, dan mereka tidak mengetahui sesuatu apa pun tentang ilmu-Nya melainkan apa yang Dia kehendaki. Kursi-Nya meliputi langit dan bumi. Dan Dia tidak merasa berat memelihara keduanya, dan Dia Mahatinggi, Mahabesar."
+      }
+    },
+    {
+      "id": 5,
+      "order": 5,
+      "title": "Al-Baqara (256-257)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "لَآ إِكۡرَاهَ فِي ٱلدِّينِۖ قَد تَّبَيَّنَ ٱلرُّشۡدُ مِنَ ٱلۡغَيِّۚ فَمَن يَكۡفُرۡ بِٱلطَّٰغُوتِ وَيُؤۡمِنۢ بِٱللَّهِ فَقَدِ ٱسۡتَمۡسَكَ بِٱلۡعُرۡوَةِ ٱلۡوُثۡقَىٰ لَا ٱنفِصَامَ لَهَاۗ وَٱللَّهُ سَمِيعٌ عَلِيمٌ٢٥٦ ٱللَّهُ وَلِيُّ ٱلَّذِينَ ءَامَنُواْ يُخۡرِجُهُم مِّنَ ٱلظُّلُمَٰتِ إِلَى ٱلنُّورِۖ وَٱلَّذِينَ كَفَرُوٓاْ أَوۡلِيَآؤُهُمُ ٱلطَّٰغُوتُ يُخۡرِجُونَهُم مِّنَ ٱلنُّورِ إِلَى ٱلظُّلُمَٰتِۗ أُوْلَٰٓئِكَ أَصۡحَٰبُ ٱلنَّارِۖ هُمۡ فِيهَا خَٰلِدُونَ٢٥٧",
+      "translation": {
+        "ms": "(256) Tiada paksaan dalam agama (Islam), kerana sesungguhnya telah nyata kebenaran (Islam) dari kesesatan (kufur). Oleh itu, sesiapa yang tidak percayakan Taghut (syaitan, berhala dan apa sahaja yang menyesatkan), dan ia pula beriman kepada Allah, maka sesungguhnya ia telah berpegang kepada simpulan (tali agama) yang teguh, yang tidak akan putus. Dan (ingatlah), Allah Maha Mendengar lagi Maha Mengetahui. (257) Allah Pelindung (Yang Mengawal dan Menolong) orang-orang yang beriman. Dia mengeluarkan mereka dari kegelapan kufur kepada cahaya (iman). Dan orang-orang kafir penolong mereka adalah Taghut yang mengeluarkan mereka daripada cahaya (iman) kepada kegelapan kufur. Mereka itulah ahli neraka, mereka kekal di dalamnya.",
+        "en": "(256) There shall be no compulsion in [acceptance of] the religion. The right course has become distinct from the wrong. So whoever disbelieves in ṭāghūt and believes in Allah has grasped the most trustworthy handhold with no break in it. And Allah is Hearing and Knowing. (257) Allah is the Ally of those who believe. He brings them out from darknesses into the light. And those who disbelieve - their allies are ṭāghūt. They take them out of the light into darknesses. Those are the companions of the Fire; they will abide eternally therein.",
+        "id": "(256) Tidak ada paksaan dalam (menganut) agama (Islam), sesungguhnya telah jelas (perbedaan) antara jalan yang benar dengan jalan yang sesat. Barang siapa ingkar kepada Tagut dan beriman kepada Allah, maka sungguh, dia telah berpegang (teguh) pada tali yang sangat kuat yang tidak akan putus. Allah Maha Mendengar, Maha Mengetahui. (257) Allah pelindung orang yang beriman. Dia mengeluarkan mereka dari kegelapan kepada cahaya (iman). Dan orang-orang yang kafir, pelindung-pelindungnya adalah setan, yang mengeluarkan mereka dari cahaya kepada kegelapan. Mereka adalah penghuni neraka. Mereka kekal di dalamnya."
+      }
+    },
+    {
+      "id": 6,
+      "order": 6,
+      "title": "Al-Baqara (284-286)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "لِّلَّهِ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ وَإِن تُبۡدُواْ مَا فِيٓ أَنفُسِكُمۡ أَوۡ تُخۡفُوهُ يُحَاسِبۡكُم بِهِ ٱللَّهُۖ فَيَغۡفِرُ لِمَن يَشَآءُ وَيُعَذِّبُ مَن يَشَآءُۗ وَٱللَّهُ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٌ٢٨٤ ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيۡهِ مِن رَّبِّهِۦ وَٱلۡمُؤۡمِنُونَۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيۡنَ أَحَدٖ مِّن رُّسُلِهِۦۚ وَقَالُواْ سَمِعۡنَا وَأَطَعۡنَاۖ غُفۡرَانَكَ رَبَّنَا وَإِلَيۡكَ ٱلۡمَصِيرُ٢٨٥ لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ لَهَا مَا كَسَبَتۡ وَعَلَيۡهَا مَا ٱكۡتَسَبَتۡۗ رَبَّنَا لَا تُؤَاخِذۡنَآ إِن نَّسِينَآ أَوۡ أَخۡطَأۡنَاۚ رَبَّنَا وَلَا تَحۡمِلۡ عَلَيۡنَآ إِصۡرٗا كَمَا حَمَلۡتَهُۥ عَلَى ٱلَّذِينَ مِن قَبۡلِنَاۚ رَبَّنَا وَلَا تُحَمِّلۡنَا مَا لَا طَاقَةَ لَنَا بِهِۦۖ وَٱعۡفُ عَنَّا وَٱغۡفِرۡ لَنَا وَٱرۡحَمۡنَآۚ أَنتَ مَوۡلَىٰنَا فَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ٢٨٦",
+      "translation": {
+        "ms": "(284) Segala yang ada di langit dan yang ada di bumi adalah kepunyaan Allah. Dan jika kamu melahirkan apa yang ada di dalam hati kamu atau kamu menyembunyikannya, nescaya Allah akan menghitung dan menyatakannya kepada kamu. Kemudian Ia mengampunkan bagi sesiapa yang dikehendaki-Nya dan menyeksa sesiapa yang dikehendaki-Nya (menurut undang-undang peraturan-Nya). Dan (ingatlah), Allah Maha Kuasa atas tiap-tiap sesuatu. (285) Rasulullah telah beriman kepada apa yang diturunkan kepadanya dari Tuhannya, dan juga orang-orang yang beriman; semuanya beriman kepada Allah, dan Malaikat-malaikat-Nya, dan Kitab-kitab-Nya, dan Rasul-rasul-Nya. (Mereka berkata): \"Kami tidak membezakan antara seorang dengan yang lain dari Rasul-rasul-Nya\". Mereka berkata lagi: \"Kami dengar dan kami taat. (Kami pohonkan) keampunan-Mu wahai Tuhan kami, dan kepada-Mu jualah tempat kembali\". (286) Allah tidak memberati seseorang melainkan apa yang terdaya olehnya, dan ia mendapat pahala kebaikan yang diusahakannya juga menanggung dosa kejahatan yang diusahakannya. (Mereka berdoa dengan berkata): \"Wahai Tuhan kami! Janganlah Engkau mengirakan kami salah jika kami lupa atau kami tersalah. Wahai Tuhan kami! Janganlah Engkau bebankan kepada kami bebanan yang berat sebagaimana yang telah Engkau bebankan kepada orang-orang yang terdahulu daripada kami. Wahai Tuhan kami! Janganlah Engkau pikulkan kepada kami apa yang kami tidak terdaya memikulnya. Dan maafkanlah kesalahan kami serta ampunkanlah dosa kami, dan berilah rahmat kepada kami. Engkaulah Penolong kami; oleh itu, tolonglah kami untuk mencapai kemenangan terhadap kaum-kaum yang kafir\".",
+        "en": "(284) To Allah belongs whatever is in the heavens and whatever is in the earth. Whether you show what is within yourselves or conceal it, Allah will bring you to account for it. Then He will forgive whom He wills and punish whom He wills, and Allah is over all things competent. (285) The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers, [saying], \"We make no distinction between any of His messengers.\" And they say, \"We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.\" (286) Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. \"Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.\"",
+        "id": "(284) Milik Allahlah apa yang ada di langit dan apa yang ada di bumi. Jika kamu nyatakan apa yang ada di dalam hatimu atau kamu sembunyikan, niscaya Allah memperhitungankannya (tentang perbuatan itu) bagimu. Dia mengampuni siapa yang Dia kehendaki dan mengazab siapa yang Dia kehendaki. Allah Mahakuasa atas segala sesuatu. (285) Rasul (Muhammad) beriman kepada apa yang diturunkan kepadanya (Alquran) dari Tuhannya, demikian pula orang-orang yang beriman. Semua beriman kepada Allah, malaikat-malaikat-Nya, kitab-kitab-Nya, dan rasul-rasul-Nya. (Mereka berkata), \"Kami tidak membeda-bedakan seorang pun dari rasul-rasul-Nya.\" Dan mereka berkata, \"Kami dengar dan kami taat. Ampunilah kami Ya Tuhan kami, dan kepada-Mu tempat (kami) kembali.\" (286) Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya. Dia mendapat (pahala) dari kebajikan yang dikerjakannya dan dia mendapat (siksa) dari (kejahatan) yang diperbuatnya. (Mereka berdoa), \"Ya Tuhan kami, janganlah Engkau hukum kami jika kami lupa atau kami melakukan kesalahan. Ya Tuhan kami, janganlah Engkau bebani kami dengan beban yang berat sebagaimana Engkau bebankan kepada orang-orang sebelum kami. Ya Tuhan kami, janganlah Engkau pikulkan kepada kami apa yang tidak sanggup kami memikulnya. Maafkanlah kami, ampunilah kami, dan rahmatilah kami. Engkaulah pelindung kami, maka tolonglah kami menghadapi orang-orang kafir.\""
+      }
+    },
+    {
+      "id": 7,
+      "order": 7,
+      "title": "Taa-Haa (1-2)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nطه١ مَآ أَنزَلۡنَا عَلَيۡكَ ٱلۡقُرۡءَانَ لِتَشۡقَىٰٓ٢",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Taa, Haa. (2) Kami tidak menurunkan Al-Qur'an kepadamu (wahai Muhammad) supaya engkau menanggung kesusahan.",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) Ṭā, Hā. (2) We have not sent down to you the Qur’ān that you be distressed",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Ṭāhā. (2) Kami tidak menurunkan Alquran ini kepadamu (Muhammad) agar engkau menjadi susah;"
+      }
+    },
+    {
+      "id": 8,
+      "order": 8,
+      "title": "Taa-Haa (111-112)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "۞وَعَنَتِ ٱلۡوُجُوهُ لِلۡحَيِّ ٱلۡقَيُّومِۖ وَقَدۡ خَابَ مَنۡ حَمَلَ ظُلۡمٗا١١١ وَمَن يَعۡمَلۡ مِنَ ٱلصَّٰلِحَٰتِ وَهُوَ مُؤۡمِنٞ فَلَا يَخَافُ ظُلۡمٗا وَلَا هَضۡمٗا١١٢",
+      "translation": {
+        "ms": "(111) Dan segala muka akan tunduk dengan berupa hina kepada Allah Yang Tetap Hidup, lagi Yang Kekal Mentadbirkan makhluk selama-lamanya; dan sesungguhnya telah rugi dan hampalah orang yang menanggung dosa kezaliman. (112) Dan sesiapa yang mengerjakan sebarang apa dari amal-amal yang salih, sedang ia beriman, maka tidaklah (seharusnya) ia merasa takut dianiayai atau dikurangkan sedikitpun dari pahalanya.",
+        "en": "(111) And [all] faces will be humbled before the Ever-Living, the Self-Sustaining. And he will have failed who carries injustice. (112) But he who does of righteous deeds while he is a believer - he will neither fear injustice nor deprivation.",
+        "id": "(111) Dan semua wajah tertunduk di hadapan (Allah) Yang Maha Hidup dan Yang Berdiri Sendiri. Sungguh rugi orang yang melakukan kezaliman. (112) Dan barang siapa mengerjakan kebajikan sedang dia (dalam keadaan) beriman, maka dia tidak khawatir akan perlakuan zalim (terhadapnya) dan tidak (pula khawatir) akan pengurangan haknya."
+      }
+    },
+    {
+      "id": 9,
+      "order": 9,
+      "title": "At-Tawba (129)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "فَإِن تَوَلَّوۡاْ فَقُلۡ حَسۡبِيَ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَۖ عَلَيۡهِ تَوَكَّلۡتُۖ وَهُوَ رَبُّ ٱلۡعَرۡشِ ٱلۡعَظِيمِ١٢٩",
+      "translation": {
+        "ms": "(129) Kemudian jika mereka berpaling ingkar, maka katakanlah (wahai Muhammad): \"Cukuplah bagiku Allah (yang menolong dan memeliharaku), tiada Tuhan (yang berhak disembah) melainkan Dia; kepada-Nya aku berserah diri dan Dialah yang mempunyai 'Arasy yang besar.\"",
+        "en": "(129) But if they turn away, [O Muḥammad], say, \"Sufficient for me is Allah; there is no deity except Him. On Him I have relied, and He is the Lord of the Great Throne.\"",
+        "id": "(129) Maka jika mereka berpaling (dari keimanan), maka katakanlah (Muhammad), \"Cukuplah Allah bagiku; tidak ada tuhan selain Dia. Hanya kepada-Nya aku bertawakal, dan Dia adalah Tuhan yang memiliki Arasy (singgasana) yang agung.\""
+      }
+    },
+    {
+      "id": 10,
+      "order": 10,
+      "title": "Al-Israa (110-111)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "قُلِ ٱدۡعُواْ ٱللَّهَ أَوِ ٱدۡعُواْ ٱلرَّحۡمَٰنَۖ أَيّٗا مَّا تَدۡعُواْ فَلَهُ ٱلۡأَسۡمَآءُ ٱلۡحُسۡنَىٰۚ وَلَا تَجۡهَرۡ بِصَلَاتِكَ وَلَا تُخَافِتۡ بِهَا وَٱبۡتَغِ بَيۡنَ ذَٰلِكَ سَبِيلٗا١١٠ وَقُلِ ٱلۡحَمۡدُ لِلَّهِ ٱلَّذِي لَمۡ يَتَّخِذۡ وَلَدٗا وَلَمۡ يَكُن لَّهُۥ شَرِيكٞ فِي ٱلۡمُلۡكِ وَلَمۡ يَكُن لَّهُۥ وَلِيّٞ مِّنَ ٱلذُّلِّۖ وَكَبِّرۡهُ تَكۡبِيرَۢا١١١",
+      "translation": {
+        "ms": "(110) Katakanlah (wahai Muhammad): \"Serulah nama 'Allah' atau nama 'Ar-Rahman', yang mana sahaja kamu serukan (dari kedua-dua nama itu adalah baik belaka); kerana Allah mempunyai banyak nama-nama yang baik serta mulia.\" Dan janganlah engkau menyaringkan bacaan doa atau sembahyangmu, juga janganlah engkau perlahankannya, dan gunakanlah sahaja satu cara yang sederhana antara itu. (111) Dan katakanlah: \"Segala puji tertentu bagi Allah, yang tiada mempunyai anak, dan tiada bagi-Nya sekutu dalam urusan kerajaan-Nya, dan tiada bagi-Nya penolong disebabkan sesuatu kelemahan-Nya; dan hendaklah engkau membesarkan serta memuliakan-Nya dengan bersungguh-sungguh.\"",
+        "en": "(110) Say, \"Call upon Allah or call upon the Most Merciful [ar-Raḥmān]. Whichever [name] you call - to Him belong the best names.\" And do not recite [too] loudly in your prayer or [too] quietly but seek between that an [intermediate] way. (111) And say, \"Praise to Allah, who has not taken a son and has had no partner in [His] dominion and has no [need of a] protector out of weakness; and glorify Him with [great] glorification.\"",
+        "id": "(110) Katakanlah (Muhammad), \"Serulah Allah atau serulah Ar-Raḥmān. Dengan nama yang mana saja kamu dapat menyeru, karena Dia mempunyai nama-nama yang terbaik (Asmāul Ḥusnā) dan janganlah engkau mengeraskan suaramu dalam salat dan janganlah (pula) merendahkannya dan usahakan jalan tengah di antara kedua itu.\" (111) Dan katakanlah, \"Segala puji bagi Allah yang tidak mempunyai anak dan tidak (pula) mempunyai sekutu dalam kerajaan-Nya dan Dia tidak memerlukan penolong dari kehinaan dan agungkanlah Dia seagung-agungnya."
+      }
+    },
+    {
+      "id": 11,
+      "order": 11,
+      "title": "Al-Muminoon (115-118)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "أَفَحَسِبۡتُمۡ أَنَّمَا خَلَقۡنَٰكُمۡ عَبَثٗا وَأَنَّكُمۡ إِلَيۡنَا لَا تُرۡجَعُونَ١١٥ فَتَعَٰلَى ٱللَّهُ ٱلۡمَلِكُ ٱلۡحَقُّۖ لَآ إِلَٰهَ إِلَّا هُوَ رَبُّ ٱلۡعَرۡشِ ٱلۡكَرِيمِ١١٦ وَمَن يَدۡعُ مَعَ ٱللَّهِ إِلَٰهًا ءَاخَرَ لَا بُرۡهَٰنَ لَهُۥ بِهِۦ فَإِنَّمَا حِسَابُهُۥ عِندَ رَبِّهِۦٓۚ إِنَّهُۥ لَا يُفۡلِحُ ٱلۡكَٰفِرُونَ١١٧ وَقُل رَّبِّ ٱغۡفِرۡ وَٱرۡحَمۡ وَأَنتَ خَيۡرُ ٱلرَّٰحِمِينَ١١٨",
+      "translation": {
+        "ms": "(115) \"Maka adakah patut kamu menyangka bahawa Kami hanya menciptakan kamu (dari tiada kepada ada) sahaja dengan tiada sebarang hikmah pada ciptaan itu? Dan kamu (menyangka pula) tidak akan dikembalikan kepada Kami?\" (116) Maka (dengan yang demikian) Maha Tinggilah Allah Yang Menguasai seluruh alam, lagi Yang Tetap Benar; tiada Tuhan melainkan Dia, Tuhan yang mempunyai 'Arasy yang mulia. (117) Dan sesiapa yang menyembah Tuhan yang lain bersama-sama Allah, dengan tidak berdasarkan sebarang keterangan mengenainya, maka sesungguhnya hitungannya (dan balasan amalnya yang jahat itu) disediakan di sisi Tuhannya. Sesungguhnya orang-orang yang kafir tidak akan berjaya. (118) Dan berdoalah (wahai Muhammad dengan berkata): \"Wahai Tuhanku, berikanlah ampun dan kurniakan rahmat, dan sememangnya Engkaulah sahaja sebaik-baik Pemberi Rahmat.\"",
+        "en": "(115) Then did you think that We created you uselessly and that to Us you would not be returned?\" (116) So exalted is Allah, the Sovereign, the Truth; there is no deity except Him, Lord of the Noble Throne. (117) And whoever invokes besides Allah another deity for which he has no proof - then his account is only with his Lord. Indeed, the disbelievers will not succeed. (118) And, [O Muḥammad], say, \"My Lord, forgive and have mercy, and You are the best of the merciful.\"",
+        "id": "(115) Maka apakah kamu mengira bahwa Kami menciptakan kamu main-main (tanpa ada maksud) dan bahwa kamu tidak akan dikembalikan kepada Kami? (116) Maka Mahatinggi Allah, Raja yang sebenarnya; tidak ada tuhan (yang berhak disembah) selain Dia, Tuhan (yang memiliki) Arasy yang mulia. (117) Dan barangsiapa menyembah tuhan yang lain selain Allah, padahal tidak ada suatu bukti pun baginya tentang itu, maka perhitungannya hanya pada Tuhannya. Sungguh orang-orang kafir itu tidak akan beruntung. (118) Dan katakanlah (Muhammad), \"Ya Tuhanku, berilah ampunan dan (berilah) rahmat, Engkaulah pemberi rahmat yang terbaik.\""
+      }
+    },
+    {
+      "id": 12,
+      "order": 12,
+      "title": "Ar-Rum (17-26)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "فَسُبۡحَٰنَ ٱللَّهِ حِينَ تُمۡسُونَ وَحِينَ تُصۡبِحُونَ١٧ وَلَهُ ٱلۡحَمۡدُ فِي ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ وَعَشِيّٗا وَحِينَ تُظۡهِرُونَ١٨ يُخۡرِجُ ٱلۡحَيَّ مِنَ ٱلۡمَيِّتِ وَيُخۡرِجُ ٱلۡمَيِّتَ مِنَ ٱلۡحَيِّ وَيُحۡيِ ٱلۡأَرۡضَ بَعۡدَ مَوۡتِهَاۚ وَكَذَٰلِكَ تُخۡرَجُونَ١٩ وَمِنۡ ءَايَٰتِهِۦٓ أَنۡ خَلَقَكُم مِّن تُرَابٖ ثُمَّ إِذَآ أَنتُم بَشَرٞ تَنتَشِرُونَ٢٠ وَمِنۡ ءَايَٰتِهِۦٓ أَنۡ خَلَقَ لَكُم مِّنۡ أَنفُسِكُمۡ أَزۡوَٰجٗا لِّتَسۡكُنُوٓاْ إِلَيۡهَا وَجَعَلَ بَيۡنَكُم مَّوَدَّةٗ وَرَحۡمَةًۚ إِنَّ فِي ذَٰلِكَ لَأٓيَٰتٖ لِّقَوۡمٖ يَتَفَكَّرُونَ٢١ وَمِنۡ ءَايَٰتِهِۦ خَلۡقُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ وَٱخۡتِلَٰفُ أَلۡسِنَتِكُمۡ وَأَلۡوَٰنِكُمۡۚ إِنَّ فِي ذَٰلِكَ لَأٓيَٰتٖ لِّلۡعَٰلِمِينَ٢٢ وَمِنۡ ءَايَٰتِهِۦ مَنَامُكُم بِٱلَّيۡلِ وَٱلنَّهَارِ وَٱبۡتِغَآؤُكُم مِّن فَضۡلِهِۦٓۚ إِنَّ فِي ذَٰلِكَ لَأٓيَٰتٖ لِّقَوۡمٖ يَسۡمَعُونَ٢٣ وَمِنۡ ءَايَٰتِهِۦ يُرِيكُمُ ٱلۡبَرۡقَ خَوۡفٗا وَطَمَعٗا وَيُنَزِّلُ مِنَ ٱلسَّمَآءِ مَآءٗ فَيُحۡيِۦ بِهِ ٱلۡأَرۡضَ بَعۡدَ مَوۡتِهَآۚ إِنَّ فِي ذَٰلِكَ لَأٓيَٰتٖ لِّقَوۡمٖ يَعۡقِلُونَ٢٤ وَمِنۡ ءَايَٰتِهِۦٓ أَن تَقُومَ ٱلسَّمَآءُ وَٱلۡأَرۡضُ بِأَمۡرِهِۦۚ ثُمَّ إِذَا دَعَاكُمۡ دَعۡوَةٗ مِّنَ ٱلۡأَرۡضِ إِذَآ أَنتُمۡ تَخۡرُجُونَ٢٥ وَلَهُۥ مَن فِي ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِۖ كُلّٞ لَّهُۥ قَٰنِتُونَ٢٦",
+      "translation": {
+        "ms": "(17) (Setelah kamu mengetahui yang demikian), maka bertasbihlah kepada Allah semasa kamu berada pada waktu malam dan semasa kamu berada pada waktu subuh. (18) Serta pujilah Allah yang berhak menerima segala puji (dari sekalian makhluk-Nya) di langit dan di bumi, dan juga (bertasbihlah kepada-Nya serta pujilah Dia) pada waktu petang dan semasa kamu berada pada waktu zuhur. (19) Ia mengeluarkan sesuatu yang hidup dari benda yang mati, dan mengeluarkan benda yang mati dari sesuatu yang hidup, serta menghidupkan bumi sesudah matinya; dan sedemikian itulah kamu akan dikeluarkan (hidup semula dari kubur). (20) Dan di antara tanda-tanda yang membuktikan kekuasaan-Nya (menghidupkan kamu semula), bahawa Ia menciptakan kamu dari tanah; setelah sempurna sahaja peringkat-peringkat kejadian kamu, kamu menjadi manusia yang hidup bertebaran di muka bumi. (21) Dan di antara tanda-tanda yang membuktikan kekuasaan-Nya dan rahmat-Nya, bahawa Ia menciptakan untuk kamu (wahai kaum lelaki), isteri-isteri dari jenis kamu sendiri, supaya kamu bersenang hati dan hidup mesra dengannya, dan dijadikan-Nya di antara kamu (suami isteri) perasaan kasih sayang dan belas kasihan. Sesungguhnya yang demikian itu mengandungi keterangan-keterangan (yang menimbulkan kesedaran) bagi orang-orang yang berfikir. (22) Dan di antara tanda-tanda yang membuktikan kekuasaan-Nya dan kebijaksanaan-Nya ialah kejadian langit dan bumi, dan perbezaan bahasa kamu dan warna kulit kamu. Sesungguhnya yang demikian itu mengandungi keterangan-keterangan bagi orang yang berpengetahuan. (23) Dan di antara tanda-tanda yang membuktikan kemurahan-Nya dan kasih sayang-Nya ialah tidurnya kamu pada waktu malam dan pada siang hari, dan usaha kamu mencari rezeki dari limpah kurnia-Nya (pada kedua-dua waktu itu). Sesungguhnya yang demikian itu mengandungi keterangan-keterangan bagi orang-orang yang mahu mendengar (nasihat pengajaran). (24) Dan di antara tanda-tanda yang membuktikan kebesaran-Nya dan kekuasaan-Nya, Ia memperlihatkan kilat kepada kamu, untuk menakutkan (dari panahan petir) dan memberi harapan (dengan turunnya hujan); dan Ia menurunkan hujan dari langit, lalu Ia hidupkan bumi sesudah matinya dengan hujan itu. Sesungguhnya yang demikian mengandungi keterangan-keterangan bagi orang-orang yang menggunakan akal untuk memahaminya. (25) Dan di antara tanda-tanda yang membuktikan keluasan ilmu-Nya dan kekuasaan-Nya, ialah terdirinya langit dan bumi (dalam keadaan yang menakjubkan itu) dengan perintah dan penentuan takdir-Nya; akhirnya apabila Ia menyeru kamu dengan satu seruan (supaya kamu bangkit hidup semula) dari bumi, kamu dengan serta-merta keluar (dari kubur masing-masing). (26) Dan sekalian makhluk yang ada di langit dan di bumi adalah hak kepunyaan-Nya, masing-masing tetap tunduk kepada hukum peraturan-Nya.",
+        "en": "(17) So exalted is Allah when you reach the evening and when you reach the morning. (18) And to Him is [due all] praise throughout the heavens and the earth. And [exalted is He] at night and when you are at noon. (19) He brings the living out of the dead and brings the dead out of the living and brings to life the earth after its lifelessness. And thus will you be brought out. (20) And of His signs is that He created you from dust; then, suddenly you were human beings dispersing [throughout the earth]. (21) And of His signs is that He created for you from yourselves mates that you may find tranquility in them; and He placed between you affection and mercy. Indeed in that are signs for a people who give thought. (22) And of His signs is the creation of the heavens and the earth and the diversity of your languages and your colors. Indeed in that are signs for those of knowledge. (23) And of His signs is your sleep by night and day and your seeking of His bounty. Indeed in that are signs for a people who listen. (24) And of His signs is [that] He shows you the lightning [causing] fear and aspiration, and He sends down rain from the sky by which He brings to life the earth after its lifelessness. Indeed in that are signs for a people who use reason. (25) And of His signs is that the heaven and earth stand [i.e., remain] by His command. Then when He calls you with a [single] call from the earth, immediately you will come forth. (26) And to Him belongs whoever is in the heavens and earth. All are to Him devoutly obedient.",
+        "id": "(17) Maka bertasbihlah kepada Allah pada petang hari dan pada pagi hari (waktu subuh), (18) dan segala puji bagi-Nya di langit, di bumi, pada malam hari dan pada waktu zuhur (tengah hari). (19) Dia mengeluarkan yang hidup dari yang mati dan mengeluarkan yang mati dari yang hidup dan menghidupkan bumi setelah mati (kering). Dan seperti itulah kamu akan dikeluarkan (dari kubur). (20) Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan kamu dari tanah, kemudian tiba-tiba kamu (menjadi) manusia yang berkembang biak. (21) Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan diantaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir. (22) Dan di antara tanda-tanda (kebesaran)-Nya ialah penciptaan langit dan bumi, perbedaan bahasamu dan warna kulitmu. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda bagi orang-orang yang mengetahui. (23) Dan di antara tanda-tanda (kebesaran)-Nya ialah tidurmu pada waktu malam dan siang hari serta usahamu mencari sebagian dari karunia-Nya. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang mendengarkan. (24) Dan di antara tanda-tanda (kebesaran)-Nya, Dia memperlihatkan kilat kepadamu untuk (menimbulkan) ketakutan dan harapan, dan Dia menurunkan air (hujan) dari langit, lalu dengan air itu dihidupkannya bumi setelah mati (kering). Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang mengerti. (25) Dan di antara tanda-tanda (kebesaran)-Nya ialah berdirinya langit dan bumi dengan kehendak-Nya. Kemudian apabila Dia memanggil kamu sekali panggil dari bumi, seketika itu kamu keluar (dari kubur). (26) Dan milik-Nya apa yang di langit dan di bumi. Semuanya hanya kepada-Nya tunduk."
+      }
+    },
+    {
+      "id": 13,
+      "order": 13,
+      "title": "Ghafir (1-3)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nحمٓ١ تَنزِيلُ ٱلۡكِتَٰبِ مِنَ ٱللَّهِ ٱلۡعَزِيزِ ٱلۡعَلِيمِ٢ غَافِرِ ٱلذَّنۢبِ وَقَابِلِ ٱلتَّوۡبِ شَدِيدِ ٱلۡعِقَابِ ذِي ٱلطَّوۡلِۖ لَآ إِلَٰهَ إِلَّا هُوَۖ إِلَيۡهِ ٱلۡمَصِيرُ٣",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Haa, Miim. (2) Turunnya Al-Qur'an ini dari Allah Yang Maha Kuasa, lagi Maha Mengetahui; (3) Yang Mengampunkan dosa, dan Yang Menerima taubat; Yang Berat azab-Nya; Yang Melimpah-limpah kurnia-Nya; tiada Tuhan melainkan Dia; kepada-Nyalah tempat kembali.",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) Ḥā, Meem. (2) The revelation of the Book [i.e., the Qur’ān] is from Allah, the Exalted in Might, the Knowing, (3) The forgiver of sin, acceptor of repentance, severe in punishment, owner of abundance. There is no deity except Him; to Him is the destination.",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Ḥā Mīm. (2) Kitab ini (Alquran) di turunkan dari Allah Yang Mahaperkasa, Maha Mengetahui, (3) yang mengampuni dosa dan menerima tobat dan keras hukuman-Nya; yang memiliki karunia. Tidak ada tuhan selain Dia. Hanya kepada-Nyalah (semua makhluk) kembali."
+      }
+    },
+    {
+      "id": 14,
+      "order": 14,
+      "title": "Al-Hashr (22-24)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "هُوَ ٱللَّهُ ٱلَّذِي لَآ إِلَٰهَ إِلَّا هُوَۖ عَٰلِمُ ٱلۡغَيۡبِ وَٱلشَّهَٰدَةِۖ هُوَ ٱلرَّحۡمَٰنُ ٱلرَّحِيمُ٢٢ هُوَ ٱللَّهُ ٱلَّذِي لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡمَلِكُ ٱلۡقُدُّوسُ ٱلسَّلَٰمُ ٱلۡمُؤۡمِنُ ٱلۡمُهَيۡمِنُ ٱلۡعَزِيزُ ٱلۡجَبَّارُ ٱلۡمُتَكَبِّرُۚ سُبۡحَٰنَ ٱللَّهِ عَمَّا يُشۡرِكُونَ٢٣ هُوَ ٱللَّهُ ٱلۡخَٰلِقُ ٱلۡبَارِئُ ٱلۡمُصَوِّرُۖ لَهُ ٱلۡأَسۡمَآءُ ٱلۡحُسۡنَىٰۚ يُسَبِّحُ لَهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِۖ وَهُوَ ٱلۡعَزِيزُ ٱلۡحَكِيمُ٢٤",
+      "translation": {
+        "ms": "(22) Dialah Allah, yang tidak ada Tuhan melainkan Dia; Yang Mengetahui perkara yang ghaib dan yang nyata; Dialah Yang Maha Pemurah, lagi Maha Mengasihani. (23) Dialah Allah, yang tidak ada Tuhan melainkan Dia; Yang Menguasai (sekalian alam); Yang Maha Suci; Yang Maha Selamat Sejahtera (dari segala kekurangan); Yang Melimpahkan Keamanan; Yang Maha Pengawal serta Pengawas; Yang Maha Kuasa; Yang Maha Kuat (menundukkan segala-galanya); Yang Melengkapi segala Kebesaran-Nya. Maha Suci Allah dari segala yang mereka sekutukan dengan-Nya. (24) Dialah Allah, Yang Menciptakan sekalian makhluk; Yang Mengadakan (dari tiada kepada ada); Yang Membentuk rupa (makhluk-makhluk-Nya menurut yang dikehendaki-Nya); bagi-Nyalah nama-nama yang sebaik-baiknya dan semulia-mulianya; bertasbih kepada-Nya segala yang ada di langit dan di bumi; dan Dialah Yang tidak ada tolok banding-Nya, lagi Maha Bijaksana.",
+        "en": "(22) He is Allah, other than whom there is no deity, Knower of the unseen and the witnessed. He is the Entirely Merciful, the Especially Merciful. (23) He is Allah, other than whom there is no deity, the Sovereign, the Pure, the Perfection, the Grantor of Security, the Overseer, the Exalted in Might, the Compeller, the Superior. Exalted is Allah above whatever they associate with Him. (24) He is Allah, the Creator, the Producer, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Exalted in Might, the Wise.",
+        "id": "(22) Dialah Allah, tidak ada tuhan selain Dia. Mengetahui yang gaib dan yang nyata, Dialah Yang Maha Pengasih, Maha Penyayang. (23) Dialah Allah, tidak ada tuhan selain Dia. Maha Raja Yang Mahasuci, Yang Mahasejahtera, Yang Menjaga Keamanan, Pemelihara Keselamatan, Yang Mahaperkasa, Yang Mahakuasa, Yang Memiliki Segala Keagungan. Mahasuci Allah dari apa yang mereka persekutukan. (24) Dialah Allah Yang Menciptakan, Yang Mengadakan, Yang Membentuk Rupa, Dia memiliki nama-nama yang indah. Apa yang di langit dan di bumi bertasbih kepada-Nya. Dan Dialah Yang Mahaperkasa, Mahabijaksana."
+      }
+    },
+    {
+      "id": 15,
+      "order": 15,
+      "title": "Az-Zalzala (1-8)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nإِذَا زُلۡزِلَتِ ٱلۡأَرۡضُ زِلۡزَالَهَا١ وَأَخۡرَجَتِ ٱلۡأَرۡضُ أَثۡقَالَهَا٢ وَقَالَ ٱلۡإِنسَٰنُ مَا لَهَا٣ يَوۡمَئِذٖ تُحَدِّثُ أَخۡبَارَهَا٤ بِأَنَّ رَبَّكَ أَوۡحَىٰ لَهَا٥ يَوۡمَئِذٖ يَصۡدُرُ ٱلنَّاسُ أَشۡتَاتٗا لِّيُرَوۡاْ أَعۡمَٰلَهُمۡ٦ فَمَن يَعۡمَلۡ مِثۡقَالَ ذَرَّةٍ خَيۡرٗا يَرَهُۥ٧ وَمَن يَعۡمَلۡ مِثۡقَالَ ذَرَّةٖ شَرّٗا يَرَهُۥ٨",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Apabila bumi digegarkan dengan gegaran yang sedahsyat-dahsyatnya, (2) Serta bumi itu mengeluarkan segala isinya, (3) Dan berkatalah manusia (dengan perasaan gerun): \"Apa yang sudah terjadi kepada bumi?\" (4) Pada hari itu bumi pun menceritakan khabar beritanya: (5) Bahawa Tuhanmu telah memerintahnya (berlaku demikian). (6) Pada hari itu manusia akan keluar berselerak (dari kubur masing-masing) untuk diperlihatkan kepada mereka (balasan) amal-amal mereka. (7) Maka sesiapa berbuat kebajikan seberat zarah, nescaya akan dilihatnya (dalam surat amalnya)! (8) Dan sesiapa berbuat kejahatan seberat zarah, nescaya akan dilihatnya (dalam surat amalnya)!",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) When the earth is shaken with its [final] earthquake (2) And the earth discharges its burdens (3) And man says, \"What is [wrong] with it?\" - (4) That Day, it will report its news (5) Because your Lord has inspired [i.e., commanded] it. (6) That Day, the people will depart separated [into categories] to be shown [the result of] their deeds. (7) So whoever does an atom's weight of good will see it, (8) And whoever does an atom's weight of evil will see it.",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Apabila bumi diguncangkan dengan guncangan yang dahsyat, (2) dan bumi telah mengeluarkan beban-beban berat (yang dikandung)nya, (3) dan manusia bertanya, \"Apa yang terjadi pada bumi ini?\" (4) Pada hari itu bumi menyampaikan beritanya, (5) karena sesungguhnya Tuhanmu telah memerintahkan (yang sedemikian itu) padanya. (6) Pada hari itu manusia keluar dari kuburnya dalam keadaan berkelompok-kelompok, untuk diperlihatkan kepada mereka (balasan) semua amal perbuatannya. (7) Maka barangsiapa mengerjakan kebaikan seberat zarah, niscaya dia akan melihat (balasan)nya. (8) Dan barangsiapa mengerjakan kejahatan seberat zarah, niscaya dia akan melihat (balasan)nya."
+      }
+    },
+    {
+      "id": 16,
+      "order": 16,
+      "title": "Al-Kaafiroon (1-6)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ يَٰٓأَيُّهَا ٱلۡكَٰفِرُونَ١ لَآ أَعۡبُدُ مَا تَعۡبُدُونَ٢ وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ٣ وَلَآ أَنَا۠ عَابِدٞ مَّا عَبَدتُّمۡ٤ وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ٥ لَكُمۡ دِينُكُمۡ وَلِيَ دِينِ٦",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Katakanlah (wahai Muhammad): \"Hai orang-orang kafir! (2) Aku tidak akan menyembah apa yang kamu sembah. (3) Dan kamu tidak mahu menyembah (Allah) yang aku sembah. (4) Dan aku tidak akan beribadat secara kamu beribadat. (5) Dan kamu pula tidak mahu beribadat secara aku beribadat. (6) Bagi kamu agama kamu, dan bagiku agamaku.\"",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) Say, \"O disbelievers, (2) I do not worship what you worship. (3) Nor are you worshippers of what I worship. (4) Nor will I be a worshipper of what you worship. (5) Nor will you be worshippers of what I worship. (6) For you is your religion, and for me is my religion.\"",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Katakanlah (Muhammad), \"Wahai orang-orang kafir! (2) aku tidak akan menyembah apa yang kamu sembah, (3) dan kamu bukan penyembah apa yang aku sembah, (4) dan aku tidak pernah menjadi penyembah apa yang kamu sembah, (5) dan kamu tidak pernah (pula) menjadi penyembah apa yang aku sembah. (6) Untukmu agamamu, dan untukku agamaku.\""
+      }
+    },
+    {
+      "id": 17,
+      "order": 17,
+      "title": "An-Nasr (1-3)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nإِذَا جَآءَ نَصۡرُ ٱللَّهِ وَٱلۡفَتۡحُ١ وَرَأَيۡتَ ٱلنَّاسَ يَدۡخُلُونَ فِي دِينِ ٱللَّهِ أَفۡوَاجٗا٢ فَسَبِّحۡ بِحَمۡدِ رَبِّكَ وَٱسۡتَغۡفِرۡهُۚ إِنَّهُۥ كَانَ تَوَّابَۢا٣",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Apabila datang pertolongan Allah dan kemenangan (semasa engkau wahai Muhammad berjaya menguasai negeri Mekah), (2) Dan engkau melihat manusia masuk dalam agama Allah beramai-ramai, (3) Maka ucapkanlah tasbih dengan memuji Tuhanmu dan mintalah ampun kepada-Nya, sesungguhnya Ia sangat-sangat menerima taubat.",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) When the victory of Allah has come and the conquest, (2) And you see the people entering into the religion of Allah in multitudes, (3) Then exalt [Him] with praise of your Lord and ask forgiveness of Him. Indeed, He is ever Accepting of Repentance.",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Apabila telah datang pertolongan Allah dan kemenangan, (2) dan engkau melihat manusia berbondong-bondong masuk agama Allah. (3) maka bertasbihlah dengan memuji Tuhanmu dan mohonlah ampunan kepada-Nya. Sungguh, Dia Maha Penerima tobat."
+      }
+    },
+    {
+      "id": 18,
+      "order": 18,
+      "title": "Al-Ikhlaas (1-4)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ هُوَ ٱللَّهُ أَحَدٌ١ ٱللَّهُ ٱلصَّمَدُ٢ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ٣ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ٤",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Katakanlah (wahai Muhammad): \"(Tuhanku) ialah Allah Yang Maha Esa; (2) \"Allah Yang menjadi tumpuan sekalian makhluk untuk memohon sebarang hajat; (3) \"Ia tiada beranak, dan Ia pula tidak diperanakkan; (4) \"Dan tidak ada sesiapa pun yang setara dengan-Nya\".",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) Say, \"He is Allah, [who is] One, (2) Allah, the Eternal Refuge. (3) He neither begets nor is born, (4) Nor is there to Him any equivalent.\"",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Katakanlah (Muhammad), \"Dialah Allah, Yang Maha Esa. (2) Allah tempat meminta segala sesuatu. (3) (Allah) tidak beranak dan tidak pula diperanakkan. (4) Dan tidak ada sesuatu yang setara dengan Dia.\""
+      }
+    },
+    {
+      "id": 19,
+      "order": 19,
+      "title": "Al-Falaq (1-5)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ١ مِن شَرِّ مَا خَلَقَ٢ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ٣ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ٤ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ٥",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Katakanlah (wahai Muhammad): \"Aku berlindung kepada (Allah) Tuhan yang menciptakan sekalian makhluk, (2) \"Dari bencana makhluk-makhluk yang Ia ciptakan; (3) \"Dan dari bahaya gelap apabila ia masuk; (4) \"Dan dari bencana makhluk-makhluk yang menghembus-hembus pada simpulan-simpulan (dan ikatan-ikatan); (5) \"Dan dari kejahatan orang yang dengki apabila ia melakukan dengkinya\".",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) Say, \"I seek refuge in the Lord of daybreak (2) From the evil of that which He created (3) And from the evil of darkness when it settles (4) And from the evil of the blowers in knots (5) And from the evil of an envier when he envies.\"",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Katakanlah, \"Aku berlindung kepada Tuhan yang menguasai subuh (fajar), (2) dari kejahatan (makhluk yang) Dia ciptakan, (3) dan dari kejahatan malam apabila telah gelap gulita, (4) dan dari kejahatan (perempuan-perempuan) penyihir yang meniup pada buhul-buhul (talinya), (5) dan dari kejahatan orang yang dengki apabila dia dengki.\""
+      }
+    },
+    {
+      "id": 20,
+      "order": 20,
+      "title": "An-Naas (1-6)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ١ مَلِكِ ٱلنَّاسِ٢ إِلَٰهِ ٱلنَّاسِ٣ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ٤ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ٥ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ٦",
+      "translation": {
+        "ms": "Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani. (1) Katakanlah (wahai Muhammad): \"Aku berlindung kepada (Allah) Pemelihara sekalian manusia. (2) \"Yang Menguasai sekalian manusia, (3) \"Tuhan yang berhak disembah oleh sekalian manusia, (4) \"Dari kejahatan pembisik penghasut yang timbul tenggelam, (5) \"Yang melemparkan bisikan dan hasutannya ke dalam hati manusia, (6) \"(Iaitu pembisik dan penghasut) dari kalangan jin dan manusia\".",
+        "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. (1) Say, \"I seek refuge in the Lord of mankind, (2) The Sovereign of mankind, (3) The God of mankind, (4) From the evil of the retreating whisperer - (5) Who whispers [evil] into the breasts of mankind - (6) From among the jinn and mankind\".",
+        "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. (1) Katakanlah, \"Aku berlindung kepada Tuhannya manusia, (2) Raja manusia, (3) sembahan manusia, (4) dari kejahatan (bisikan) setan yang bersembunyi, (5) yang membisikkan (kejahatan) ke dalam dada manusia, (6) dari (golongan) jin dan manusia.\""
+      }
+    },
+    {
+      "id": 21,
+      "order": 21,
+      "title": {
+        "ms": "Doa Pujian kepada Allah SWT",
+        "en": "Praise of Allah",
+        "id": "Doa Pujian kepada Allah SWT"
+      },
+      "repeat": 3,
+      "time": "morning",
+      "arabic": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لَا شَرِيكَ لَهُ لَا إِلَهَ إِلَّا هُوَ وَإِلَيْهِ النُّشُورُ",
+      "translation": {
+        "ms": "Sesungguhnya kami terjaga di pagi hari dengan (kesedaran bahawa) Kerajaan (bumi dan segala isinya) ini seluruhnya adalah milik Allah. Dan segala puji bagi Allah, tiada sekutu bagi-Nya, tiada Tuhan selain Dia dan kepada-Nya kami akan dibangkitkan.",
+        "en": "We have entered the morning, and the whole dominion (of the earth and all that is in it) belongs to Allah. All praise is for Allah; He has no partner, there is no god but Him, and to Him is the resurrection.",
+        "id": "Kami memasuki waktu pagi dengan (kesadaran bahwa) seluruh kerajaan (bumi dan segala isinya) adalah milik Allah. Segala puji bagi Allah, tiada sekutu bagi-Nya, tiada Tuhan selain Dia, dan kepada-Nya kami akan dibangkitkan."
+      }
+    },
+    {
+      "id": 22,
+      "order": 21,
+      "title": {
+        "ms": "Doa Pujian kepada Allah SWT",
+        "en": "Praise of Allah",
+        "id": "Doa Pujian kepada Allah SWT"
+      },
+      "repeat": 3,
+      "time": "evening",
+      "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لَا شَرِيكَ لَهُ لَا إِلَهَ إِلَّا هُوَ وَإِلَيْهِ الْمَصِيرُ",
+      "translation": {
+        "ms": "Sesungguhnya kami terjaga di petang hari dengan (kesedaran bahawa) Kerajaan (bumi dan segala isinya) ini seluruhnya adalah milik Allah. Dan segala puji bagi Allah, tiada sekutu bagi-Nya, tiada Tuhan selain Dia dan kepada-Nya kami akan kembali.",
+        "en": "We have entered the evening, and the whole dominion (of the earth and all that is in it) belongs to Allah. All praise is for Allah; He has no partner, there is no god but Him, and to Him is the final return.",
+        "id": "Kami memasuki waktu petang dengan (kesadaran bahwa) seluruh kerajaan (bumi dan segala isinya) adalah milik Allah. Segala puji bagi Allah, tiada sekutu bagi-Nya, tiada Tuhan selain Dia, dan kepada-Nya kami akan kembali."
+      }
+    },
+    {
+      "id": 23,
+      "order": 22,
+      "title": {
+        "ms": "Doa Teguh Pendirian dalam Islam",
+        "en": "Steadfastness in Islam",
+        "id": "Doa Teguh dalam Islam"
+      },
+      "repeat": 1,
+      "time": "morning",
+      "arabic": "أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ وَكَلِمَةِ الْإِخْلَاصِ وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      "translation": {
+        "ms": "Kami terjaga di pagi hari dalam fitrah Islam, dan kalimah ikhlas dan dalam agama nabi kami, Muhammad SAW, dan dalam millah (ajaran) bapa kami Ibrahim yang hanif (lurus) sedang dia bukan orang musyrik.",
+        "en": "We have entered the morning upon the natural way of Islam, the word of sincere faith, the religion of our Prophet Muhammad ﷺ, and the way of our father Ibrahim, who was upright and was not one of those who associate partners with Allah.",
+        "id": "Kami memasuki waktu pagi di atas fitrah Islam, kalimat ikhlas, agama nabi kami Muhammad ﷺ, dan millah (ajaran) bapak kami Ibrahim yang hanif (lurus), dan dia bukanlah termasuk orang-orang musyrik."
+      }
+    },
+    {
+      "id": 24,
+      "order": 22,
+      "title": {
+        "ms": "Doa Teguh Pendirian dalam Islam",
+        "en": "Steadfastness in Islam",
+        "id": "Doa Teguh dalam Islam"
+      },
+      "repeat": 1,
+      "time": "evening",
+      "arabic": "أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ وَكَلِمَةِ الْإِخْلَاصِ وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      "translation": {
+        "ms": "Kami terjaga di petang hari dalam fitrah Islam, dan kalimah ikhlas dan dalam agama nabi kami, Muhammad SAW, dan dalam millah (ajaran) bapa kami Ibrahim yang hanif (lurus) sedang dia bukan orang musyrik.",
+        "en": "We have entered the evening upon the natural way of Islam, the word of sincere faith, the religion of our Prophet Muhammad ﷺ, and the way of our father Ibrahim, who was upright and was not one of those who associate partners with Allah.",
+        "id": "Kami memasuki waktu petang di atas fitrah Islam, kalimat ikhlas, agama nabi kami Muhammad ﷺ, dan millah (ajaran) bapak kami Ibrahim yang hanif (lurus), dan dia bukanlah termasuk orang-orang musyrik."
+      }
+    },
+    {
+      "id": 25,
+      "order": 23,
+      "title": {
+        "ms": "Doa Mensyukuri Nikmat",
+        "en": "Gratitude for Blessings",
+        "id": "Doa Mensyukuri Nikmat"
+      },
+      "repeat": 3,
+      "time": "morning",
+      "arabic": "اللَّهُمَّ إِنِّي أَصْبَحْتُ مِنْكَ فِي نِعْمَةٍ وَعَافِيَةٍ وَسِتْرٍ فَأَتِمَّ عَلَيَّ نِعْمَتَكَ وَعَافِيَتَكَ وَسِتْرَكَ فِي الدُّنْيَا وَالْآخِرَةِ",
+      "translation": {
+        "ms": "Ya Allah, aku terjaga pada pagi hari dalam nikmat-Mu, afiat (keselamatan dari mara bencana), dan terjaganya rahsia-rahsia (dosa-dosa)ku, maka sempurnakanlah nikmat-Mu, afiat-Mu dan penjagaan-Mu itu ke atasku, di dunia dan akhirat.",
+        "en": "O Allah, I have entered the morning in blessing, well-being and concealment (of my faults) from You, so complete Your blessing, Your well-being and Your concealment upon me in this world and the Hereafter.",
+        "id": "Ya Allah, aku memasuki waktu pagi dalam nikmat, afiat (keselamatan) dan tertutupnya aib-aibku dari-Mu, maka sempurnakanlah nikmat-Mu, afiat-Mu dan penjagaan-Mu atasku di dunia dan akhirat."
+      }
+    },
+    {
+      "id": 26,
+      "order": 23,
+      "title": {
+        "ms": "Doa Mensyukuri Nikmat",
+        "en": "Gratitude for Blessings",
+        "id": "Doa Mensyukuri Nikmat"
+      },
+      "repeat": 3,
+      "time": "evening",
+      "arabic": "اللَّهُمَّ إِنِّي أَمْسَيْتُ مِنْكَ فِي نِعْمَةٍ وَعَافِيَةٍ وَسِتْرٍ فَأَتِمَّ عَلَيَّ نِعْمَتَكَ وَعَافِيَتَكَ وَسِتْرَكَ فِي الدُّنْيَا وَالْآخِرَةِ",
+      "translation": {
+        "ms": "Ya Allah, aku terjaga pada petang hari dalam nikmat-Mu, afiat (keselamatan dari mara bencana), dan terjaganya rahsia-rahsia (dosa-dosa)ku, maka sempurnakanlah nikmat-Mu, afiat-Mu dan penjagaan-Mu itu ke atasku, di dunia dan akhirat.",
+        "en": "O Allah, I have entered the evening in blessing, well-being and concealment (of my faults) from You, so complete Your blessing, Your well-being and Your concealment upon me in this world and the Hereafter.",
+        "id": "Ya Allah, aku memasuki waktu petang dalam nikmat, afiat (keselamatan) dan tertutupnya aib-aibku dari-Mu, maka sempurnakanlah nikmat-Mu, afiat-Mu dan penjagaan-Mu atasku di dunia dan akhirat."
+      }
+    },
+    {
+      "id": 27,
+      "order": 24,
+      "title": {
+        "ms": "Pengakuan Segala Nikmat dari Allah",
+        "en": "All Blessings Are from Allah",
+        "id": "Pengakuan Segala Nikmat dari Allah"
+      },
+      "repeat": 1,
+      "time": "morning",
+      "arabic": "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+      "translation": {
+        "ms": "Ya Allah, tidaklah aku pada waktu pagi dengan nikmat apa yang aku peroleh dan diperoleh seseorang di antara makhluk-Mu adalah dari-Mu, yang Esa dan tidak bersekutu, maka bagi-Mu segala puji dan syukur.",
+        "en": "O Allah, whatever blessing has come to me or to any of Your creation this morning is from You alone; You have no partner. To You belongs all praise and to You all thanks.",
+        "id": "Ya Allah, nikmat apa pun yang aku atau salah seorang dari makhluk-Mu peroleh pada pagi ini adalah dari-Mu semata, tiada sekutu bagi-Mu. Maka bagi-Mu segala puji dan bagi-Mu segala syukur."
+      }
+    },
+    {
+      "id": 28,
+      "order": 24,
+      "title": {
+        "ms": "Pengakuan Segala Nikmat dari Allah",
+        "en": "All Blessings Are from Allah",
+        "id": "Pengakuan Segala Nikmat dari Allah"
+      },
+      "repeat": 1,
+      "time": "evening",
+      "arabic": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+      "translation": {
+        "ms": "Ya Allah, tidaklah aku pada waktu petang dengan nikmat apa yang aku peroleh dan diperoleh seseorang di antara makhluk-Mu adalah dari-Mu, yang Esa dan tidak bersekutu, maka bagi-Mu segala puji dan syukur.",
+        "en": "O Allah, whatever blessing has come to me or to any of Your creation this evening is from You alone; You have no partner. To You belongs all praise and to You all thanks.",
+        "id": "Ya Allah, nikmat apa pun yang aku atau salah seorang dari makhluk-Mu peroleh pada petang ini adalah dari-Mu semata, tiada sekutu bagi-Mu. Maka bagi-Mu segala puji dan bagi-Mu segala syukur."
+      }
+    },
+    {
+      "id": 29,
+      "order": 25,
+      "title": {
+        "ms": "Pujian bagi Allah",
+        "en": "Praise Be to Allah",
+        "id": "Pujian bagi Allah"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "يَا رَبِّي لَكَ الْحَمْدُ كَمَا يَنْبَغِي لِجَلَالِ وَجْهِكَ وَعَظِيمِ سُلْطَانِكَ",
+      "translation": {
+        "ms": "Ya Allah, bagi-Mu segala puji seagung kemuliaan wajah-Mu dan kebesaran kekuasaan-Mu.",
+        "en": "O my Lord, to You belongs all praise, as befits the majesty of Your Face and the greatness of Your authority.",
+        "id": "Wahai Tuhanku, bagi-Mu segala puji sebagaimana layaknya bagi keagungan wajah-Mu dan kebesaran kekuasaan-Mu."
+      }
+    },
+    {
+      "id": 30,
+      "order": 26,
+      "title": {
+        "ms": "Ikrar",
+        "en": "Declaration of Faith",
+        "id": "Ikrar"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا وَرَسُولًا",
+      "translation": {
+        "ms": "Aku telah redha dengan Allah sebagai Tuhanku, dan dengan Islam sebagai agamaku dan dengan Muhammad sebagai nabi dan rasulku.",
+        "en": "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad as my Prophet and Messenger.",
+        "id": "Aku rida Allah sebagai Tuhanku, Islam sebagai agamaku, dan Muhammad sebagai nabi dan rasulku."
+      }
+    },
+    {
+      "id": 31,
+      "order": 27,
+      "title": {
+        "ms": "Bertasbih kepada Allah",
+        "en": "Glorifying Allah",
+        "id": "Bertasbih kepada Allah"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ",
+      "translation": {
+        "ms": "Maha Suci Allah dan segala puji bagi-Nya sebanyak bilangan kejadian-Nya dan keredhaan-Nya, dan seberat timbangan 'Arasy-Nya dan sebanyak dakwat (yang terpakai untuk menuliskan) kalimah-Nya.",
+        "en": "Glory be to Allah and praise be to Him, as many times as the number of His creation, as much as pleases Him, as heavy as the weight of His Throne, and as much as the ink of His words.",
+        "id": "Mahasuci Allah dan segala puji bagi-Nya, sebanyak bilangan makhluk-Nya, sebanyak keridaan-Nya, seberat timbangan 'Arsy-Nya, dan sebanyak tinta (untuk menuliskan) kalimat-kalimat-Nya."
+      }
+    },
+    {
+      "id": 32,
+      "order": 28,
+      "title": {
+        "ms": "Meninggikan Asma' Allah",
+        "en": "Exalting the Name of Allah",
+        "id": "Meninggikan Asma Allah"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+      "translation": {
+        "ms": "Dengan nama Allah, yang dengan nama-Nya akan terhalanglah segala sesuatu di bumi dan di langit untuk menimpakan bencana, dan Ia Maha Mendengar dan Mengetahui.",
+        "en": "In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing.",
+        "id": "Dengan nama Allah, yang bersama nama-Nya tidak ada sesuatu pun di bumi dan di langit yang dapat mendatangkan bahaya, dan Dia Maha Mendengar lagi Maha Mengetahui."
+      }
+    },
+    {
+      "id": 33,
+      "order": 29,
+      "title": {
+        "ms": "Doa Terhindar dari Syirik",
+        "en": "Protection from Shirk",
+        "id": "Doa Terhindar dari Syirik"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "اللَّهُمَّ إِنَّا نَعُوذُ بِكَ مِنْ أَنْ نُشْرِكَ بِكَ شَيْئًا نَعْلَمُهُ وَنَسْتَغْفِرُكَ لِمَا لَا نَعْلَمُهُ",
+      "translation": {
+        "ms": "Ya Allah, kami berlindung pada-Mu dari menyekutukan-Mu dengan sesuatu yang kami ketahui, dan kami memohon ampun dari (menyekutukan-Mu) dengan sesuatu yang tidak kami ketahui.",
+        "en": "O Allah, we seek refuge in You from knowingly associating anything with You, and we ask Your forgiveness for what we do unknowingly.",
+        "id": "Ya Allah, kami berlindung kepada-Mu dari menyekutukan-Mu dengan sesuatu yang kami ketahui, dan kami memohon ampun kepada-Mu atas apa yang tidak kami ketahui."
+      }
+    },
+    {
+      "id": 34,
+      "order": 30,
+      "title": {
+        "ms": "Berlindung dari Kejahatan Makhluk",
+        "en": "Refuge from the Harm of Creation",
+        "id": "Berlindung dari Kejahatan Makhluk"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      "translation": {
+        "ms": "Aku berlindung pada kalimat Allah yang sempurna, dari kejahatan apa-apa yang diciptakan.",
+        "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+        "id": "Aku berlindung dengan kalimat-kalimat Allah yang sempurna dari kejahatan makhluk yang Dia ciptakan."
+      }
+    },
+    {
+      "id": 35,
+      "order": 31,
+      "title": {
+        "ms": "Doa Terhindar dari Belenggu Hutang",
+        "en": "Relief from the Burden of Debt",
+        "id": "Doa Terhindar dari Belenggu Utang"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
+      "translation": {
+        "ms": "Ya Allah, aku berlindung pada-Mu dari rasa sedih dan gelisah, dan aku berlindung pada-Mu dari sikap pengecut dan bakhil, dan aku berlindung pada-Mu dari cengkaman hutang dan penindasan orang.",
+        "en": "O Allah, I seek refuge in You from worry and grief, I seek refuge in You from helplessness and laziness, I seek refuge in You from cowardice and miserliness, and I seek refuge in You from being overwhelmed by debt and oppressed by people.",
+        "id": "Ya Allah, aku berlindung kepada-Mu dari kegelisahan dan kesedihan, aku berlindung kepada-Mu dari kelemahan dan kemalasan, aku berlindung kepada-Mu dari sifat pengecut dan kikir, dan aku berlindung kepada-Mu dari lilitan utang dan penindasan orang."
+      }
+    },
+    {
+      "id": 36,
+      "order": 32,
+      "title": {
+        "ms": "Doa Dilimpahkan Kesihatan",
+        "en": "Supplication for Good Health",
+        "id": "Doa Memohon Kesehatan"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي",
+      "translation": {
+        "ms": "Ya Allah, sihatkanlah badanku, Ya Allah, sihatkanlah pendengaranku, Ya Allah, sihatkanlah penglihatanku.",
+        "en": "O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight.",
+        "id": "Ya Allah, sehatkanlah badanku. Ya Allah, sehatkanlah pendengaranku. Ya Allah, sehatkanlah penglihatanku."
+      }
+    },
+    {
+      "id": 37,
+      "order": 33,
+      "title": {
+        "ms": "Doa Terhindar dari Kemiskinan",
+        "en": "Protection from Poverty",
+        "id": "Doa Terhindar dari Kemiskinan"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ",
+      "translation": {
+        "ms": "Ya Allah, sesungguhnya aku berlindung pada-Mu dari kekafiran dan kefakiran; Ya Allah, aku berlindung kepada-Mu dari azab kubur; tidak ada Tuhan selain Engkau.",
+        "en": "O Allah, I seek refuge in You from disbelief and poverty. O Allah, I seek refuge in You from the punishment of the grave. There is no god but You.",
+        "id": "Ya Allah, sesungguhnya aku berlindung kepada-Mu dari kekufuran dan kefakiran. Ya Allah, aku berlindung kepada-Mu dari azab kubur. Tidak ada Tuhan selain Engkau."
+      }
+    },
+    {
+      "id": 38,
+      "order": 34,
+      "title": {
+        "ms": "Doa Memohon Keampunan",
+        "en": "Seeking Forgiveness",
+        "id": "Doa Memohon Ampunan"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "translation": {
+        "ms": "Ya Allah, Engkau adalah Tuhanku, tidak ada Tuhan selain Engkau; Engkau yang menciptakan dan aku abdi-Mu, dan aku berada dalam perjanjian dengan-Mu, ikrar kepada-Mu (yang akan aku laksanakan dengan) segala kemampuanku; dan aku berlindung pada-Mu dari kejahatan apa-apa yang telah aku lakukan; aku mengakui (dengan sebenar-benarnya) nikmat-Mu kepadaku, dan aku mengakui dosaku, maka ampunilah aku, kerana tidak ada yang boleh mengampuni dosa-dosa kecuali Engkau.",
+        "en": "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep to Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I acknowledge my sins, so forgive me, for none forgives sins but You.",
+        "id": "Ya Allah, Engkau adalah Tuhanku, tidak ada Tuhan selain Engkau. Engkau yang menciptakanku dan aku adalah hamba-Mu. Aku berada di atas perjanjian dan janji-Mu semampuku. Aku berlindung kepada-Mu dari keburukan apa yang telah aku perbuat. Aku mengakui nikmat-Mu kepadaku dan aku mengakui dosaku, maka ampunilah aku, karena tidak ada yang dapat mengampuni dosa-dosa kecuali Engkau."
+      }
+    },
+    {
+      "id": 39,
+      "order": 35,
+      "title": {
+        "ms": "Istighfar - Mohon Keampunan",
+        "en": "Istighfar",
+        "id": "Istighfar - Memohon Ampunan"
+      },
+      "repeat": 3,
+      "time": "both",
+      "arabic": "أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+      "translation": {
+        "ms": "Aku memohon ampun kepada Allah yang tidak ada Tuhan selain Dia, yang hidup dan selalu jaga; dan aku bertaubat pada-Mu.",
+        "en": "I seek the forgiveness of Allah, besides whom there is no god, the Ever-Living, the Self-Sustaining, and I turn to Him in repentance.",
+        "id": "Aku memohon ampun kepada Allah yang tidak ada Tuhan selain Dia, Yang Mahahidup lagi terus-menerus mengurus (makhluk-Nya), dan aku bertobat kepada-Nya."
+      }
+    },
+    {
+      "id": 40,
+      "order": 36,
+      "title": {
+        "ms": "Selawat atas Nabi Muhammad SAW",
+        "en": "Blessings upon the Prophet ﷺ",
+        "id": "Selawat atas Nabi Muhammad ﷺ"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+      "translation": {
+        "ms": "Ya Allah, limpahkan selawat (berkat dan rahmat) dan salam atas junjungan kami, Muhammad, dan di atas keluarga junjungan kami, Muhammad, seperti Engkau limpahkan selawat (berkat dan rahmat) atas junjungan kami, Ibrahim, dan keluarga junjungan kami, Ibrahim; dan berkatilah junjungan kami, Muhammad, seperti Engkau berkati junjungan kami, Ibrahim, di alam ini. Sesungguhnya Engkaulah yang Maha Terpuji dan Mulia.",
+        "en": "O Allah, send prayers upon our master Muhammad and upon the family of our master Muhammad, as You sent prayers upon our master Ibrahim and upon the family of our master Ibrahim. And send blessings upon our master Muhammad and upon the family of our master Muhammad, as You sent blessings upon our master Ibrahim and upon the family of our master Ibrahim in all the worlds. Indeed, You are Praiseworthy, Glorious.",
+        "id": "Ya Allah, limpahkanlah selawat kepada junjungan kami Muhammad dan keluarga junjungan kami Muhammad, sebagaimana Engkau telah melimpahkan selawat kepada junjungan kami Ibrahim dan keluarga junjungan kami Ibrahim. Dan limpahkanlah keberkahan kepada junjungan kami Muhammad dan keluarga junjungan kami Muhammad, sebagaimana Engkau telah melimpahkan keberkahan kepada junjungan kami Ibrahim dan keluarga junjungan kami Ibrahim di seluruh alam. Sesungguhnya Engkau Maha Terpuji lagi Maha Mulia."
+      }
+    },
+    {
+      "id": 41,
+      "order": 37,
+      "title": {
+        "ms": "Segala Pujian bagi Allah",
+        "en": "Glorifying and Praising Allah",
+        "id": "Segala Pujian bagi Allah"
+      },
+      "repeat": 100,
+      "time": "both",
+      "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+      "translation": {
+        "ms": "Maha Suci Allah, dan segala puji bagi Allah, dan tidak ada Tuhan selain Allah, dan Allah Maha Besar.",
+        "en": "Glory be to Allah, all praise is for Allah, there is no god but Allah, and Allah is the Greatest.",
+        "id": "Mahasuci Allah, segala puji bagi Allah, tidak ada Tuhan selain Allah, dan Allah Mahabesar."
+      }
+    },
+    {
+      "id": 42,
+      "order": 38,
+      "title": {
+        "ms": "Keesaan Allah",
+        "en": "The Oneness of Allah",
+        "id": "Keesaan Allah"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "translation": {
+        "ms": "Tidak ada Tuhan selain Allah, Yang Maha Esa, tidak ada sekutu bagi-Nya, yang memiliki segala kerajaan/kekuasaan dan segala pujian hanya bagi-Nya, dan Dia berkuasa atas setiap sesuatu. (Riwayat Muslim)",
+        "en": "There is no god but Allah alone, without partner. His is the dominion and His is all praise, and He has power over all things. (Narrated by Muslim)",
+        "id": "Tidak ada Tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya segala kerajaan dan bagi-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu. (HR. Muslim)"
+      }
+    },
+    {
+      "id": 43,
+      "order": 39,
+      "title": {
+        "ms": "Pujian dan Mohon Taubat",
+        "en": "Praise and Repentance",
+        "id": "Pujian dan Memohon Tobat"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+      "translation": {
+        "ms": "Maha Suci Engkau, Ya Allah dan segala pujian bagi-Mu; aku bersaksi bahawa tiada Tuhan selain Allah, aku mohon ampun dan bertaubat pada-Mu.",
+        "en": "Glory be to You, O Allah, and praise be to You. I bear witness that there is no god but You. I seek Your forgiveness and turn to You in repentance.",
+        "id": "Mahasuci Engkau, ya Allah, dan dengan memuji-Mu. Aku bersaksi bahwa tidak ada Tuhan selain Engkau. Aku memohon ampun dan bertobat kepada-Mu."
+      }
+    },
+    {
+      "id": 44,
+      "order": 40,
+      "title": {
+        "ms": "Selawat ke atas Nabi",
+        "en": "Blessings upon the Prophet ﷺ",
+        "id": "Selawat kepada Nabi ﷺ"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَبْدِكَ وَنَبِيِّكَ وَرَسُولِكَ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ تَسْلِيمًا عَدَدَ مَا أَحَاطَ بِهِ عِلْمُكَ وَخَطَّ بِهِ قَلَمُكَ وَأَحْصَاهُ كِتَابُكَ",
+      "translation": {
+        "ms": "Ya Allah, restui dan berkatkanlah junjungan kami Muhammad sebagai hamba, nabi dan rasul-Mu yang ummi. Berkatkan keluarga dan sahabat Baginda. Sejahterakanlah Baginda selama-lamanya. Sejahterakanlah Baginda selama-lamanya sebanyak-banyak bilangan dalam ilmu dan sebanyak-banyak perkara yang ditulis oleh Qalam-Mu dan sebanyak-banyak yang dirangkum oleh kitab-Mu.",
+        "en": "O Allah, send prayers upon our master Muhammad, Your servant, Your Prophet and Your Messenger, the unlettered Prophet, and upon his family and companions, and grant them abundant peace, as many times as all that Your knowledge encompasses, all that Your Pen has written, and all that Your Book records.",
+        "id": "Ya Allah, limpahkanlah selawat kepada junjungan kami Muhammad, hamba-Mu, nabi-Mu dan rasul-Mu, nabi yang ummi, serta kepada keluarga dan sahabatnya, dan limpahkanlah salam yang sempurna, sebanyak apa yang diliputi oleh ilmu-Mu, yang ditulis oleh Qalam-Mu, dan yang dihimpun oleh kitab-Mu."
+      }
+    },
+    {
+      "id": 45,
+      "order": 41,
+      "title": {
+        "ms": "Selawat ke atas Nabi",
+        "en": "Blessings upon the Prophet ﷺ",
+        "id": "Selawat kepada Nabi ﷺ"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "وَارْضَ اللَّهُمَّ عَنْ سَادَاتِنَا أَبِي بَكْرٍ وَعُمَرَ وَعُثْمَانَ وَعَلِيٍّ وَعَنِ الصَّحَابَةِ أَجْمَعِينَ وَعَنِ التَّابِعِينَ وَتَابِعِيهِمْ بِإِحْسَانٍ إِلَى يَوْمِ الدِّينِ، سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ وَسَلَامٌ عَلَى الْمُرْسَلِينَ وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+      "translation": {
+        "ms": "Terimalah dan relakanlah pemimpin terutama kami; Sayyidina Abu Bakar, Omar, Othman, Ali dan para sahabat Baginda semuanya, para tabi'in, dan orang-orang yang mengikut jejak langkah mereka sampai hari pembalasan. Terimalah (kepulangan) mereka dengan sebaik-baiknya. Maha Suci Tuhan(Mu) yang memiliki kebesaran dan kemuliaan dari sifat tercela. Salam sejahtera untuk para Rasul utusan, dan segala puji bagi Allah, Tuhan sekalian alam.",
+        "en": "And be pleased, O Allah, with our masters Abu Bakr, Umar, Uthman and Ali, with all the Companions, and with the Successors and those who follow them in goodness until the Day of Judgement. Glory be to your Lord, the Lord of Might, above what they describe. Peace be upon the Messengers, and all praise is for Allah, Lord of the worlds.",
+        "id": "Dan ridailah, ya Allah, junjungan-junjungan kami Abu Bakar, Umar, Utsman dan Ali, seluruh sahabat, para tabi'in dan orang-orang yang mengikuti mereka dengan baik hingga hari pembalasan. Mahasuci Tuhanmu, Tuhan Yang Mahaperkasa, dari apa yang mereka sifatkan. Salam sejahtera bagi para rasul, dan segala puji bagi Allah, Tuhan semesta alam."
+      }
+    },
+    {
+      "id": 46,
+      "order": 42,
+      "title": {
+        "ms": "Doa Selepas Wirid Ma'thurat",
+        "en": "Closing Supplication of Al-Ma'thurat",
+        "id": "Doa Setelah Wirid Al-Ma'tsurat"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "اللَّهُمَّ إِنَّا نَسْأَلُكَ لِسَانًا رَطْبًا بِذِكْرِكَ وَقَلْبًا مُفْعَمًا بِشُكْرِكَ وَبَدَنًا هَيِّنًا لَيِّنًا بِطَاعَتِكَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ إِيمَانًا كَامِلًا وَنَسْأَلُكَ قَلْبًا خَاشِعًا وَنَسْأَلُكَ عِلْمًا نَافِعًا وَنَسْأَلُكَ يَقِينًا صَادِقًا وَنَسْأَلُكَ دِينًا قَيِّمًا وَنَسْأَلُكَ الْعَافِيَةَ مِنْ كُلِّ بَلِيَّةٍ وَنَسْأَلُكَ تَمَامَ الْغِنَى عَنِ النَّاسِ، وَهَبْ لَنَا حَقِيقَةَ الْإِيمَانِ بِكَ حَتَّى لَا نَخَافَ وَلَا نَرْجُوَ غَيْرَكَ وَلَا نَعْبُدَ شَيْئًا سِوَاكَ، وَاجْعَلْ يَدَكَ مَبْسُوطَةً عَلَيْنَا وَعَلَى أَهْلِينَا وَأَوْلَادِنَا وَمَنْ مَعَنَا بِرَحْمَتِكَ، وَلَا تَكِلْنَا إِلَى أَنْفُسِنَا طَرْفَةَ عَيْنٍ وَلَا أَقَلَّ مِنْ ذَلِكَ يَا نِعْمَ الْمُجِيبُ، وَصَلَّى اللَّهُ عَلَى سَيِّدِنَا مُحَمَّدٍ النَّبِيِّ الْكَرِيمِ وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ",
+      "translation": {
+        "ms": "Ya Allah, kurniakanlah kami lisan (lidah) yang lembut membasahi mengingati dan menyebut (nama-Mu), hati yang penuh segar mensyukuri (nikmat-Mu), serta badan yang ringan menyempurnakan ketaatan kepada (perintah-Mu). Ya Allah, kurniakanlah kami iman yang sempurna, hati yang khusyuk, ilmu yang berguna, keyakinan yang benar-benar mantap, din (cara hidup) yang jitu dan unggul, selamat dari segala mara bahaya dan petaka. Kami mohon kepada-Mu Ya Allah kecukupan yang tidak perlu kami terpaksa meminta kepada orang lain. Berikanlah kami Ya Allah iman yang sebenarnya sehingga kami tidak menyekutukan-Mu. Berikanlah rahmat-Mu kepada kami, keluarga dan anak-anak kami serta sesiapa sahaja yang bersama-sama kami. Jangan (Ya Allah) Engkau biarkan nasib kami ditentukan oleh diri kami sendiri, walaupun hanya dalam sekelip mata atau lebih pendek dari masa itu. Wahai Tuhan yang paling mudah dan cepat memperkenankan permintaan. Selawat (berkat dan rahmat) dan restu Allah untuk junjungan kami Muhammad, nabi yang mulia, kepada keluarga Baginda dan para sahabat Baginda amnya.",
+        "en": "O Allah, we ask You for a tongue moist with Your remembrance, a heart filled with gratitude to You, and a body gentle and ready in obeying You. O Allah, we ask You for complete faith, a humble heart, beneficial knowledge, true certainty, an upright religion, well-being from every affliction, and complete independence from (needing) people. Grant us the reality of faith in You, so that we fear no one and hope in no one but You, and worship nothing besides You. Extend Your hand over us, our families, our children and those with us, by Your mercy, and do not leave us to ourselves for the blink of an eye or less than that, O best of those who answer. And may Allah send prayers upon our master Muhammad, the noble Prophet, and upon his family and all his companions.",
+        "id": "Ya Allah, kami memohon kepada-Mu lisan yang senantiasa basah dengan zikir kepada-Mu, hati yang penuh dengan syukur kepada-Mu, dan badan yang ringan dan lembut dalam menaati-Mu. Ya Allah, kami memohon kepada-Mu iman yang sempurna, hati yang khusyuk, ilmu yang bermanfaat, keyakinan yang benar, agama yang lurus, keselamatan dari segala bencana, dan kecukupan yang sempurna sehingga tidak bergantung kepada manusia. Anugerahkanlah kepada kami hakikat iman kepada-Mu, sehingga kami tidak takut dan tidak berharap kepada selain-Mu, dan tidak menyembah sesuatu pun selain Engkau. Bentangkanlah tangan-Mu (rahmat-Mu) atas kami, keluarga kami, anak-anak kami dan orang-orang yang bersama kami. Janganlah Engkau serahkan kami kepada diri kami sendiri walau sekejap mata atau lebih singkat dari itu, wahai sebaik-baik Yang Mengabulkan doa. Semoga Allah melimpahkan selawat kepada junjungan kami Muhammad, nabi yang mulia, serta kepada keluarga dan seluruh sahabatnya."
+      }
+    },
+    {
+      "id": 47,
+      "order": 43,
+      "title": "Aal-i-Imraan (26-27)",
+      "repeat": 1,
+      "time": "both",
+      "arabic": "قُلِ ٱللَّهُمَّ مَٰلِكَ ٱلۡمُلۡكِ تُؤۡتِي ٱلۡمُلۡكَ مَن تَشَآءُ وَتَنزِعُ ٱلۡمُلۡكَ مِمَّن تَشَآءُ وَتُعِزُّ مَن تَشَآءُ وَتُذِلُّ مَن تَشَآءُۖ بِيَدِكَ ٱلۡخَيۡرُۖ إِنَّكَ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٞ٢٦ تُولِجُ ٱلَّيۡلَ فِي ٱلنَّهَارِ وَتُولِجُ ٱلنَّهَارَ فِي ٱلَّيۡلِۖ وَتُخۡرِجُ ٱلۡحَيَّ مِنَ ٱلۡمَيِّتِ وَتُخۡرِجُ ٱلۡمَيِّتَ مِنَ ٱلۡحَيِّۖ وَتَرۡزُقُ مَن تَشَآءُ بِغَيۡرِ حِسَابٖ٢٧",
+      "translation": {
+        "ms": "(26) Katakanlah (wahai Muhammad): \"Wahai Tuhan yang mempunyai kuasa pemerintahan! Engkaulah yang memberi kuasa pemerintahan kepada sesiapa yang Engkau kehendaki dan Engkaulah yang mencabut kuasa pemerintahan dari sesiapa yang Engkau kehendaki. Engkaulah juga yang memuliakan sesiapa yang Engkau kehendaki, dan Engkaulah yang menghina sesiapa yang Engkau kehendaki. Dalam kekuasaan Engkaulah sahaja adanya segala kebaikan. Sesungguhnya Engkau Maha Kuasa atas tiap-tiap sesuatu. (27) Engkaulah (wahai Tuhan) yang memasukkan waktu malam ke dalam waktu siang, dan Engkaulah yang memasukkan waktu siang ke dalam waktu malam. Engkaulah juga yang mengeluarkan sesuatu yang hidup dari benda yang mati, dan Engkaulah yang mengeluarkan benda yang mati dari sesuatu yang hidup. Engkau jualah yang memberi rezeki kepada sesiapa yang Engkau kehendaki dengan tiada hitungan hisabnya.\"",
+        "en": "(26) Say, \"O Allah, Owner of Sovereignty, You give sovereignty to whom You will and You take sovereignty away from whom You will. You honor whom You will and You humble whom You will. In Your hand is [all] good. Indeed, You are over all things competent. (27) You cause the night to enter the day, and You cause the day to enter the night; and You bring the living out of the dead, and You bring the dead out of the living. And You give provision to whom You will without account [i.e., limit or measure].\"",
+        "id": "(26) Katakanlah (Muhammad), \"Wahai Tuhan pemilik kekuasaan, Engkau berikan kekuasaan kapada siapa pun yang Engkau kehendaki, dan Engkau cabut kekuasaan dari siapa pun yang Engkau kehendaki. Engkau muliakan siapa pun yang Engkau kehendaki dan Engkau hinakan siapa pun yang Engkau kehendaki. Di tangan-Mu lah segala kebajikan. Sungguh, Engkau Mahakuasa atas segala sesuatu. (27) Engkau masukkan malam ke dalam siang dan Engkau masukkan siang ke dalam malam. Dan Engkau keluarkan yang hidup dari yang mati, dan Engkau keluarkan yang mati dari yang hidup. Dan Engkau berikan rezeki kepada siapa yang Engkau kehendaki tanpa perhitungan.\""
+      }
+    },
+    {
+      "id": 48,
+      "order": 44,
+      "title": {
+        "ms": "Doa Rabitah",
+        "en": "Du'a Rabitah (Prayer of Bonding)",
+        "id": "Doa Rabithah"
+      },
+      "repeat": 1,
+      "time": "evening",
+      "arabic": "اللَّهُمَّ إِنَّ هَذَا إِقْبَالُ لَيْلِكَ وَإِدْبَارُ نَهَارِكَ وَأَصْوَاتُ دُعَائِكَ فَاغْفِرْ لِي",
+      "translation": {
+        "ms": "Ya Allah, menjelanglah malam (ciptaan-Mu), beredarlah waktu siang kepada-Mu, inilah keluhan suara yang berdoa kepada-Mu, oleh itu ampunkanlah dosaku.",
+        "en": "O Allah, this is the coming of Your night, the departing of Your day, and the voices of those calling upon You, so forgive me.",
+        "id": "Ya Allah, inilah saat datangnya malam-Mu, berlalunya siang-Mu, dan suara-suara orang yang berdoa kepada-Mu, maka ampunilah aku."
+      }
+    },
+    {
+      "id": 49,
+      "order": 45,
+      "title": {
+        "ms": "Doa Rabitah",
+        "en": "Du'a Rabitah (Prayer of Bonding)",
+        "id": "Doa Rabithah"
+      },
+      "repeat": 1,
+      "time": "both",
+      "arabic": "اللَّهُمَّ إِنَّكَ تَعْلَمُ أَنَّ هَذِهِ الْقُلُوبَ قَدِ اجْتَمَعَتْ عَلَى مَحَبَّتِكَ وَالْتَقَتْ عَلَى طَاعَتِكَ وَتَوَحَّدَتْ عَلَى دَعْوَتِكَ وَتَعَاهَدَتْ عَلَى نُصْرَةِ شَرِيعَتِكَ، فَوَثِّقِ اللَّهُمَّ رَابِطَتَهَا وَأَدِمْ وُدَّهَا وَاهْدِهَا سُبُلَهَا وَامْلَأْهَا بِنُورِكَ الَّذِي لَا يَخْبُو وَاشْرَحْ صُدُورَهَا بِفَيْضِ الْإِيمَانِ بِكَ وَجَمِيلِ التَّوَكُّلِ عَلَيْكَ وَأَحْيِهَا بِمَعْرِفَتِكَ وَأَمِتْهَا عَلَى الشَّهَادَةِ فِي سَبِيلِكَ، إِنَّكَ نِعْمَ الْمَوْلَى وَنِعْمَ النَّصِيرُ، وَصَلِّ اللَّهُمَّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ، آمِينَ، وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+      "translation": {
+        "ms": "Ya Allah, Engkau mengetahui bahawa hati-hati ini (orang yang telah dibayangkan tadi) telah berkumpul kerana mengasihi-Mu, bertemu untuk mematuhi (perintah-Mu), bersatu memikul beban dakwah-Mu, hati-hati ini telah mengikat janji setia untuk mendaulat dan menyokong syariat-Mu, maka eratkanlah Ya Allah akan ikatannya. Kekalkan kemesraan antara hati-hati ini akan jalan-Nya (yang sebenar). Penuhkan (piala) hati ini dengan cahaya Rabbani-Mu yang tidak kunjung malap. Lapangkanlah hati-hati ini dengan limpahan iman/keyakinan dan keindahan tawakkal kepada-Mu. Hidup suburkan hati-hati ini dengan ma'rifat (pengetahuan sebenar) tentang-Mu. (Jika Engkau mentakdirkan mati) maka matikanlah pemilik hati-hati ini sebagai para syuhada dalam perjuangan agama-Mu. Engkaulah sebaik-baik Sandaran dan sebaik-baik Penolong. Ya Allah, restuilah dan sejahterakanlah junjungan kami Muhammad, keluarga dan para sahabat Baginda semuanya. Ya Allah, perkenankanlah doa ini (Amin) dan segala puji bagi Allah Tuhan sekalian alam.",
+        "en": "O Allah, You know that these hearts have gathered in love for You, met in obedience to You, united in calling to You, and pledged to support Your law. So strengthen, O Allah, their bond, make their affection last, guide them to their paths, fill them with Your light that never fades, open their breasts with an abundance of faith in You and beautiful reliance upon You, bring them to life with knowledge of You, and let them die as martyrs in Your path. Indeed, You are the best Protector and the best Helper. And send prayers and peace, O Allah, upon our master Muhammad, his family and his companions. Amin, and all praise is for Allah, Lord of the worlds.",
+        "id": "Ya Allah, Engkau mengetahui bahwa hati-hati ini telah berkumpul karena cinta kepada-Mu, bertemu dalam ketaatan kepada-Mu, bersatu dalam dakwah-Mu, dan berjanji setia untuk membela syariat-Mu. Maka kuatkanlah, ya Allah, ikatannya, kekalkanlah kasih sayangnya, tunjukkanlah jalan-jalannya, penuhilah ia dengan cahaya-Mu yang tidak pernah redup, lapangkanlah dadanya dengan limpahan iman kepada-Mu dan indahnya tawakal kepada-Mu, hidupkanlah ia dengan makrifat kepada-Mu, dan matikanlah ia dalam keadaan syahid di jalan-Mu. Sesungguhnya Engkau sebaik-baik Pelindung dan sebaik-baik Penolong. Limpahkanlah selawat dan salam, ya Allah, kepada junjungan kami Muhammad, keluarga dan sahabatnya. Amin, dan segala puji bagi Allah, Tuhan semesta alam."
+      }
+    }
+  ]
+}

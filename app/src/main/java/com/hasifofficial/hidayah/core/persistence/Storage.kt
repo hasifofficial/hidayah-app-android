@@ -40,6 +40,8 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         appAppearance,
         mathuratArabicFontSize,
         mathuratShowTranslation,
+        mathuratEdition,
+        mathuratTranslationLanguage,
         hisnArabicFontSize,
         hisnShowTranslation,
         hasSplitReadingSettings,
