@@ -367,7 +367,6 @@
     <string name="mathurat_edition_kubra">Al-Mathurat Kubra</string>
     <string name="mathurat_choose_edition">Choose edition</string>
     <string name="mathurat_translation_language">Choose translation</string>
-    <string name="mathurat_progress_completed_format">%1$d%% completed</string>
     <string name="mathurat_banner_accessibility">%1$s session, %2$d%% completed</string>
     <string name="mathurat_about">Al-Ma\'thurat is a collection of dhikr and wird taken from the Prophet Muhammad SAW. The texts from the Quran and the Sunnah of the Prophet SAW. These dhikr and wird were taught by him to his companions, then to the tabi\'in, tabi\' at-tabi\'in, and as-salaf as-salih.\n\nTime to recite al-Mathurat:\nAl-Mathurat can be recited twice daily:\n• In the morning (usually recited after Fajr prayer)\n• In the evening (usually recited after Asr prayer).</string>
     <string name="mathurat_banner_hint">Scrolls back to the top</string>

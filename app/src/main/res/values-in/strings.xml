@@ -367,7 +367,6 @@
     <string name="mathurat_edition_kubra">Al-Ma\'tsurat Kubra</string>
     <string name="mathurat_choose_edition">Pilih versi</string>
     <string name="mathurat_translation_language">Pilih terjemahan</string>
-    <string name="mathurat_progress_completed_format">%1$d%% selesai</string>
     <string name="mathurat_banner_accessibility">Sesi %1$s, %2$d%% selesai</string>
     <string name="mathurat_about">Al-Ma\'tsurat adalah kumpulan zikir dan wirid yang diambil dari Nabi Muhammad SAW. Teksnya berasal dari Al-Qur\'an dan Sunnah Nabi SAW. Zikir dan wirid ini diajarkan oleh beliau kepada para sahabat, kemudian kepada tabi\'in, tabi\'ut tabi\'in, dan as-salafush shalih.\n\nWaktu membaca Al-Ma\'tsurat:\nAl-Ma\'tsurat dapat dibaca dua kali sehari:\n• Pada pagi hari (biasanya dibaca setelah salat Subuh)\n• Pada petang hari (biasanya dibaca setelah salat Asar).</string>
     <string name="mathurat_banner_hint">Gulir kembali ke atas</string>

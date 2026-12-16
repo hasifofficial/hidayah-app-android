@@ -367,7 +367,6 @@
     <string name="mathurat_edition_kubra">Al-Mathurat Kubra</string>
     <string name="mathurat_choose_edition">选择版本</string>
     <string name="mathurat_translation_language">选择译文</string>
-    <string name="mathurat_progress_completed_format">已完成%1$d%%</string>
     <string name="mathurat_banner_accessibility">%1$s时段，已完成%2$d%%</string>
     <string name="mathurat_about">Al-Ma\'thurat是一部赞念与功课的合集，源自先知穆罕默德（愿主福安之）。其内容取自古兰经和先知（愿主福安之）的圣行。这些赞念与功课由先知传授给圣门弟子，再传给再传弟子、三传弟子以及清廉的先贤。\n\n诵读Al-Mathurat的时间：\nAl-Mathurat每天可诵读两次：\n• 早晨（通常在晨礼后诵读）\n• 傍晚（通常在晡礼后诵读）。</string>
     <string name="mathurat_banner_hint">滚动回顶部</string>

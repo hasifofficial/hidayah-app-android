@@ -308,16 +308,6 @@ private fun MathuratHeader(
                 modifier = Modifier.weight(1f),
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MathuratProgressBar(viewModel.progress.toFloat())
-            Text(
-                stringResource(R.string.mathurat_progress_completed_format, viewModel.progressPercent),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-                color = colors.lightGreen,
-            )
-        }
     }
 }
 

@@ -367,7 +367,6 @@
     <string name="mathurat_edition_kubra">Al-Mathurat Kubra</string>
     <string name="mathurat_choose_edition">பதிப்பைத் தேர்ந்தெடு</string>
     <string name="mathurat_translation_language">மொழிபெயர்ப்பைத் தேர்ந்தெடு</string>
-    <string name="mathurat_progress_completed_format">%1$d%% நிறைவு</string>
     <string name="mathurat_banner_accessibility">%1$s அமர்வு, %2$d%% நிறைவு</string>
     <string name="mathurat_about">Al-Ma\'thurat என்பது நபி முஹம்மது (ஸல்) அவர்களிடமிருந்து எடுக்கப்பட்ட திக்ர் மற்றும் விர்த்களின் தொகுப்பாகும். இவை குர்ஆன் மற்றும் நபி (ஸல்) அவர்களின் சுன்னாவிலிருந்து பெறப்பட்டவை. இந்த திக்ர்களையும் விர்த்களையும் நபி (ஸல்) அவர்கள் தம் தோழர்களுக்குக் கற்பித்தார்கள்; பின்னர் அவை தாபியீன்கள், தபஉத் தாபியீன்கள், ஸலஃப் ஸாலிஹீன்கள் வழியாகக் கடத்தப்பட்டன.\n\nAl-Mathurat ஓதும் நேரம்:\nAl-Mathurat-ஐ தினமும் இரு முறை ஓதலாம்:\n• காலையில் (வழக்கமாக சுப்ஹ் தொழுகைக்குப் பின் ஓதப்படும்)\n• மாலையில் (வழக்கமாக அஸர் தொழுகைக்குப் பின் ஓதப்படும்).</string>
     <string name="mathurat_banner_hint">மேலே திரும்பச் செல்லும்</string>
