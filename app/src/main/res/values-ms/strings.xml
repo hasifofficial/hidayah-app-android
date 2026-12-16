@@ -361,8 +361,12 @@
     <string name="mathurat_header_title">Al-Mathurat</string>
     <string name="mathurat_time_morning">Pagi</string>
     <string name="mathurat_time_evening">Petang</string>
-    <string name="mathurat_label_morning">Al-Mathurat Sughra · Zikir pagi</string>
-    <string name="mathurat_label_evening">Al-Mathurat Sughra · Zikir petang</string>
+    <string name="mathurat_label_morning">%1$s · Zikir pagi</string>
+    <string name="mathurat_label_evening">%1$s · Zikir petang</string>
+    <string name="mathurat_edition_sughra">Al-Mathurat Sughra</string>
+    <string name="mathurat_edition_kubra">Al-Mathurat Kubra</string>
+    <string name="mathurat_choose_edition">Pilih versi</string>
+    <string name="mathurat_translation_language">Pilih terjemahan</string>
     <string name="mathurat_progress_completed_format">%1$d%% selesai</string>
     <string name="mathurat_banner_accessibility">Sesi %1$s, %2$d%% selesai</string>
     <string name="mathurat_about">Al-Ma\'thurat ialah himpunan zikir dan wirid yang diambil daripada Nabi Muhammad SAW. Teksnya daripada Al-Quran dan Sunnah Nabi SAW. Zikir dan wirid ini diajarkan oleh baginda kepada para sahabat, kemudian kepada tabi\'in, tabi\' at-tabi\'in dan as-salaf as-soleh.\n\nWaktu membaca al-Mathurat:\nAl-Mathurat boleh dibaca dua kali sehari:\n• Pada waktu pagi (biasanya dibaca selepas solat Subuh)\n• Pada waktu petang (biasanya dibaca selepas solat Asar).</string>

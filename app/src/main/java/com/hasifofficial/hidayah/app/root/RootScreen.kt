@@ -250,7 +250,7 @@ private fun TabContent(tab: AppTab) {
             entry<AppRoute.Search> {
                 SearchScreen(
                     onSelectSurah = openSurah,
-                    onSelectMathurat = { order -> router.openMathurat(order) },
+                    onSelectMathurat = { order -> router.openMathurat(focusOrder = order) },
                     onSelectHisnChapter = { router.push(AppRoute.HisnChapter(it)) },
                     onOpenSettings = openSettings,
                 )
@@ -270,7 +270,9 @@ private fun TabContent(tab: AppTab) {
             }
             entry<AppRoute.Mathurat> {
                 MathuratScreen(
+                    focusEdition = router.mathuratFocusEdition,
                     focusOrder = router.mathuratFocusOrder,
+                    onFocusEditionConsumed = { router.mathuratFocusEdition = null },
                     onFocusConsumed = { router.mathuratFocusOrder = null },
                     onOpenSettings = openSettings,
                     onBack = back,

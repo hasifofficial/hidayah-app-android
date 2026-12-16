@@ -10,11 +10,14 @@ import androidx.lifecycle.ViewModel
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.app.LocalAppContainer
 import com.hasifofficial.hidayah.core.mathurat.AssetMathuratLoader
+import com.hasifofficial.hidayah.core.mathurat.MathuratEdition
 import com.hasifofficial.hidayah.core.mathurat.MathuratEntry
+import com.hasifofficial.hidayah.core.mathurat.MathuratLanguage
 import com.hasifofficial.hidayah.core.mathurat.MathuratLoadError
 import com.hasifofficial.hidayah.core.mathurat.MathuratLoadException
 import com.hasifofficial.hidayah.core.mathurat.MathuratLoading
 import com.hasifofficial.hidayah.core.mathurat.MathuratTime
+import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.shared.ui.components.sharedViewModel
 import java.time.Duration
 import java.time.LocalDateTime
@@ -29,9 +32,15 @@ enum class MathuratCountFeedback { TAP, SUCCESS }
  */
 class MathuratViewModel(
     private val loader: MathuratLoading,
+    private val storage: Storage,
     private val now: () -> LocalDateTime = LocalDateTime::now,
 ) : ViewModel() {
     var time by mutableStateOf(MathuratTime.current(now()))
+        private set
+    var edition by mutableStateOf(MathuratEdition.saved(storage))
+        private set
+    /** The translation shown. */
+    var language by mutableStateOf(MathuratLanguage.saved(storage))
         private set
     var entries by mutableStateOf<List<MathuratEntry>>(emptyList())
         private set
@@ -40,13 +49,21 @@ class MathuratViewModel(
     var loadError by mutableStateOf<MathuratLoadError?>(null)
         private set
 
-    private val loaded = mutableMapOf<MathuratTime, List<MathuratEntry>>()
+    /** One session of one edition: progress is kept apart for each. */
+    private data class Session(val edition: MathuratEdition, val time: MathuratTime)
 
-    /** Counts per session and entry id. In memory only, so switching keeps the morning's progress for the day. */
-    private val counts = mutableStateMapOf<Pair<MathuratTime, Int>, Int>()
+    private val session: Session get() = Session(edition, time)
+
+    private val loaded = mutableMapOf<Pair<Session, MathuratLanguage>, List<MathuratEntry>>()
+
+    /**
+     * Counts per session and entry id. In memory only, so switching from morning to evening, or to
+     * the other edition, keeps the progress for the day.
+     */
+    private val counts = mutableStateMapOf<Pair<Session, Int>, Int>()
 
     /** How far down each session is scrolled, from 0 to 1. */
-    private val readFractions = mutableStateMapOf<MathuratTime, Double>()
+    private val readFractions = mutableStateMapOf<Session, Double>()
 
     /** Milliseconds until the time of day next changes, so the screen can switch on its own while open. */
     val millisUntilTimeChange: Long
@@ -55,6 +72,28 @@ class MathuratViewModel(
             val next = MathuratTime.nextChange(current)
             return maxOf(Duration.between(current, next).toMillis(), 1_000L)
         }
+
+    /** Switches to [edition], keeping each edition's progress apart. */
+    fun selectEdition(edition: MathuratEdition) {
+        if (edition == this.edition) return
+        this.edition = edition
+        edition.save(storage)
+        reloadIfStarted()
+    }
+
+    fun selectLanguage(language: MathuratLanguage) {
+        if (language == this.language) return
+        this.language = language
+        language.save(storage)
+        reloadIfStarted()
+    }
+
+    /** Shows the new edition or language at once when the screen has been opened; otherwise the first [loadIfNeeded] reads it. */
+    private fun reloadIfStarted() {
+        if (!isLoaded && loadError == null) return
+        loadError = null
+        load()
+    }
 
     fun loadIfNeeded() {
         if (isLoaded || loadError != null) return
@@ -74,7 +113,7 @@ class MathuratViewModel(
         load()
     }
 
-    fun count(entry: MathuratEntry): Int = counts[time to entry.id] ?: 0
+    fun count(entry: MathuratEntry): Int = counts[session to entry.id] ?: 0
 
     fun isComplete(entry: MathuratEntry): Boolean = count(entry) >= entry.repeatCount
 
@@ -82,10 +121,10 @@ class MathuratViewModel(
     fun increment(entry: MathuratEntry): MathuratCountFeedback {
         val current = count(entry)
         if (current >= entry.repeatCount) {
-            counts[time to entry.id] = 0
+            counts[session to entry.id] = 0
             return MathuratCountFeedback.TAP
         }
-        counts[time to entry.id] = current + 1
+        counts[session to entry.id] = current + 1
         return if (current + 1 == entry.repeatCount) MathuratCountFeedback.SUCCESS else MathuratCountFeedback.TAP
     }
 
@@ -93,24 +132,25 @@ class MathuratViewModel(
     fun updateReadFraction(fraction: Double) {
         if (!isLoaded) return
         val clamped = fraction.coerceIn(0.0, 1.0)
-        if (readFractions[time] != clamped) readFractions[time] = clamped
+        if (readFractions[session] != clamped) readFractions[session] = clamped
     }
 
     /** How far down the current session is scrolled, from 0 to 1. */
-    val progress: Double get() = readFractions[time] ?: 0.0
+    val progress: Double get() = readFractions[session] ?: 0.0
 
     val progressPercent: Int get() = (progress * 100).roundToInt()
 
     private fun load() {
-        loaded[time]?.let {
+        val key = session to language
+        loaded[key]?.let {
             entries = it
             isLoaded = true
             loadError = null
             return
         }
         try {
-            val result = loader.entries(time)
-            loaded[time] = result
+            val result = loader.entries(time, edition, language)
+            loaded[key] = result
             entries = result
             isLoaded = true
             loadError = null
@@ -126,16 +166,19 @@ class MathuratViewModel(
     }
 
     fun shareText(entry: MathuratEntry): String {
-        val reference = entry.title?.let { "Al-Mathurat · $it" } ?: "Al-Mathurat"
-        return "${entry.arabic}\n${entry.translation} [$reference]\n\nShared from Hidayah App\nhidayahapp://inAppDeeplink/mathurat/${entry.order}"
+        val book = if (edition == MathuratEdition.KUBRA) "Al-Mathurat Kubra" else "Al-Mathurat"
+        val reference = entry.title?.let { "$book · $it" } ?: book
+        // Sughra keeps the link it has always had, so old shares still work.
+        val path = if (edition == MathuratEdition.KUBRA) "kubra/${entry.order}" else "${entry.order}"
+        return "${entry.arabic}\n${entry.translation} [$reference]\n\nShared from Hidayah App\nhidayahapp://inAppDeeplink/mathurat/$path"
     }
 }
 
 /** The app-wide [MathuratViewModel]. */
 @Composable
 fun rememberMathuratViewModel(): MathuratViewModel {
-    val context = LocalAppContainer.current.context
-    return sharedViewModel { MathuratViewModel(AssetMathuratLoader(context)) }
+    val container = LocalAppContainer.current
+    return sharedViewModel { MathuratViewModel(AssetMathuratLoader(container.context), container.storage) }
 }
 
 /** The entry's name: its title, or "Dhikr [number]" for unnamed entries. */

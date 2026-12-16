@@ -65,17 +65,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.mathurat.MathuratEdition
+import com.hasifofficial.hidayah.core.mathurat.MathuratLanguage
 import com.hasifofficial.hidayah.core.models.ReadingBook
 import com.hasifofficial.hidayah.features.mathurat.components.MathuratEntryRow
 import com.hasifofficial.hidayah.shared.services.AppHaptics
 import com.hasifofficial.hidayah.shared.ui.components.AppTopBar
 import com.hasifofficial.hidayah.shared.ui.components.SettingsButton
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
 import com.hasifofficial.hidayah.shared.ui.forms.ReadingSettingsSheet
+import com.hasifofficial.hidayah.shared.ui.forms.SelectionSheet
 import com.hasifofficial.hidayah.shared.ui.forms.rememberReadingPreferences
 import com.hasifofficial.hidayah.shared.ui.loading.ShimmerBar
 import com.hasifofficial.hidayah.shared.ui.modifiers.loadAnimation
 import com.hasifofficial.hidayah.shared.ui.reader.ReaderHeaderCard
+import com.hasifofficial.hidayah.shared.ui.reader.ReaderSelectionButton
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
@@ -88,11 +93,15 @@ private val FocusTopMargin = 72.dp
 /** The reading column's widest size on tablets. */
 private val ReadingMaxWidth = 760.dp
 
-/** The Al-Mathurat reader. [focusOrder] scrolls to that entry, then [onFocusConsumed] clears it. */
+/**
+ * The Al-Mathurat reader. [focusEdition] switches to that edition, then [onFocusEditionConsumed]
+ * clears it; [focusOrder] scrolls to that entry, then [onFocusConsumed] clears it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MathuratScreen(
-    focusOrder: Int?, onFocusConsumed: () -> Unit, onOpenSettings: () -> Unit, onBack: () -> Unit,
+    focusEdition: MathuratEdition?, focusOrder: Int?, onFocusEditionConsumed: () -> Unit, onFocusConsumed: () -> Unit,
+    onOpenSettings: () -> Unit, onBack: () -> Unit,
 ) {
     val viewModel = rememberMathuratViewModel()
     val preferences = rememberReadingPreferences(ReadingBook.MATHURAT)
@@ -104,8 +113,9 @@ fun MathuratScreen(
     val topBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     var showingReadingSettings by rememberSaveable { mutableStateOf(false) }
-    // Each row's top edge in the column, for deep-link scrolling.
-    val rowOffsets = remember { mutableStateMapOf<Int, Int>() }
+    var activePicker by rememberSaveable { mutableStateOf<MathuratPicker?>(null) }
+    // Each row's top edge in the column, for deep-link scrolling, by edition and entry id.
+    val rowOffsets = remember { mutableStateMapOf<Pair<MathuratEdition, Int>, Int>() }
     var headerBottom by remember { mutableIntStateOf(0) }
     val isHeaderHidden by remember { derivedStateOf { headerBottom > 0 && scrollState.value > headerBottom } }
 
@@ -130,16 +140,26 @@ fun MathuratScreen(
         }
     }
 
+    // Switches to the deep link's edition, if it named one, before scrolling to its entry.
+    LaunchedEffect(focusEdition) {
+        val edition = focusEdition ?: return@LaunchedEffect
+        onFocusEditionConsumed()
+        viewModel.selectEdition(edition)
+        viewModel.loadIfNeeded()
+    }
+
     // Scrolls to the deep-linked entry once the session is loaded. An order the session
     // doesn't have leaves the list where it is.
-    LaunchedEffect(focusOrder, viewModel.isLoaded) {
+    LaunchedEffect(focusOrder, focusEdition, viewModel.isLoaded) {
+        if (focusEdition != null) return@LaunchedEffect
         val order = focusOrder ?: return@LaunchedEffect
         if (!viewModel.isLoaded) return@LaunchedEffect
         onFocusConsumed()
+        val edition = viewModel.edition
         val entryId = viewModel.entries.firstOrNull { it.order == order }?.id ?: return@LaunchedEffect
         // Launched outside this effect: clearing the focus restarts it.
         scope.launch {
-            val y = snapshotFlow { rowOffsets[entryId] }.filterNotNull().first()
+            val y = snapshotFlow { rowOffsets[edition to entryId] }.filterNotNull().first()
             topBarBehavior.state.heightOffset = topBarBehavior.state.heightOffsetLimit
             val margin = with(density) { FocusTopMargin.roundToPx() }
             scrollState.animateScrollTo((y - margin).coerceAtLeast(0))
@@ -184,6 +204,8 @@ fun MathuratScreen(
                 ) {
                     MathuratHeader(
                         viewModel = viewModel,
+                        onChooseEdition = { activePicker = MathuratPicker.EDITION },
+                        onChooseLanguage = { activePicker = MathuratPicker.LANGUAGE },
                         modifier = Modifier
                             .onPlaced { headerBottom = (it.positionInParent().y + it.size.height).toInt() }
                             .loadAnimation(offset = 16.dp),
@@ -207,7 +229,7 @@ fun MathuratScreen(
                                     }
                                 },
                                 modifier = Modifier
-                                    .onPlaced { rowOffsets[entry.id] = it.positionInParent().y.toInt() }
+                                    .onPlaced { rowOffsets[viewModel.edition to entry.id] = it.positionInParent().y.toInt() }
                                     .loadAnimation(delayMillis = minOf(index * 20, 300)),
                             )
                         }
@@ -231,19 +253,43 @@ fun MathuratScreen(
         }
     }
 
+    when (activePicker) {
+        MathuratPicker.EDITION -> SelectionSheet(
+            title = stringResource(R.string.mathurat_choose_edition),
+            items = MathuratEdition.entries.map { ItemSelector<Unit>(stringResource(it.titleRes), it.rawValue) },
+            selectedValue = viewModel.edition.rawValue,
+            onSelect = { item -> MathuratEdition.fromRawValue(item.value)?.let(viewModel::selectEdition) },
+            onDismiss = { activePicker = null },
+        )
+        MathuratPicker.LANGUAGE -> SelectionSheet(
+            title = stringResource(R.string.mathurat_translation_language),
+            items = MathuratLanguage.entries.map { ItemSelector<Unit>(it.nativeName, it.code) },
+            selectedValue = viewModel.language.code,
+            onSelect = { item -> MathuratLanguage.fromCode(item.value)?.let(viewModel::selectLanguage) },
+            onDismiss = { activePicker = null },
+        )
+        null -> Unit
+    }
+
     if (showingReadingSettings) {
         ReadingSettingsSheet(onDismiss = { showingReadingSettings = false }, book = ReadingBook.MATHURAT, preferences = preferences)
     }
 }
 
+/** The sheet the header's buttons open. */
+private enum class MathuratPicker { EDITION, LANGUAGE }
+
 @Composable
-private fun MathuratHeader(viewModel: MathuratViewModel, modifier: Modifier = Modifier) {
+private fun MathuratHeader(
+    viewModel: MathuratViewModel, onChooseEdition: () -> Unit, onChooseLanguage: () -> Unit, modifier: Modifier = Modifier,
+) {
     val colors = AppColors.current
     val time = viewModel.time
+    val editionTitle = stringResource(viewModel.edition.titleRes)
     ReaderHeaderCard(
         icon = time.icon,
         illustration = time.illustration,
-        label = stringResource(time.labelRes),
+        label = stringResource(time.labelRes, editionTitle),
         title = stringResource(time.titleRes),
         modifier = modifier,
     ) {
@@ -253,6 +299,15 @@ private fun MathuratHeader(viewModel: MathuratViewModel, modifier: Modifier = Mo
             lineHeight = 19.sp,
             color = colors.textGray,
         )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ReaderSelectionButton(icon = "book.closed", title = editionTitle, onClick = onChooseEdition, modifier = Modifier.weight(1f))
+            ReaderSelectionButton(
+                icon = "globe",
+                title = viewModel.language.nativeName,
+                onClick = onChooseLanguage,
+                modifier = Modifier.weight(1f),
+            )
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             MathuratProgressBar(viewModel.progress.toFloat())
             Text(

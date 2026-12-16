@@ -361,8 +361,12 @@
     <string name="mathurat_header_title">Al-Ma\'tsurat</string>
     <string name="mathurat_time_morning">Pagi</string>
     <string name="mathurat_time_evening">Petang</string>
-    <string name="mathurat_label_morning">Al-Ma\'tsurat Sughra · Zikir pagi</string>
-    <string name="mathurat_label_evening">Al-Ma\'tsurat Sughra · Zikir petang</string>
+    <string name="mathurat_label_morning">%1$s · Zikir pagi</string>
+    <string name="mathurat_label_evening">%1$s · Zikir petang</string>
+    <string name="mathurat_edition_sughra">Al-Ma\'tsurat Sughra</string>
+    <string name="mathurat_edition_kubra">Al-Ma\'tsurat Kubra</string>
+    <string name="mathurat_choose_edition">Pilih versi</string>
+    <string name="mathurat_translation_language">Pilih terjemahan</string>
     <string name="mathurat_progress_completed_format">%1$d%% selesai</string>
     <string name="mathurat_banner_accessibility">Sesi %1$s, %2$d%% selesai</string>
     <string name="mathurat_about">Al-Ma\'tsurat adalah kumpulan zikir dan wirid yang diambil dari Nabi Muhammad SAW. Teksnya berasal dari Al-Qur\'an dan Sunnah Nabi SAW. Zikir dan wirid ini diajarkan oleh beliau kepada para sahabat, kemudian kepada tabi\'in, tabi\'ut tabi\'in, dan as-salafush shalih.\n\nWaktu membaca Al-Ma\'tsurat:\nAl-Ma\'tsurat dapat dibaca dua kali sehari:\n• Pada pagi hari (biasanya dibaca setelah salat Subuh)\n• Pada petang hari (biasanya dibaca setelah salat Asar).</string>

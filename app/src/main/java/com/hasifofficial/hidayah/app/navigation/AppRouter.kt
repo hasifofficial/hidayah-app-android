@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.app.navigation
 
+import com.hasifofficial.hidayah.core.mathurat.MathuratEdition
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -94,6 +95,9 @@ class AppRouter {
     /** The order of the Al-Mathurat entry a deep link or search result asked to show. */
     var mathuratFocusOrder by mutableStateOf<Int?>(null)
 
+    /** The edition a deep link's entry belongs to, switched to before scrolling to it. */
+    var mathuratFocusEdition by mutableStateOf<MathuratEdition?>(null)
+
     var settingsPresented by mutableStateOf(false)
 
     /** Set by a screen that needs the whole display for a while, like the rakaat counter while you pray. */
@@ -157,7 +161,10 @@ class AppRouter {
         val allowedSettings = settingsStack.takeWhile(availability::allows)
         while (settingsStack.size > allowedSettings.size) settingsStack.removeAt(settingsStack.lastIndex)
 
-        if (!availability.isEnabled(AppFeature.MATHURAT)) mathuratFocusOrder = null
+        if (!availability.isEnabled(AppFeature.MATHURAT)) {
+            mathuratFocusOrder = null
+            mathuratFocusEdition = null
+        }
         if (!availability.isVisible(selectedTab)) selectedTab = AppTab.HOME
     }
 
@@ -173,8 +180,10 @@ class AppRouter {
 
     fun openReading(path: List<AppRoute>) = replace(AppTab.READING, path)
 
-    fun openMathurat(focusOrder: Int? = null) {
+    /** Opens Al-Mathurat in the Reading tab, switched to [edition] and scrolled to the entry with [focusOrder] when given. */
+    fun openMathurat(edition: MathuratEdition? = null, focusOrder: Int? = null) {
         openReading(listOf(AppRoute.Mathurat))
+        mathuratFocusEdition = edition
         mathuratFocusOrder = focusOrder
     }
 
