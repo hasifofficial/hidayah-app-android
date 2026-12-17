@@ -26,8 +26,9 @@ free app, with no ads and no subscription.
 - **Prayer Times and Qibla**: times for your location (JAKIM and other
   calculation methods), azan notifications and a Qibla compass, with an AR
   view that lays a prayer mat on your floor facing the Qibla.
-- **Dhikr**: Al-Mathurat for morning and evening, Hisnul Muslim's du'as for
-  every occasion, a Tasbih counter and a Rakaat Counter.
+- **Dhikr**: Al-Mathurat Sughra or Kubra for morning (from Fajr) and evening
+  (from Asr) in English, Malay or Indonesian, Hisnul Muslim's du'as for every
+  occasion, a Tasbih counter and a Rakaat Counter.
 - **Istiqamah Tracker**: a daily checklist of good deeds with streaks and levels.
 - **Qada Fasting** and **Haid & Nifas**: keep track of fasts to make up and of
   cycles.
@@ -118,7 +119,8 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ## Deep links
 
 `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`,
-`mathurat[/<order>]`, `hisn[/<chapter>]`, `prayer`, `qibla` or `qada`, for example:
+`mathurat[/<order>]` (a Sughra reading), `mathurat/kubra/<order>`, `hisn[/<chapter>]`,
+`prayer`, `qibla` or `qada`, for example:
 
 ```sh
 adb shell am start -a android.intent.action.VIEW -d "hidayahapp://inAppDeeplink/quran/18"
