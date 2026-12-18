@@ -24,6 +24,15 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import com.hasifofficial.hidayah.core.featureflags.DeveloperMode
+import com.hasifofficial.hidayah.core.featureflags.DeviceId
+import com.hasifofficial.hidayah.core.networking.ExperimentsPortal
 import androidx.compose.runtime.getValue
 import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
 import com.hasifofficial.hidayah.core.models.AppAppearance
@@ -115,6 +124,31 @@ fun SettingsScreen(
     // Android 13 and later keep a language for each app; earlier versions follow the device.
     val languageStore = remember { if (AppLanguageStore.isAvailable) AppLanguageStore(context) else null }
 
+    // Settings > Developer: always shown in debug builds; ten quick taps on the version show or hide
+    // it in release builds.
+    var developerModeOn by remember { mutableStateOf(DeveloperMode.isOn(container.deviceStorage)) }
+    val showsDeveloperSection = DeveloperMode.isAlwaysOn || developerModeOn
+    var versionTaps by remember { mutableStateOf(0) }
+    var lastVersionTap by remember { mutableStateOf(0L) }
+    val deviceId = remember { DeviceId.get(container.deviceStorage) }
+    val developerModeOnText = stringResource(R.string.setting_developer_mode_on)
+    val developerModeOffText = stringResource(R.string.setting_developer_mode_off)
+    val copiedText = stringResource(R.string.setting_developer_copied)
+    val onVersionTapped: () -> Unit = {
+        if (!DeveloperMode.isAlwaysOn) {
+            val now = System.currentTimeMillis()
+            if (now - lastVersionTap > DeveloperMode.MAX_TAP_GAP_MILLIS) versionTaps = 0
+            lastVersionTap = now
+            versionTaps += 1
+            if (versionTaps >= DeveloperMode.TAPS_TO_TOGGLE) {
+                versionTaps = 0
+                developerModeOn = !developerModeOn
+                DeveloperMode.set(container.deviceStorage, developerModeOn)
+                Toast.makeText(context, if (developerModeOn) developerModeOnText else developerModeOffText, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     Scaffold(
         containerColor = colors.sheetBackground,
         topBar = {
@@ -140,6 +174,11 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(colors.sheetBackground)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onVersionTapped,
+                    )
                     .navigationBarsPadding()
                     .padding(vertical = 16.dp),
             )
@@ -317,6 +356,36 @@ fun SettingsScreen(
                         title = stringResource(R.string.setting_about_term_title),
                         onClick = { openUrl(context, AppLinks.termsUrl) },
                     )
+                }
+
+                if (showsDeveloperSection) {
+                    item { SettingsSectionHeader(stringResource(R.string.setting_developer_section_title)) }
+                    item {
+                        SettingsActionRow(
+                            icon = "iphone",
+                            title = stringResource(R.string.setting_developer_device_id_title),
+                            // The start of the ID, enough to recognise it; tapping copies all of it.
+                            value = deviceId.take(8) + "…",
+                            showsDisclosure = false,
+                            onClick = {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Device ID", deviceId))
+                                // Android 13 and later show their own preview of what was copied.
+                                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                                    Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                    }
+                    item {
+                        SettingsActionRow(
+                            icon = "flag",
+                            title = stringResource(R.string.setting_developer_flags_title),
+                            value = ExperimentsPortal.environmentName,
+                            showsDisclosure = false,
+                            onClick = {},
+                        )
+                    }
                 }
 
             }

@@ -45,6 +45,10 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         hisnArabicFontSize,
         hisnShowTranslation,
         hasSplitReadingSettings,
+        /** In the device-only storage: this phone's ID for the Experiments Portal. */
+        deviceId,
+        /** In the device-only storage: Settings > Developer shown in a release build. */
+        developerMode,
     }
 
     val prefs: SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)

@@ -535,4 +535,11 @@
     <string name="qada_remove_fast_action">移除斋戒</string>
     <string name="qada_days_decrease">减少天数</string>
     <string name="qada_days_increase">增加天数</string>
+    <!-- Settings > Developer (hidden in release builds) -->
+    <string name="setting_developer_section_title">开发者</string>
+    <string name="setting_developer_device_id_title">设备 ID</string>
+    <string name="setting_developer_copied">已复制</string>
+    <string name="setting_developer_flags_title">功能开关</string>
+    <string name="setting_developer_mode_on">开发者模式已开启</string>
+    <string name="setting_developer_mode_off">开发者模式已关闭</string>
 </resources>

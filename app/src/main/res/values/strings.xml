@@ -538,4 +538,11 @@
     <string name="qada_remove_fast_action">Remove fast</string>
     <string name="qada_days_decrease">Fewer days</string>
     <string name="qada_days_increase">More days</string>
+    <!-- Settings > Developer (hidden in release builds) -->
+    <string name="setting_developer_section_title">Developer</string>
+    <string name="setting_developer_device_id_title">Device ID</string>
+    <string name="setting_developer_copied">Copied</string>
+    <string name="setting_developer_flags_title">Feature flags</string>
+    <string name="setting_developer_mode_on">Developer mode is on</string>
+    <string name="setting_developer_mode_off">Developer mode is off</string>
 </resources>

@@ -4,12 +4,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 /**
- * The feature flag file as the backend serves it:
+ * The feature flags as the Experiments Portal serves them:
  *
  * ```
  * {
- *   "schemaVersion": 1,
- *   "updatedAt": "2026-11-28T00:00:00Z",
  *   "flags": [
  *     { "key": "isQuranEnabled", "type": "bool", "value": true },
  *     { "key": "isQadaFastingEnabled", "type": "bool", "value": true,
@@ -19,13 +17,12 @@ import kotlinx.serialization.json.JsonElement
  * }
  * ```
  *
- * `FeatureFlagConfig` checks it and keeps the flags that apply here. Fields the app doesn't know
- * are ignored.
+ * The portal leaves out `platforms` when the app sends its platform, since the values are already
+ * this platform's. `FeatureFlagConfig` checks it and keeps the flags that apply here. Fields the
+ * app doesn't know are ignored.
  */
 @Serializable
 data class FeatureFlagResponse(
-    val schemaVersion: Int,
-    val updatedAt: String? = null,
     val flags: List<Flag>,
 ) {
     @Serializable

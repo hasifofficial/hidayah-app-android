@@ -11,6 +11,7 @@ import com.hasifofficial.hidayah.core.featureflags.FeatureFlags
 import com.hasifofficial.hidayah.core.haid.HaidManager
 import com.hasifofficial.hidayah.core.models.NotificationIdentifier
 import com.hasifofficial.hidayah.core.networking.ApiClient
+import com.hasifofficial.hidayah.core.featureflags.DeviceId
 import com.hasifofficial.hidayah.core.networking.FeatureService
 import com.hasifofficial.hidayah.core.networking.SurahCatalog
 import com.hasifofficial.hidayah.core.networking.SurahService
@@ -63,7 +64,7 @@ class AppContainer(val context: Context) {
      * The remote feature flags, as Compose state. The last good file is a download cache, kept in
      * [deviceStorage] so a restore never brings back an old one.
      */
-    val featureFlags = FeatureFlags(deviceStorage, FeatureService(apiClient))
+    val featureFlags = FeatureFlags(deviceStorage, FeatureService(apiClient, deviceId = DeviceId.get(deviceStorage)))
 
     private val prayerService = PrayerTimesService(apiClient)
     val prayerManager = PrayerTimesManager(
