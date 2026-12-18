@@ -535,4 +535,11 @@
     <string name="qada_remove_fast_action">Buang puasa</string>
     <string name="qada_days_decrease">Kurangkan hari</string>
     <string name="qada_days_increase">Tambah hari</string>
+    <!-- Settings > Developer (hidden in release builds) -->
+    <string name="setting_developer_section_title">Pembangun</string>
+    <string name="setting_developer_device_id_title">ID Peranti</string>
+    <string name="setting_developer_copied">Disalin</string>
+    <string name="setting_developer_flags_title">Bendera ciri</string>
+    <string name="setting_developer_mode_on">Mod pembangun dihidupkan</string>
+    <string name="setting_developer_mode_off">Mod pembangun dimatikan</string>
 </resources>

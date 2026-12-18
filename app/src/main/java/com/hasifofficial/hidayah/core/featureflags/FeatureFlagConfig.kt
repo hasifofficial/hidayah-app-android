@@ -19,31 +19,22 @@ sealed interface FeatureFlagValue {
  * The flags from a [FeatureFlagResponse] that apply to this app on Android.
  *
  * A flag is left out, so the app's built-in default applies, when its type is unknown, its value
- * doesn't match its type, or this app is older than its `minVersion.android`. A file with a newer
- * schema or a repeated key is rejected whole, so the last good copy stays in use.
+ * doesn't match its type, or this app is older than its `minVersion.android`. A response with a
+ * repeated key is rejected whole, so the last good copy stays in use.
  */
 data class FeatureFlagConfig(
-    val updatedAt: String?,
     val flags: Map<String, FeatureFlagValue>,
 ) {
     sealed class ResolveFailure(message: String) : Exception(message) {
-        data class UnsupportedSchema(val version: Int) : ResolveFailure("Unsupported schema $version")
         data class DuplicateKey(val key: String) : ResolveFailure("Repeated key $key")
     }
 
     companion object {
-        /** The newest `schemaVersion` this app understands. */
-        const val SUPPORTED_SCHEMA_VERSION = 1
-
         /** The platform name the file uses for this app in `minVersion`, `platforms` and `os`. */
         const val PLATFORM = "android"
 
         /** Checks [response], keeping the flags that apply to [appVersion] (such as "1.0.0") on Android. */
         fun resolve(response: FeatureFlagResponse, appVersion: String): FeatureFlagConfig {
-            if (response.schemaVersion > SUPPORTED_SCHEMA_VERSION) {
-                throw ResolveFailure.UnsupportedSchema(response.schemaVersion)
-            }
-
             val flags = mutableMapOf<String, FeatureFlagValue>()
             val seenKeys = mutableSetOf<String>()
             for (flag in response.flags) {
@@ -55,7 +46,7 @@ data class FeatureFlagConfig(
                 val raw = flag.platforms?.get(PLATFORM)?.value ?: flag.value
                 typedValue(raw, flag.type)?.let { flags[flag.key] = it }
             }
-            return FeatureFlagConfig(response.updatedAt, flags)
+            return FeatureFlagConfig(flags)
         }
 
         private fun typedValue(raw: JsonElement, type: String): FeatureFlagValue? = when (type) {

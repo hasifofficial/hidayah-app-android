@@ -535,4 +535,11 @@
     <string name="qada_remove_fast_action">நோன்பை நீக்கு</string>
     <string name="qada_days_decrease">நாட்களைக் குறை</string>
     <string name="qada_days_increase">நாட்களைக் கூட்டு</string>
+    <!-- Settings > Developer (hidden in release builds) -->
+    <string name="setting_developer_section_title">டெவலப்பர்</string>
+    <string name="setting_developer_device_id_title">சாதன ஐடி</string>
+    <string name="setting_developer_copied">நகலெடுக்கப்பட்டது</string>
+    <string name="setting_developer_flags_title">அம்சக் கொடிகள்</string>
+    <string name="setting_developer_mode_on">டெவலப்பர் பயன்முறை இயக்கப்பட்டது</string>
+    <string name="setting_developer_mode_off">டெவலப்பர் பயன்முறை முடக்கப்பட்டது</string>
 </resources>
