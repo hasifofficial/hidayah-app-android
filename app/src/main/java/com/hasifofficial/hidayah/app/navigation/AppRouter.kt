@@ -76,6 +76,7 @@ sealed interface SettingsRoute {
     data object PrayerAdjustments : SettingsRoute
     data object PrayerPlace : SettingsRoute
     data object QuranSettings : SettingsRoute
+    data object MathuratSettings : SettingsRoute
     data object HisnSettings : SettingsRoute
 }
 

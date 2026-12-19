@@ -36,7 +36,6 @@ import com.hasifofficial.hidayah.core.networking.ExperimentsPortal
 import androidx.compose.runtime.getValue
 import com.hasifofficial.hidayah.shared.ui.forms.ItemSelector
 import com.hasifofficial.hidayah.core.models.AppAppearance
-import com.hasifofficial.hidayah.core.models.ReadingBook
 import com.hasifofficial.hidayah.core.models.AppLanguageStore
 import com.hasifofficial.hidayah.core.models.AppLanguage
 import androidx.compose.runtime.remember
@@ -67,7 +66,6 @@ import com.hasifofficial.hidayah.shared.ui.components.SettingsActionRow
 import com.hasifofficial.hidayah.shared.ui.components.SettingsSectionHeader
 import com.hasifofficial.hidayah.shared.ui.components.SettingsToggleRow
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
-import com.hasifofficial.hidayah.shared.ui.forms.ReadingSettingsSheet
 import com.hasifofficial.hidayah.shared.ui.forms.SelectionSheet
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
@@ -106,7 +104,7 @@ private fun AppLanguage.title(): String = nativeName ?: stringResource(R.string.
 @Composable
 fun SettingsScreen(
     onOpenTrackerSettings: () -> Unit, onOpenHomeShortcuts: () -> Unit, onOpenWidgetGuide: () -> Unit, onOpenPrayerSettings: () -> Unit,
-    onOpenQuranSettings: () -> Unit, onOpenHisnSettings: () -> Unit,
+    onOpenQuranSettings: () -> Unit, onOpenMathuratSettings: () -> Unit, onOpenHisnSettings: () -> Unit,
     onClose: () -> Unit,
 ) {
     val container = LocalAppContainer.current
@@ -116,7 +114,6 @@ fun SettingsScreen(
     val availability = LocalFeatureAvailability.current
     val whatsNewRelease = LocalWhatsNewRelease.current
 
-    var showingMathuratReadingSettings by rememberSaveable { mutableStateOf(false) }
     var showingWhatsNew by rememberSaveable { mutableStateOf(false) }
     var showingAppearanceSelection by rememberSaveable { mutableStateOf(false) }
     var appearance by remember { mutableStateOf(AppAppearance.stored(container.storage)) }
@@ -251,7 +248,7 @@ fun SettingsScreen(
                             SettingsActionRow(
                                 icon = "sun.horizon",
                                 title = stringResource(R.string.setting_reading_mathurat_title),
-                                onClick = { showingMathuratReadingSettings = true },
+                                onClick = onOpenMathuratSettings,
                             )
                         }
                     }
@@ -425,9 +422,5 @@ fun SettingsScreen(
             },
             onDismiss = { showingLanguageSelection = false },
         )
-    }
-
-    if (showingMathuratReadingSettings) {
-        ReadingSettingsSheet(onDismiss = { showingMathuratReadingSettings = false }, book = ReadingBook.MATHURAT)
     }
 }
