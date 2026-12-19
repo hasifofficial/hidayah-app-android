@@ -38,6 +38,7 @@
     <string name="setting_reading_quran_title">古兰经设置</string>
     <string name="setting_reading_mathurat_title">Al-Mathurat设置</string>
     <string name="setting_reading_hisn_title">Hisnul Muslim设置</string>
+    <string name="setting_mathurat_edition_title">版本</string>
     <string name="setting_quran_recitation_title">诵读</string>
     <string name="setting_quran_translation_title">译文</string>
     <string name="setting_tracker_section_title">Istiqamah追踪</string>

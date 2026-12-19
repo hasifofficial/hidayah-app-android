@@ -38,6 +38,7 @@
     <string name="setting_reading_quran_title">Quran Settings</string>
     <string name="setting_reading_mathurat_title">Al-Mathurat Settings</string>
     <string name="setting_reading_hisn_title">Hisnul Muslim Settings</string>
+    <string name="setting_mathurat_edition_title">Edition</string>
     <string name="setting_quran_recitation_title">Recitation</string>
     <string name="setting_quran_translation_title">Translation</string>
     <string name="setting_tracker_section_title">Istiqamah Tracker</string>
