@@ -67,6 +67,7 @@ import com.hasifofficial.hidayah.features.reading.ReadingScreen
 import com.hasifofficial.hidayah.features.search.SearchScreen
 import com.hasifofficial.hidayah.features.settings.SettingsScreen
 import com.hasifofficial.hidayah.features.settings.reading.HisnSettingsScreen
+import com.hasifofficial.hidayah.features.settings.reading.MathuratSettingsScreen
 import com.hasifofficial.hidayah.features.settings.reading.QuranSettingsScreen
 import com.hasifofficial.hidayah.features.settings.homeshortcuts.HomeShortcutsScreen
 import com.hasifofficial.hidayah.features.settings.widgetguide.WidgetGuideScreen
@@ -420,6 +421,7 @@ private fun SettingsDialog() {
                         onOpenWidgetGuide = { router.pushSettings(SettingsRoute.WidgetGuide) },
                         onOpenPrayerSettings = { router.pushSettings(SettingsRoute.PrayerSettings) },
                         onOpenQuranSettings = { router.pushSettings(SettingsRoute.QuranSettings) },
+                        onOpenMathuratSettings = { router.pushSettings(SettingsRoute.MathuratSettings) },
                         onOpenHisnSettings = { router.pushSettings(SettingsRoute.HisnSettings) },
                         onClose = { router.settingsPresented = false },
                     )
@@ -449,6 +451,7 @@ private fun SettingsDialog() {
                     PrayerPlaceScreen(onBack = { if (router.settingsStack.lastOrNull() == key) router.popSettings() })
                 }
                 entry<SettingsRoute.QuranSettings> { QuranSettingsScreen(onBack = { router.popSettings() }) }
+                entry<SettingsRoute.MathuratSettings> { MathuratSettingsScreen(onBack = { router.popSettings() }) }
                 entry<SettingsRoute.HisnSettings> { HisnSettingsScreen(onBack = { router.popSettings() }) }
                 entry<SettingsRoute.WidgetGuide> { WidgetGuideScreen(onBack = { router.popSettings() }) }
             },
