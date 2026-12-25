@@ -33,5 +33,7 @@ class TrackerListViewModel(val taskManager: TaskManager) : ViewModel() {
         return !wasPerfect && isPerfect
     }
 
+    fun move(category: Category, from: Int, to: Int) = taskManager.moveTask(category, from, to)
+
     fun delete(task: TaskDetails) = taskManager.deleteTask(task)
 }
