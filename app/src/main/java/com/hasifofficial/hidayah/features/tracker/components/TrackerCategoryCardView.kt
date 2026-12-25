@@ -11,17 +11,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,7 +42,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 /**
  * A category's tasks for today: icon, name, "3 of 5
  * completed", a progress bar and the task rows. The pencil puts the card in edit mode, where
- * tapping a task calls [onEdit] instead of toggling it.
+ * tapping a task calls [onEdit] instead of toggling it, and tasks can be dragged into order.
  */
 @Composable
 fun TrackerCategoryCard(
@@ -50,6 +51,7 @@ fun TrackerCategoryCard(
     onToggle: (TaskDetails) -> Unit,
     onEdit: (TaskDetails) -> Unit,
     onDelete: (TaskDetails) -> Unit,
+    onMove: (from: Int, to: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = AppColors.current
@@ -108,17 +110,25 @@ fun TrackerCategoryCard(
 
         TrackerProgressBar(progress)
 
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            tasks.forEach { task ->
-                key(task.id) {
-                    TrackerTaskRow(
-                        task = task,
-                        isEditing = isEditing,
-                        onToggle = { onToggle(task) },
-                        onEdit = { onEdit(task) },
-                        onDelete = { onDelete(task) },
-                    )
-                }
+        ReorderColumn(items = tasks, id = { it.id.toString() }, onMove = onMove, spacing = 2.dp) { task ->
+            val canMove = isEditing && tasks.size > 1
+            val shape = RoundedCornerShape(10.dp)
+            Row(
+                Modifier
+                    .then(if (isDragging) Modifier.shadow(6.dp, shape) else Modifier)
+                    .background(colors.backgroundGray, shape),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TrackerTaskRow(
+                    task = task,
+                    isEditing = isEditing,
+                    onToggle = { onToggle(task) },
+                    onEdit = { onEdit(task) },
+                    onDelete = { onDelete(task) },
+                    moveActions = if (canMove) actions else emptyList(),
+                    modifier = Modifier.weight(1f),
+                )
+                if (canMove) Handle()
             }
         }
     }

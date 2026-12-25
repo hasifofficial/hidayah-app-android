@@ -65,6 +65,7 @@ fun TrackerTaskRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    moveActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val colors = AppColors.current
     val haptics = LocalHapticFeedback.current
@@ -119,7 +120,7 @@ fun TrackerTaskRow(
                         customActions = listOf(
                             CustomAccessibilityAction(editLabel) { onEdit(); true },
                             CustomAccessibilityAction(deleteLabel) { onDelete(); true },
-                        )
+                        ) + moveActions
                     }
                     .padding(vertical = 7.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

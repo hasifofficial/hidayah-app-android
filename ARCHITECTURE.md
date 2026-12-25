@@ -82,6 +82,7 @@ core/
 ```
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler, preferences and clock (`now: () -> LocalDateTime`) through its constructor. Its state (`tasks`, `customCategories`, `history`, `activeDayKey`, `dayStartMinutes`) is Compose snapshot state, so screens that read it recompose when it changes. It is main-thread only.
+- The user arranges categories in `TrackerArrangeScreen` (the Rearrange button on the tracker) and tasks by dragging them on their category's card in edit mode; both use `ReorderColumn`, which saves when the finger lifts. The category order is a list of category IDs under `trackerCategoryOrder`; categories not in it, such as a new custom one, come last. A task's order is its place in `tasks`. Anything that lists tasks across categories, such as the widget, uses `TaskManager.orderedTasks`, which follows both.
 - `TaskManager.history` holds day summaries (counts only). `summary(dayKey)` reads them; `record(dayKey)` loads a past day's task list from the store the first time and caches it.
 - A tracker day runs from the chosen reset time (midnight to 6 AM) to the next. `TrackerDayKey` computes day keys (`yyyy-MM-dd`); `TaskManager` rolls over on resume and with a timer at the next reset time.
 - `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.

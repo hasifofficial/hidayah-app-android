@@ -195,6 +195,7 @@ fun TrackerListScreen(
                                 onToggle = toggle,
                                 onEdit = { editingTaskId = it.id.toString() },
                                 onDelete = { viewModel.delete(it) },
+                                onMove = { from, to -> viewModel.move(category, from, to) },
                                 modifier = Modifier
                                     .animateItem()
                                     .loadAnimation(delayMillis = minOf(index * 40, 350), offset = 14.dp),
