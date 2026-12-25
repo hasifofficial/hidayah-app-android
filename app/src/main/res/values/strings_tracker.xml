@@ -8,4 +8,6 @@
     <string name="tracker_edit_category_intro_subtitle">Rename it or choose a different icon.</string>
     <string name="tracker_delete_category_alert_title">Delete Category?</string>
     <string name="tracker_delete_category_alert_message">All tasks in \"%1$s\" will also be deleted. This can’t be undone.</string>
+    <string name="tracker_arrange_title">Rearrange</string>
+    <string name="tracker_arrange_categories_note">Drag to change the order of your categories. To rearrange tasks, tap the pencil on a category’s card.</string>
 </resources>

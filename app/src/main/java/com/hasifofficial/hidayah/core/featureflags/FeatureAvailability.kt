@@ -55,7 +55,7 @@ val AppRoute.feature: AppFeature?
         -> AppFeature.HAID
         AppRoute.PrayerTimes -> AppFeature.PRAYER
         AppRoute.TrackerCalendar, AppRoute.TrackerAchievements, AppRoute.TrackerLevels, is AppRoute.TrackerDay,
-        AppRoute.TrackerAddTask, AppRoute.TrackerAddCategory,
+        AppRoute.TrackerAddTask, AppRoute.TrackerAddCategory, AppRoute.TrackerArrange,
         -> AppFeature.TRACKER
     }
 

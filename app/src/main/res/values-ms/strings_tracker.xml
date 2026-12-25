@@ -7,4 +7,6 @@
     <string name="tracker_edit_category_intro_subtitle">Namakan semula atau pilih ikon lain.</string>
     <string name="tracker_delete_category_alert_title">Padam Kategori?</string>
     <string name="tracker_delete_category_alert_message">Semua tugasan dalam \"%1$s\" juga akan dipadam. Tindakan ini tidak boleh dibuat asal.</string>
+    <string name="tracker_arrange_title">Susun Semula</string>
+    <string name="tracker_arrange_categories_note">Seret untuk mengubah susunan kategori. Untuk menyusun semula tugasan, ketik ikon pensel pada kad kategori.</string>
 </resources>

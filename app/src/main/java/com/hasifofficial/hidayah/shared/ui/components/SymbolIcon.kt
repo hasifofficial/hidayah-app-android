@@ -56,6 +56,7 @@ object SymbolIcon {
         "chevron.up.chevron.down" -> Icons.Filled.UnfoldMore
         "arrow.right" -> Icons.AutoMirrored.Filled.ArrowForward
         "arrow.up" -> Icons.Filled.ArrowUpward
+        "arrow.up.arrow.down" -> Icons.Filled.SwapVert
         "arrow.up.right" -> Icons.AutoMirrored.Filled.OpenInNew
         "arrow.clockwise", "clock.arrow.circlepath" -> Icons.Filled.Refresh
         "arrow.counterclockwise" -> Icons.Filled.Undo

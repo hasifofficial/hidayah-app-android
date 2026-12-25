@@ -58,6 +58,7 @@ sealed interface AppRoute {
     data class TrackerDay(val dayKey: String) : AppRoute
     data object TrackerAddTask : AppRoute
     data object TrackerAddCategory : AppRoute
+    data object TrackerArrange : AppRoute
     data object BookmarkList : AppRoute
     data object QuranNoteList : AppRoute
     /** Write or edit the note on one ayah; [arabic] is shown above the note when known. */
