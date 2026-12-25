@@ -28,6 +28,8 @@ import com.hasifofficial.hidayah.core.persistence.database.StoredQadaFast
 import com.hasifofficial.hidayah.core.persistence.database.StoredQuranNote
 import com.hasifofficial.hidayah.core.persistence.database.StoredTask
 import com.hasifofficial.hidayah.core.persistence.database.toStoredDay
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import java.io.File
 import java.time.LocalDate
 import java.util.UUID
@@ -37,6 +39,8 @@ import java.util.concurrent.Executors
 data class TrackerStorageSnapshot(
     val tasks: List<TaskDetails>,
     val customCategories: List<CustomCategory>,
+    /** Category IDs in the order the user arranged them; empty until then. */
+    val categoryOrder: List<String>,
     /** Day summaries (counts only); load a day's task list with [HidayahStore.loadDay]. */
     val history: List<TrackerDayRecord>,
     val activeDayKey: String?,
@@ -60,6 +64,8 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
 
     /** The pre-Room JSON files, imported once. */
     private val legacyDirectory = File(context.filesDir, "store")
+
+    private val categoryOrderSerializer = ListSerializer(String.serializer())
 
     private lateinit var database: HidayahDatabase
 
@@ -135,6 +141,7 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
         TrackerStorageSnapshot(
             tasks = tasks,
             customCategories = custom,
+            categoryOrder = storage.getObject(Storage.Key.trackerCategoryOrder, categoryOrderSerializer).orEmpty(),
             history = history,
             activeDayKey = storage.getString(Storage.Key.trackerActiveDayKey),
             startDayKey = storage.getString(Storage.Key.trackerStartDayKey),
@@ -171,12 +178,18 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
         startDayKey?.let { storage.putString(Storage.Key.trackerStartDayKey, it) }
     }
 
+    fun saveCategoryOrder(categoryIds: List<String>) {
+        if (!isPersistent) return
+        storage.putObject(Storage.Key.trackerCategoryOrder, categoryOrderSerializer, categoryIds)
+    }
+
     /** Clears the tracker. Bookmarks, Quran notes, the Qada ledger and Haid & Nifas are kept. */
     fun resetTracker() {
         write { database.trackerDao().resetTracker() }
         if (!isPersistent) return
         storage.delete(Storage.Key.trackerActiveDayKey)
         storage.delete(Storage.Key.trackerStartDayKey)
+        storage.delete(Storage.Key.trackerCategoryOrder)
     }
 
     // endregion

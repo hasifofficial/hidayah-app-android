@@ -22,6 +22,7 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         trackerActiveDayKey,
         trackerStartDayKey,
         trackerDayStartMinutes,
+        trackerCategoryOrder,
         homeShortcuts,
         whatsNewLastSeenVersion,
         rakaatLastPrayer,
