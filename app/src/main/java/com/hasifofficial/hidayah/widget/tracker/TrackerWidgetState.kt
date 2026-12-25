@@ -17,7 +17,7 @@ data class TrackerWidgetState(
     companion object {
         /** Reads the tracker. Reading Compose state, so a running widget session follows changes. */
         fun from(taskManager: TaskManager): TrackerWidgetState {
-            val tasks = taskManager.tasks
+            val tasks = taskManager.orderedTasks
             return TrackerWidgetState(
                 completedTasks = tasks.count { it.isCompleted },
                 totalTasks = tasks.size,
