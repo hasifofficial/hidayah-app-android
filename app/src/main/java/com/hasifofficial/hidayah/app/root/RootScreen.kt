@@ -74,6 +74,7 @@ import com.hasifofficial.hidayah.features.settings.widgetguide.WidgetGuideScreen
 import com.hasifofficial.hidayah.features.tasbih.TasbihScreen
 import com.hasifofficial.hidayah.features.whatsnew.WhatsNewRelease
 import com.hasifofficial.hidayah.features.tracker.achievements.TrackerAchievementsScreen
+import com.hasifofficial.hidayah.features.tracker.arrange.TrackerArrangeScreen
 import com.hasifofficial.hidayah.features.tracker.calendar.TrackerCalendarScreen
 import com.hasifofficial.hidayah.features.tracker.daydetail.TrackerDayDetailScreen
 import com.hasifofficial.hidayah.features.tracker.home.TrackerListScreen
@@ -245,6 +246,7 @@ private fun TabContent(tab: AppTab) {
                     onOpenLevels = { router.push(AppRoute.TrackerLevels) },
                     onAddTask = { router.push(AppRoute.TrackerAddTask) },
                     onAddCategory = { router.push(AppRoute.TrackerAddCategory) },
+                    onArrange = { router.push(AppRoute.TrackerArrange) },
                     onOpenSettings = openSettings,
                 )
             }
@@ -368,6 +370,7 @@ private fun TabContent(tab: AppTab) {
             entry<AppRoute.TrackerDay> { key -> TrackerDayDetailScreen(dayKey = key.dayKey, onBack = back) }
             entry<AppRoute.TrackerAddTask> { key -> AddTaskScreen(onBack = backFrom(key)) }
             entry<AppRoute.TrackerAddCategory> { key -> AddCategoryScreen(onBack = backFrom(key)) }
+            entry<AppRoute.TrackerArrange> { TrackerArrangeScreen(onBack = back) }
             entry<AppRoute.QuranNoteList> {
                 QuranNoteListScreen(
                     onSelect = { surah, title, ayah -> openSurah(surah, title, ayah) },

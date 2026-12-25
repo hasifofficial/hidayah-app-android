@@ -7,4 +7,6 @@
     <string name="tracker_edit_category_intro_subtitle">அதன் பெயரை மாற்றவும் அல்லது வேறு ஐகானைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="tracker_delete_category_alert_title">வகையை நீக்கவா?</string>
     <string name="tracker_delete_category_alert_message">\"%1$s\"-இல் உள்ள எல்லா பணிகளும் நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.</string>
+    <string name="tracker_arrange_title">வரிசை மாற்று</string>
+    <string name="tracker_arrange_categories_note">வகைகளின் வரிசையை மாற்ற இழுக்கவும். பணிகளை வரிசைப்படுத்த, வகையின் அட்டையில் உள்ள பென்சில் குறியைத் தட்டவும்.</string>
 </resources>
