@@ -543,4 +543,12 @@
     <string name="setting_developer_flags_title">Bendera ciri</string>
     <string name="setting_developer_mode_on">Mod pembangun dihidupkan</string>
     <string name="setting_developer_mode_off">Mod pembangun dimatikan</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">Buka menu</string>
+    <string name="sidebar_read_title">Baca</string>
+    <string name="sidebar_pray_title">Solat</string>
+    <string name="sidebar_track_title">Jejak</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">Pilih sesuatu untuk dibaca</string>
 </resources>

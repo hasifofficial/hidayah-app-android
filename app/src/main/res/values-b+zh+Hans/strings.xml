@@ -543,4 +543,12 @@
     <string name="setting_developer_flags_title">功能开关</string>
     <string name="setting_developer_mode_on">开发者模式已开启</string>
     <string name="setting_developer_mode_off">开发者模式已关闭</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">打开菜单</string>
+    <string name="sidebar_read_title">阅读</string>
+    <string name="sidebar_pray_title">礼拜</string>
+    <string name="sidebar_track_title">追踪</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">选择要阅读的内容</string>
 </resources>

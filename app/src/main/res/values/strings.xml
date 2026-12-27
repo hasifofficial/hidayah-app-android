@@ -546,4 +546,12 @@
     <string name="setting_developer_flags_title">Feature flags</string>
     <string name="setting_developer_mode_on">Developer mode is on</string>
     <string name="setting_developer_mode_off">Developer mode is off</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">Open menu</string>
+    <string name="sidebar_read_title">Read</string>
+    <string name="sidebar_pray_title">Pray</string>
+    <string name="sidebar_track_title">Track</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">Choose something to read</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.features.quran.components
 
+import com.hasifofficial.hidayah.shared.ui.components.LocalIsNarrowPane
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,10 +98,12 @@ fun SurahListRowView(
 
         val ligature = surahNumber?.let(AppFonts::surahNameLigature)
         if (ligature != null) {
+            // In a narrow list the calligraphy gives way to the name.
+            val size = if (LocalIsNarrowPane.current) 28.sp else 50.sp
             Text(
                 ligature,
                 fontFamily = AppFonts.surahName,
-                fontSize = 50.sp,
+                fontSize = size,
                 lineHeight = 50.sp,
                 color = colors.lightGreen,
                 maxLines = 1,

@@ -1,6 +1,7 @@
 package com.hasifofficial.hidayah.shared.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.Palette
@@ -42,6 +43,7 @@ object SymbolIcon {
 
     fun vector(name: String): ImageVector = when (name) {
         // Tabs & navigation
+        "sidebar.leading" -> Icons.Filled.Menu
         "house" -> Icons.Outlined.Home
         "house.fill" -> Icons.Filled.Home
         "book" -> Icons.AutoMirrored.Outlined.MenuBook
@@ -104,7 +106,7 @@ object SymbolIcon {
         "drop" -> Icons.Outlined.WaterDrop
         "drop.fill" -> Icons.Filled.WaterDrop
         "figure.walk" -> Icons.AutoMirrored.Filled.DirectionsWalk
-        "hands.and.sparkles", "sparkles" -> Icons.Filled.AutoAwesome
+        "hands.and.sparkles", "hands.and.sparkles.fill", "sparkles" -> Icons.Filled.AutoAwesome
         // Tracker & status
         "flame", "flame.fill" -> Icons.Filled.LocalFireDepartment
         "trophy", "trophy.fill" -> Icons.Filled.EmojiEvents

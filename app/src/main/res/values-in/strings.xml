@@ -543,4 +543,12 @@
     <string name="setting_developer_flags_title">Flag fitur</string>
     <string name="setting_developer_mode_on">Mode pengembang aktif</string>
     <string name="setting_developer_mode_off">Mode pengembang nonaktif</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">Buka menu</string>
+    <string name="sidebar_read_title">Baca</string>
+    <string name="sidebar_pray_title">Salat</string>
+    <string name="sidebar_track_title">Lacak</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">Pilih sesuatu untuk dibaca</string>
 </resources>

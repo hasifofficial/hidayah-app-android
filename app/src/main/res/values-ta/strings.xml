@@ -543,4 +543,12 @@
     <string name="setting_developer_flags_title">அம்சக் கொடிகள்</string>
     <string name="setting_developer_mode_on">டெவலப்பர் பயன்முறை இயக்கப்பட்டது</string>
     <string name="setting_developer_mode_off">டெவலப்பர் பயன்முறை முடக்கப்பட்டது</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">மெனுவைத் திற</string>
+    <string name="sidebar_read_title">வாசிப்பு</string>
+    <string name="sidebar_pray_title">தொழுகை</string>
+    <string name="sidebar_track_title">கண்காணிப்பு</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">வாசிக்க ஒன்றைத் தேர்ந்தெடுக்கவும்</string>
 </resources>

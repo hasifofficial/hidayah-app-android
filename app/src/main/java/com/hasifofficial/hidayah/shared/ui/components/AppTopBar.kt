@@ -1,5 +1,6 @@
 package com.hasifofficial.hidayah.shared.ui.components
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.hasifofficial.hidayah.R
 
 /**
- * The standard screen bar: optional back arrow, a title, and actions. Transparent so the
+ * The standard screen bar: the sidebar button on wide screens, optional back arrow, a title, and actions. Transparent so the
  * gradient background shows through.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,9 +32,12 @@ fun AppTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val nav: @Composable () -> Unit = {
-        if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(SymbolIcon.vector("chevron.backward"), contentDescription = stringResource(R.string.common_back))
+        Row {
+            SidebarButton()
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(SymbolIcon.vector("chevron.backward"), contentDescription = stringResource(R.string.common_back))
+                }
             }
         }
     }
@@ -60,6 +64,15 @@ fun AppTopBar(
             colors = colors,
             scrollBehavior = scrollBehavior,
         )
+    }
+}
+
+/** Opens the sidebar on wide screens that keep it hidden; nothing elsewhere. */
+@Composable
+fun SidebarButton() {
+    val open = LocalSidebarButton.current ?: return
+    IconButton(onClick = open) {
+        Icon(SymbolIcon.vector("sidebar.leading"), contentDescription = stringResource(R.string.sidebar_open))
     }
 }
 
