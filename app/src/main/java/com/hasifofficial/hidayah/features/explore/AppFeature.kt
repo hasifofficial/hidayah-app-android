@@ -33,9 +33,14 @@ enum class AppFeature(
             else -> titleRes
         }
 
-    /** An image used instead of `icon`: Tasbih uses its bead icon. */
+    /** An image used instead of `icon`: Tasbih uses its bead icon, the rakaat counter a prayer mat. */
     @get:DrawableRes
-    val assetIcon: Int? get() = if (this == TASBIH) R.drawable.tasbih_icon_fill else null
+    val assetIcon: Int?
+        get() = when (this) {
+            TASBIH -> R.drawable.tasbih_icon_fill
+            RAKAAT -> R.drawable.rakaat_icon_fill
+            else -> null
+        }
 
     sealed interface Destination {
         data class Route(val route: AppRoute) : Destination
