@@ -1,5 +1,8 @@
 package com.hasifofficial.hidayah.features.hisnulmuslim
 
+import com.hasifofficial.hidayah.shared.ui.components.openRow
+import com.hasifofficial.hidayah.shared.ui.components.LocalOpenReading
+import com.hasifofficial.hidayah.app.navigation.AppRoute
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -55,7 +58,7 @@ fun HisnulMuslimScreen(
     onSelectChapter: (chapterId: Int) -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenSettings: () -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
 ) {
     val viewModel = rememberHisnulMuslimViewModel()
     val colors = AppColors.current
@@ -66,6 +69,8 @@ fun HisnulMuslimScreen(
         viewModel.refreshBookmarks()
         onPauseOrDispose { }
     }
+
+    val openReading = LocalOpenReading.current
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -139,7 +144,8 @@ fun HisnulMuslimScreen(
                     HisnChapterRow(
                         chapter = chapter,
                         onClick = { onSelectChapter(chapter.id) },
-                        modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp),
+                        modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp)
+                            .openRow(openReading == AppRoute.HisnChapter(chapter.id)),
                     )
                 }
             }

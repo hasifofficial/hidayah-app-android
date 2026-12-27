@@ -101,7 +101,7 @@ private val ReadingMaxWidth = 760.dp
 @Composable
 fun MathuratScreen(
     focusEdition: MathuratEdition?, focusOrder: Int?, onFocusEditionConsumed: () -> Unit, onFocusConsumed: () -> Unit,
-    onOpenSettings: () -> Unit, onBack: () -> Unit,
+    onOpenSettings: () -> Unit, onBack: (() -> Unit)?,
 ) {
     val viewModel = rememberMathuratViewModel()
     val preferences = rememberReadingPreferences(ReadingBook.MATHURAT)

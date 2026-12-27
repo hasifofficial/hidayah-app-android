@@ -1,5 +1,8 @@
 package com.hasifofficial.hidayah.core.persistence
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.content.Context
 import android.util.Log
 import androidx.room.Room
@@ -196,6 +199,10 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
 
     // region Bookmarks
 
+    /** Goes up when a Quran bookmark or note changes, so a list beside the reader can re-read them. */
+    var quranMarksVersion by mutableIntStateOf(0)
+        private set
+
     /** Newest first. */
     fun bookmarks(): List<SurahBookmark> = read {
         database.bookmarkDao().all().map { SurahBookmark(it.surahNumber, it.numberInSurah) }
@@ -213,7 +220,7 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
             }
         }
         dao.all().map { SurahBookmark(it.surahNumber, it.numberInSurah) }
-    }
+    }.also { quranMarksVersion++ }
 
     // endregion
 
@@ -277,9 +284,9 @@ class HidayahStore(private val context: Context, private val storage: Storage) :
             }
         }
         saved?.toNote()
-    }
+    }.also { quranMarksVersion++ }
 
-    fun deleteQuranNote(id: String) = read { database.quranNoteDao().delete(id) }
+    fun deleteQuranNote(id: String) = read { database.quranNoteDao().delete(id) }.also { quranMarksVersion++ }
 
     private fun StoredQuranNote.toNote() = QuranNote(id, surahNumber, numberInSurah, text, createdAt, updatedAt)
 
