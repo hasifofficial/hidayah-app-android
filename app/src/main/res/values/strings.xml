@@ -343,6 +343,7 @@
     <string name="home_shortcuts_selected_title">On Home</string>
     <string name="home_shortcuts_available_title">More Features</string>
     <string name="home_shortcuts_footer">Choose up to %1$d shortcuts. Drag to reorder. All always comes last.</string>
+    <string name="home_shortcuts_wide_footer">Choose %1$d to %2$d shortcuts. Drag to reorder. A narrow screen shows only the first %3$d. All always comes last.</string>
     <string name="home_shortcuts_full_footer">Remove a shortcut to add another.</string>
     <string name="home_shortcuts_reset">Reset to Default</string>
     <string name="home_shortcuts_add_accessibility">Add %1$s</string>

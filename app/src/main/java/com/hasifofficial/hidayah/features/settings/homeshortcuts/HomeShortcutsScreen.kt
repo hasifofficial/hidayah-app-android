@@ -73,14 +73,15 @@ import com.hasifofficial.hidayah.shared.ui.components.IllustrationImage
 import com.hasifofficial.hidayah.shared.ui.components.SettingsActionRow
 import com.hasifofficial.hidayah.shared.ui.components.SettingsSectionHeader
 import com.hasifofficial.hidayah.shared.ui.components.SymbolIcon
+import com.hasifofficial.hidayah.shared.ui.components.isWideLayout
 import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 private val RowHeight = 52.dp
 private val DestructiveRed = Color(0xFFFF3B30)
 
 /**
- * Settings › Home Shortcuts: choose and order up to three features
- * shown on Home before the "All" tile, with a live preview of the row. Drag the handle to
+ * Settings › Home Shortcuts: choose and order the features (up to three on a phone, four to six
+ * on a wide screen) shown on Home before the "All" tile, with a live preview of the row. Drag the handle to
  * reorder; TalkBack users get Move up / Move down / Remove actions on each row.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,7 +91,8 @@ fun HomeShortcutsScreen(
 ) {
     val container = LocalAppContainer.current
     val availability = LocalFeatureAvailability.current
-    val viewModel = viewModel { HomeShortcutsViewModel(container.storage, availability) }
+    val isWide = isWideLayout
+    val viewModel = viewModel { HomeShortcutsViewModel(container.storage, availability, isWide) }
     val colors = AppColors.current
 
     Scaffold(
@@ -135,7 +137,18 @@ fun HomeShortcutsScreen(
 
                 SettingsSectionHeader(stringResource(R.string.home_shortcuts_selected_title))
                 SelectedList(viewModel)
-                Note(stringResource(R.string.home_shortcuts_footer, HomeShortcuts.LIMIT))
+                Note(
+                    if (viewModel.isWide) {
+                        stringResource(
+                            R.string.home_shortcuts_wide_footer,
+                            viewModel.range.first,
+                            viewModel.range.last,
+                            HomeShortcuts.LIMIT,
+                        )
+                    } else {
+                        stringResource(R.string.home_shortcuts_footer, HomeShortcuts.LIMIT)
+                    },
+                )
 
                 val available = viewModel.available
                 if (available.isNotEmpty()) {

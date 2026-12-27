@@ -16,10 +16,23 @@ import com.hasifofficial.hidayah.features.home.HomeShortcuts
 class HomeShortcutsViewModel(
     private val storage: Storage,
     private val availability: FeatureAvailability = FeatureAvailability.ALL,
+    isWide: Boolean = false,
 ) : ViewModel() {
     private val saved = HomeShortcuts.load(storage)
 
-    var selected by mutableStateOf(saved.filter(availability::isEnabled))
+    private val picked = saved.filter(availability::isEnabled)
+
+    /**
+     * Whether the wide screen's range applies. A folded phone keeps it while more than a phone's
+     * worth is picked.
+     */
+    val isWide: Boolean = isWide || picked.size > HomeShortcuts.LIMIT
+
+    /** How many can be picked: more on a wide screen. */
+    val range: IntRange = if (this.isWide) HomeShortcuts.WIDE_RANGE else 1..HomeShortcuts.LIMIT
+
+    /** Lists what Home shows, extras included, so any of it can be removed. */
+    var selected by mutableStateOf(shown(picked))
         private set
 
     /** Saved shortcuts whose feature is turned off: not listed, but saved back so they return when it is on again. */
@@ -28,12 +41,12 @@ class HomeShortcutsViewModel(
     /** Features not on Home yet, in Explore order. */
     val available: List<AppFeature> get() = availability.exploreFeatures.filter { it !in selected }
 
-    val canAdd: Boolean get() = selected.size < HomeShortcuts.LIMIT
+    val canAdd: Boolean get() = selected.size < range.last
 
-    /** Home always keeps at least one shortcut beside "All". */
-    val canRemove: Boolean get() = selected.size > 1
+    /** Home always keeps at least one shortcut beside "All", and enough to fill the row on a wide screen. */
+    val canRemove: Boolean get() = selected.size > range.first
 
-    val isDefault: Boolean get() = selected == HomeShortcuts.defaults.filter(availability::isEnabled)
+    val isDefault: Boolean get() = selected == shown(HomeShortcuts.defaults)
 
     fun add(feature: AppFeature) {
         if (!canAdd || feature in selected) return
@@ -55,10 +68,13 @@ class HomeShortcutsViewModel(
     }
 
     fun resetToDefault() {
-        selected = HomeShortcuts.defaults.filter(availability::isEnabled)
+        selected = shown(HomeShortcuts.defaults)
         hiddenSelected = HomeShortcuts.defaults.filterNot(availability::isEnabled)
         save()
     }
+
+    private fun shown(features: List<AppFeature>): List<AppFeature> =
+        if (isWide) HomeShortcuts.wideFeatures(features, availability::isEnabled) else features.filter(availability::isEnabled)
 
     private fun save() = HomeShortcuts.save(storage, selected + hiddenSelected)
 }

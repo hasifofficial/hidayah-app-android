@@ -343,6 +343,7 @@
     <string name="home_shortcuts_selected_title">Di Beranda</string>
     <string name="home_shortcuts_available_title">Fitur Lainnya</string>
     <string name="home_shortcuts_footer">Pilih hingga %1$d pintasan. Seret untuk mengurutkan ulang. Semua selalu berada di akhir.</string>
+    <string name="home_shortcuts_wide_footer">Pilih %1$d sampai %2$d pintasan. Seret untuk mengurutkan ulang. Layar sempit hanya menampilkan %3$d yang pertama. Semua selalu berada di akhir.</string>
     <string name="home_shortcuts_full_footer">Hapus satu pintasan untuk menambahkan yang lain.</string>
     <string name="home_shortcuts_reset">Kembalikan ke Bawaan</string>
     <string name="home_shortcuts_add_accessibility">Tambah %1$s</string>
