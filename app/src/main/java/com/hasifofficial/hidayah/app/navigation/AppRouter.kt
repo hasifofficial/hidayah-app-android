@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.hasifofficial.hidayah.R
 import com.hasifofficial.hidayah.core.featureflags.FeatureAvailability
@@ -134,6 +135,109 @@ class AppRouter {
         return true
     }
 
+    /**
+     * Opens [route] from a list. With something already open beside the list, a new reading
+     * replaces that, and another list goes over the first one, leaving the reading open. On a
+     * phone the list is on top, so this only pushes.
+     */
+    fun openFromList(route: AppRoute) {
+        val split = ListDetailPath.of(currentStack)
+        if (split == null || split.detail.isEmpty()) {
+            push(route)
+            return
+        }
+        setStack(
+            if (route.isReadingList) {
+                split.copy(lists = split.lists - route + route)
+            } else {
+                split.copy(detail = listOf(route))
+            }.path,
+        )
+    }
+
+    /**
+     * Goes back from [route]. A list leaves what is open beside it alone, unless it is the first
+     * list, which closes everything opened from it. Does nothing when [route] is no longer open.
+     */
+    fun close(route: AppRoute) {
+        val stack = currentStack
+        val split = ListDetailPath.of(stack)
+        when {
+            split != null && route == split.lists.first() -> setStack(split.before)
+            split != null && route in split.lists -> setStack(split.copy(lists = split.lists - route).path)
+            stack.lastOrNull() == route -> pop()
+        }
+    }
+
+    /** Changes the current stack to [path], leaving the screens both have in common untouched. */
+    private fun setStack(path: List<AppRoute>) {
+        val stack = currentStack
+        val shared = stack.zip(path).takeWhile { (old, new) -> old == new }.size
+        Snapshot.withMutableSnapshot {
+            stack.removeRange(shared, stack.size)
+            stack.addAll(path.drop(shared))
+        }
+    }
+
+    // region Sidebar
+
+    /** Where each feature opened from the sidebar was left, so choosing it again returns to the same screen. */
+    private val savedFeaturePaths = mutableMapOf<AppFeature, List<AppRoute>>()
+
+    /**
+     * The sidebar row matching the screen that is open. It follows the back stacks, so deep links,
+     * Home shortcuts and folding all keep it right. Null on the Reading landing page, which has no row.
+     */
+    val sidebarItem: SidebarItem?
+        get() = when (selectedTab) {
+            AppTab.HOME -> openFeature(AppTab.HOME)?.let(SidebarItem::Feature) ?: SidebarItem.Home
+            AppTab.READING -> openFeature(AppTab.READING)?.let(SidebarItem::Feature)
+            AppTab.TRACKER -> SidebarItem.Feature(AppFeature.TRACKER)
+            AppTab.SEARCH -> SidebarItem.Search
+        }
+
+    /** Opens a sidebar row where it was left. Choosing the open row again returns to its first screen. */
+    fun open(item: SidebarItem) {
+        val current = sidebarItem
+        val path = featurePath(selectedTab)
+        if (item == current) {
+            replace(selectedTab, if (openFeature(selectedTab) != null) path.take(1) else emptyList())
+            return
+        }
+        if (current is SidebarItem.Feature && path.isNotEmpty() && selectedTab != AppTab.TRACKER) {
+            savedFeaturePaths[current.feature] = path
+        }
+
+        when (item) {
+            SidebarItem.Home -> {
+                selectedTab = AppTab.HOME
+                // A feature left open on Home's stack has its own row.
+                if (openFeature(AppTab.HOME) != null) popToRoot(AppTab.HOME)
+            }
+            SidebarItem.Search -> selectedTab = AppTab.SEARCH
+            is SidebarItem.Feature -> {
+                if (!availability.isEnabled(item.feature)) return
+                when (val destination = item.feature.destination) {
+                    is AppFeature.Destination.Route ->
+                        replace(item.tab, savedFeaturePaths[item.feature] ?: listOf(destination.route))
+                    is AppFeature.Destination.Tab -> selectedTab = destination.tab
+                }
+            }
+        }
+    }
+
+    /** [tab]'s stack above its root, without a leading Explore, which only lists the features. */
+    private fun featurePath(tab: AppTab): List<AppRoute> =
+        stacks.getValue(tab).drop(1).dropWhile { it == AppRoute.Explore }
+
+    /** The feature whose main screen [tab] has open, if any. A surah opened straight from Home still belongs to Home. */
+    private fun openFeature(tab: AppTab): AppFeature? {
+        val first = featurePath(tab).firstOrNull() ?: return null
+        return AppFeature.entries.firstOrNull { it.destination == AppFeature.Destination.Route(first) }
+    }
+
+    // endregion
+
     fun popToRoot(tab: AppTab = selectedTab) {
         val stack = stacks.getValue(tab)
         while (stack.size > 1) stack.removeAt(stack.lastIndex)
@@ -160,6 +264,7 @@ class AppRouter {
             val allowed = availability.allowedPrefix(stack)
             while (stack.size > allowed.size) stack.removeAt(stack.lastIndex)
         }
+        savedFeaturePaths.keys.removeAll { !availability.isEnabled(it) }
         val allowedSettings = settingsStack.takeWhile(availability::allows)
         while (settingsStack.size > allowedSettings.size) settingsStack.removeAt(settingsStack.lastIndex)
 
