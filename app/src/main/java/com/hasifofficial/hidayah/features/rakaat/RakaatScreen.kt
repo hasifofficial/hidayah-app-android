@@ -1,5 +1,8 @@
 package com.hasifofficial.hidayah.features.rakaat
 
+import com.hasifofficial.hidayah.shared.ui.components.TwoColumnMaxWidth
+import com.hasifofficial.hidayah.shared.ui.components.MinWidthForTwoColumns
+import androidx.compose.foundation.layout.BoxWithConstraints
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -271,9 +274,9 @@ private fun Setup(viewModel: RakaatViewModel, onOpenGuide: () -> Unit, onStart: 
         Column(
             Modifier
                 .weight(1f)
-                .widthIn(max = 560.dp)
+                .widthIn(max = TwoColumnMaxWidth)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             HeroCard(viewModel, customRakaat, setCustom)
@@ -286,8 +289,8 @@ private fun Setup(viewModel: RakaatViewModel, onOpenGuide: () -> Unit, onStart: 
         StartButton(
             onStart,
             Modifier
-                .widthIn(max = 560.dp)
-                .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                .widthIn(max = TwoColumnMaxWidth)
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         )
     }
 }
@@ -442,12 +445,15 @@ private fun StepButton(icon: String, label: String, enabled: Boolean, onClick: (
 @Composable
 private fun PrayerPills(viewModel: RakaatViewModel, customRakaat: Int) {
     val choices = RakaatPrayer.presets + RakaatPrayer.Custom(customRakaat)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        choices.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { prayer ->
-                    val isSelected = if (prayer.isCustom) viewModel.prayer.isCustom else viewModel.prayer == prayer
-                    PrayerPill(prayer, isSelected, Modifier.weight(1f)) { viewModel.selectPrayer(prayer) }
+    BoxWithConstraints {
+        val perRow = if (maxWidth >= MinWidthForTwoColumns) choices.size else 3
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            choices.chunked(perRow).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { prayer ->
+                        val isSelected = if (prayer.isCustom) viewModel.prayer.isCustom else viewModel.prayer == prayer
+                        PrayerPill(prayer, isSelected, Modifier.weight(1f)) { viewModel.selectPrayer(prayer) }
+                    }
                 }
             }
         }
