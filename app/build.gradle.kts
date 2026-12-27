@@ -27,8 +27,8 @@ android {
         applicationId = "com.hasifofficial.hidayah"
         minSdk = 26
         targetSdk = 37
-        versionCode = 18
-        versionName = "1.0.0"
+        versionCode = 20
+        versionName = "1.1.0"
     }
 
     buildTypes {
@@ -39,6 +39,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
     }
 

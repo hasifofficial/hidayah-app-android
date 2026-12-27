@@ -7,4 +7,6 @@
     <string name="tracker_edit_category_intro_subtitle">Ganti namanya atau pilih ikon lain.</string>
     <string name="tracker_delete_category_alert_title">Hapus Kategori?</string>
     <string name="tracker_delete_category_alert_message">Semua tugas di \"%1$s\" juga akan dihapus. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="tracker_arrange_title">Atur Ulang</string>
+    <string name="tracker_arrange_categories_note">Seret untuk mengubah urutan kategori. Untuk mengatur ulang tugas, ketuk ikon pensil pada kartu kategori.</string>
 </resources>

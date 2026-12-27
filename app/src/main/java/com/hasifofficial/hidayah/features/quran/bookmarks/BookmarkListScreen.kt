@@ -1,5 +1,10 @@
 package com.hasifofficial.hidayah.features.quran.bookmarks
 
+import com.hasifofficial.hidayah.shared.ui.components.openRow
+import com.hasifofficial.hidayah.shared.ui.components.LocalOpenReading
+import androidx.compose.runtime.LaunchedEffect
+import com.hasifofficial.hidayah.app.navigation.AppRoute
+import com.hasifofficial.hidayah.app.LocalAppContainer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +69,10 @@ fun BookmarkListScreen(
         onPauseOrDispose { }
     }
 
+    // Marks can change in the surah open beside the list.
+    val marksVersion = LocalAppContainer.current.store.quranMarksVersion
+    LaunchedEffect(marksVersion) { viewModel.loadIfNeeded() }
+
     Scaffold(
         containerColor = colors.appBackground,
         topBar = {
@@ -109,6 +118,7 @@ private fun BookmarkGrid(
     bookmarks: List<BookmarkedSurah>,
     onSelect: (surahNumber: Int, title: String?, ayah: Int) -> Unit,
 ) {
+    val openReading = LocalOpenReading.current as? AppRoute.SurahDetail
     LazyVerticalGrid(
         columns = GridCells.Fixed(1),
         modifier = Modifier
@@ -134,7 +144,10 @@ private fun BookmarkGrid(
                 onClick = {
                     onSelect(item.bookmark.surahNumber, item.surah.englishName, item.bookmark.numberInSurah)
                 },
-                modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp),
+                modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp).openRow(
+                    openReading != null && openReading.surahNumber == item.bookmark.surahNumber &&
+                        openReading.bookmarkedAyah == item.bookmark.numberInSurah,
+                ),
             )
         }
     }

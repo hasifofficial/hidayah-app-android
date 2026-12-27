@@ -1,5 +1,8 @@
 package com.hasifofficial.hidayah.features.quran.list
 
+import com.hasifofficial.hidayah.shared.ui.components.openRow
+import com.hasifofficial.hidayah.shared.ui.components.LocalOpenReading
+import com.hasifofficial.hidayah.app.navigation.AppRoute
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.Dp
@@ -61,7 +64,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppColors
 
 /**
  * All 114 surahs: a Quick Access row, then every surah. Phones show one
- * column; tablets lay the rows out in a grid.
+ * column; wide screens show it beside the open surah.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +74,7 @@ fun SurahListScreen(
     onOpenNotes: () -> Unit,
     onOpenLastRead: (surahNumber: Int, title: String?, ayah: Int) -> Unit,
     onOpenSettings: () -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
 ) {
     val viewModel = rememberSurahListViewModel()
     val colors = AppColors.current
@@ -87,6 +90,10 @@ fun SurahListScreen(
         viewModel.refreshLastRead()
         onPauseOrDispose { }
     }
+
+    // Beside a surah the list never reappears, so catch up when another one opens.
+    val openReading = LocalOpenReading.current
+    LaunchedEffect(openReading) { viewModel.refreshLastRead() }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -156,6 +163,7 @@ private fun SurahGrid(
     onOpenLastRead: (LastReadSurah) -> Unit,
 ) {
     val surahs = viewModel.surahs
+    val openReading = LocalOpenReading.current as? AppRoute.SurahDetail
     val quickAccessNumbers = LocalQuickAccessSurahNumbers.current
     val gridState = rememberLazyGridState()
     // A lazy grid keeps the first visible item in place when one is inserted above it, so the
@@ -211,7 +219,8 @@ private fun SurahGrid(
                     surah = surah,
                     fallbackNumber = index + 1,
                     onClick = { onSelect(surah, index + 1) },
-                    modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp),
+                    modifier = Modifier.loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp)
+                        .openRow(openReading != null && openReading.surahNumber == surah.number),
                 )
             }
         }

@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -59,7 +60,7 @@ import com.hasifofficial.hidayah.shared.ui.theme.AppFonts
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HisnChapterScreen(chapterId: Int, onOpenSettings: () -> Unit, onBack: () -> Unit) {
+fun HisnChapterScreen(chapterId: Int, onOpenSettings: () -> Unit, onBack: (() -> Unit)?) {
     val viewModel = rememberHisnulMuslimViewModel()
     val preferences = rememberReadingPreferences(ReadingBook.HISN)
     val colors = AppColors.current
@@ -132,11 +133,15 @@ private fun ChapterContent(
     val listState = rememberLazyListState()
 
     // Opens at the du'a whose bookmark was tapped, once. Index 0 is the header card.
+    // Beside the bookmark list another du'a of the same chapter can be tapped while it is open.
     LaunchedEffect(chapter.id) {
-        val id = viewModel.focusedDuaId ?: return@LaunchedEffect
-        viewModel.focusedDuaId = null
-        val index = chapter.duas.indexOfFirst { it.id == id }
-        if (index >= 0) listState.animateScrollToItem(index + 1)
+        snapshotFlow { viewModel.focusedDuaId }.collect { id ->
+            val index = chapter.duas.indexOfFirst { it.id == id }
+            // Another chapter's du'a is left for that chapter's reader.
+            if (index < 0) return@collect
+            viewModel.focusedDuaId = null
+            listState.animateScrollToItem(index + 1)
+        }
     }
 
     LazyColumn(modifier, state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {

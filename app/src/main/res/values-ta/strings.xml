@@ -343,6 +343,7 @@
     <string name="home_shortcuts_selected_title">முகப்பில்</string>
     <string name="home_shortcuts_available_title">மேலும் அம்சங்கள்</string>
     <string name="home_shortcuts_footer">%1$d குறுக்குவழிகள் வரை தேர்ந்தெடுக்கவும். வரிசை மாற்ற இழுக்கவும். \"அனைத்தும்\" எப்போதும் கடைசியில் வரும்.</string>
+    <string name="home_shortcuts_wide_footer">%1$d முதல் %2$d குறுக்குவழிகள் வரை தேர்ந்தெடுக்கவும். வரிசை மாற்ற இழுக்கவும். குறுகிய திரையில் முதல் %3$d மட்டுமே காட்டப்படும். \"அனைத்தும்\" எப்போதும் கடைசியில் வரும்.</string>
     <string name="home_shortcuts_full_footer">இன்னொன்றைச் சேர்க்க ஒரு குறுக்குவழியை நீக்கவும்.</string>
     <string name="home_shortcuts_reset">இயல்புநிலைக்கு மீட்டமை</string>
     <string name="home_shortcuts_add_accessibility">%1$s சேர்</string>
@@ -543,4 +544,12 @@
     <string name="setting_developer_flags_title">அம்சக் கொடிகள்</string>
     <string name="setting_developer_mode_on">டெவலப்பர் பயன்முறை இயக்கப்பட்டது</string>
     <string name="setting_developer_mode_off">டெவலப்பர் பயன்முறை முடக்கப்பட்டது</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">மெனுவைத் திற</string>
+    <string name="sidebar_read_title">வாசிப்பு</string>
+    <string name="sidebar_pray_title">தொழுகை</string>
+    <string name="sidebar_track_title">கண்காணிப்பு</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">வாசிக்க ஒன்றைத் தேர்ந்தெடுக்கவும்</string>
 </resources>

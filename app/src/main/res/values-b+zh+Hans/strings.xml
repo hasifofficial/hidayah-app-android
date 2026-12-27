@@ -343,6 +343,7 @@
     <string name="home_shortcuts_selected_title">首页显示</string>
     <string name="home_shortcuts_available_title">更多功能</string>
     <string name="home_shortcuts_footer">最多选择%1$d个快捷方式。拖动以重新排序。“全部”始终排在最后。</string>
+    <string name="home_shortcuts_wide_footer">选择%1$d到%2$d个快捷方式。拖动以重新排序。较窄的屏幕只显示前%3$d个。“全部”始终排在最后。</string>
     <string name="home_shortcuts_full_footer">移除一个快捷方式后才能添加新的。</string>
     <string name="home_shortcuts_reset">恢复默认</string>
     <string name="home_shortcuts_add_accessibility">添加%1$s</string>
@@ -543,4 +544,12 @@
     <string name="setting_developer_flags_title">功能开关</string>
     <string name="setting_developer_mode_on">开发者模式已开启</string>
     <string name="setting_developer_mode_off">开发者模式已关闭</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">打开菜单</string>
+    <string name="sidebar_read_title">阅读</string>
+    <string name="sidebar_pray_title">礼拜</string>
+    <string name="sidebar_track_title">追踪</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">选择要阅读的内容</string>
 </resources>

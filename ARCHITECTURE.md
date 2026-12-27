@@ -44,17 +44,16 @@ app ──► features ──► core
 app/
   AppContainer.kt   Composition root
   navigation/       AppRouter, AppRoute, AppTab, SettingsRoute, DeeplinkManager
-  root/             RootScreen, Settings and What's New dialogs, HidayahLogo
+  root/             RootScreen, Sidebar, ListDetailScene, Settings and What's New dialogs, HidayahLogo
 ```
 
 - `HidayahApplication` creates one `AppContainer` per process, and restores notification schedules.
 - `AppContainer` builds the services and shared state: `Storage`, `HidayahStore`, `TaskManager`, `TrackerNotificationScheduler`, `WidgetRefresher`, `SurahService`, `SurahCatalog`, `PrayerTimesManager`, `AppRouter` and `DeeplinkManager`. Composables reach it through `LocalAppContainer`.
 - `MainActivity` hosts Compose, installs the splash screen, asks for notification permission (only on a fresh start and only while not granted, never when a fold, unfold or rotation recreates it) and passes deep links to `DeeplinkManager`. Each intent's link is handled once, including when Android restores the app, and a rotation does not handle it again.
-- `RootScreen` owns adaptive navigation with `NavigationSuiteScaffold`:
-  - bottom bar under 600dp wide
-  - navigation rail from 600dp
-  - sidebar drawer with the logo from 840dp
-  - navigation is hidden while Qibla is open
+- `RootScreen` owns adaptive navigation (see "Wide screens"):
+  - bottom bar under 600dp wide, hidden while Qibla is open
+  - feature sidebar behind a menu button from 600dp
+  - feature sidebar kept open from 1000dp
 - `AppRouter` owns tab selection, one Navigation 3 back stack per tab (`SnapshotStateList<AppRoute>`), the Settings back stack and dialog state. Each stack starts with its tab's root route. Selecting the current tab again pops it to its root.
 - Settings and What's New are full-screen `Dialog`s. Settings has its own back stack (`SettingsRoute`).
 - What's New pages come from the `androidWhatsNewPagesConfig` flag. Their illustrations are hosted as 960×660 PNGs, light and dark (`https://hidayah.hasifofficial.com/mobile/assets/whatsnew/`, with a folder per release from 2.1, such as `2.1/`), shared with iOS and named by each page's `imageUrl` and `imageUrlDark`, and loaded by `WhatsNewImageLoader`, which keeps them in memory and in the cache directory for a week. Only `whats_new_performance` (the fallback page when the config has none) and `whats_new_placeholder` (shown while hosted art loads, or if it fails) are bundled. The art is drawn by scripts kept in the iOS repo's history; see "Illustrations" in its ARCHITECTURE.md.
@@ -82,6 +81,7 @@ core/
 ```
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler, preferences and clock (`now: () -> LocalDateTime`) through its constructor. Its state (`tasks`, `customCategories`, `history`, `activeDayKey`, `dayStartMinutes`) is Compose snapshot state, so screens that read it recompose when it changes. It is main-thread only.
+- The user arranges categories in `TrackerArrangeScreen` (the Rearrange button on the tracker) and tasks by dragging them on their category's card in edit mode; both use `ReorderColumn`, which saves when the finger lifts. The category order is a list of category IDs under `trackerCategoryOrder`; categories not in it, such as a new custom one, come last. A task's order is its place in `tasks`. Anything that lists tasks across categories, such as the widget, uses `TaskManager.orderedTasks`, which follows both.
 - `TaskManager.history` holds day summaries (counts only). `summary(dayKey)` reads them; `record(dayKey)` loads a past day's task list from the store the first time and caches it.
 - A tracker day runs from the chosen reset time (midnight to 6 AM) to the next. `TrackerDayKey` computes day keys (`yyyy-MM-dd`); `TaskManager` rolls over on resume and with a timer at the next reset time.
 - `HidayahStore` owns the Room database (see Persistence). `Storage` wraps `SharedPreferences` for small preferences; `Storage.Key` lists every key.
@@ -129,7 +129,7 @@ Examples:
 - Mushaf pages follow the Tajweed Colors setting (`ReadingPreferences.showTajweed`); in Mushaf mode Reading Settings shows that switch in its own card while the text settings are greyed out, and the toolbar's info button opens the Tajweed Guide. The colour key (`TajweedLegend`) shows one row per colour (`TajweedSwatch`), naming the rules that share it; the Mushaf also colours heavy letters (tafkhim), which the List mode text doesn't mark, so in Mushaf mode the key and the guide add a dark blue row for them.
 - A long press on an ayah in the Mushaf (a still finger, so swipes, taps and pinches still win) highlights it and opens `MushafAyahBar` with Play, Bookmark and Note; the bookmark and note are the same records List mode uses, and bookmarked and noted ayahs get a mark above their end marker. Play recites from that ayah on in the reciter chosen in List mode (`MushafRecitation`: `SurahRecitationSource` looks up a surah's ayah audio once, `MushafAudioPlayer` plays it), turning the page when it reads past the page or spread on screen; `MushafRecitationBar` pauses and stops it, and leaving the Mushaf stops it. TalkBack offers a page action to play.
 - Pinching zooms a Mushaf page up to 4x around the fingers and a double tap zooms 2.5x around the tapped spot (`MushafViewModel.zoomScale`). `mushafPinch` only takes over once two fingers are down, so one-finger swipes still turn pages; while zoomed `MushafZoomedPage` draws the page or spread at its zoomed size, so the text stays sharp, and scrolls it in both directions. Turning a page zooms back out.
-- `MushafScreen` hides the rail or drawer on wide screens. Its spreads turn like a book in `MushafBookPager`, which records each page in a graphics layer; `MushafPageCurl` draws those layers in strips around a cylinder. With TalkBack or animations off, spreads slide in `MushafSpreadPager` instead.
+- `MushafScreen` hides the sidebar on wide screens. Its spreads turn like a book in `MushafBookPager`, which records each page in a graphics layer; `MushafPageCurl` draws those layers in strips around a cylinder. With TalkBack or animations off, spreads slide in `MushafSpreadPager` instead.
 
 ### Qibla AR
 
@@ -185,10 +185,21 @@ Naming rule: name components by responsibility, not by the first screen that use
 
 `RootScreen` provides `LocalWidthClass` (`COMPACT` < 600dp ≤ `MEDIUM` < 840dp ≤ `EXPANDED`). Screens use the helpers in `shared/ui/components/Layout.kt`:
 
-- `isWideLayout` for two-column layouts
+- `isWideLayout` for layouts that only make sense on a wide screen
 - `ContentWidth { }` to keep reading text from stretching across a tablet
-- `ContentMaxWidth` (760dp): lists and Home are one column on every screen, centred on tablets at this width
+- `ContentMaxWidth` (760dp): a single column (a list, or Home with nothing for a second column) is centred at this width
+- `MinWidthForTwoColumns` (640dp) and `TwoColumnMaxWidth` (1200dp): Home and the tracker switch to two columns by the width they are given, not the device
 - `columnSideSpace(width)` and `Modifier.horizontalBleed(space)`: let a sideways-scrolling card row (Quick Access, Bookmarks) run past the centred column to the screen edges instead of being cut off at it, with its first card still lined up with the column
+
+### Wide screens
+
+From 600dp `RootScreen` shows a sidebar instead of the bottom bar.
+
+- `SidebarContent` lists Home, Search and every feature that is on, grouped by `SidebarSection`. Which row is selected is worked out from the back stacks (`AppRouter.sidebarItem`), never stored, so deep links, Home shortcuts and folding keep it right. Features still open on a tab's stack (`SidebarItem.tab`), which is what the bottom bar shows after folding.
+- In windows of 1000dp or more the sidebar stays open. In narrower ones it opens from the menu button (`LocalSidebarButton`, drawn by `AppTopBar`) and closes after a choice. Screens that set `AppRouter.screenHidesNavigation`, such as the Mushaf, hide it, and Qibla hides the one that stays open.
+- The Quran, bookmark, note and Hisnul Muslim lists show beside what is open from them in windows of 700dp or more. `ListDetailSceneStrategy` shows two entries of the one back stack side by side, so the stack is the same as on a phone and folding keeps everything open. The Mushaf still takes the whole screen. Lists open things with `AppRouter.openFromList` and go back with `AppRouter.close`; mark a new list with `listPane` and add it to `AppRoute.isReadingList`.
+- A list beside the reader is never resumed again, so it follows `LocalOpenReading` and `HidayahStore.quranMarksVersion` to catch up.
+- Home's shortcut row grows with its width: up to 6 on a wide screen, where Settings lets the user pick 4 to 6, and 3 on a phone. Until enough are picked, `HomeShortcuts.wideFeatures` fills the rest.
 
 Every screen must work from 360dp phones to large tablets, in portrait and landscape, and on foldables when folded and unfolded (unfolding recreates the activity).
 

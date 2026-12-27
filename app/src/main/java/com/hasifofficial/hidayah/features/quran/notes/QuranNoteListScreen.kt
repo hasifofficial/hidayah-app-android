@@ -1,5 +1,9 @@
 package com.hasifofficial.hidayah.features.quran.notes
 
+import com.hasifofficial.hidayah.shared.ui.components.openRow
+import com.hasifofficial.hidayah.shared.ui.components.LocalOpenReading
+import androidx.compose.runtime.LaunchedEffect
+import com.hasifofficial.hidayah.app.navigation.AppRoute
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -85,6 +89,11 @@ fun QuranNoteListScreen(
         onPauseOrDispose { }
     }
 
+    // Notes can change in the surah open beside the list.
+    val marksVersion = container.store.quranMarksVersion
+    LaunchedEffect(marksVersion) { viewModel.refresh() }
+    val openReading = LocalOpenReading.current as? AppRoute.SurahDetail
+
     Scaffold(
         containerColor = colors.appBackground,
         topBar = {
@@ -146,7 +155,10 @@ fun QuranNoteListScreen(
                         onClick = { onSelect(item.note.surahNumber, item.surahName, item.note.numberInSurah) },
                         onEdit = { onEdit(item.note.surahNumber, item.note.numberInSurah) },
                         onDelete = { viewModel.delete(item) },
-                        modifier = Modifier.animateItem().loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp),
+                        modifier = Modifier.animateItem().loadAnimation(delayMillis = minOf(index * 25, 300), offset = 10.dp).openRow(
+                            openReading != null && openReading.surahNumber == item.note.surahNumber &&
+                                openReading.bookmarkedAyah == item.note.numberInSurah,
+                        ),
                     )
                 }
             }

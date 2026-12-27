@@ -7,4 +7,6 @@
     <string name="tracker_edit_category_intro_subtitle">重新命名或选择其他图标。</string>
     <string name="tracker_delete_category_alert_title">删除类别？</string>
     <string name="tracker_delete_category_alert_message">“%1$s”中的所有任务也会被删除。此操作无法撤销。</string>
+    <string name="tracker_arrange_title">重新排序</string>
+    <string name="tracker_arrange_categories_note">拖动即可更改类别的顺序。如需重新排列任务，请点按类别卡片上的铅笔图标。</string>
 </resources>

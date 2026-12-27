@@ -104,6 +104,7 @@ fun SurahDetailScreen(
     bookmarkedAyah: Int?,
     onBack: () -> Unit,
     onOpenNote: (surahNumber: Int, numberInSurah: Int, arabic: String?) -> Unit,
+    showsBack: Boolean = true,
 ) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
@@ -129,7 +130,7 @@ fun SurahDetailScreen(
         QuranReadingMode.LIST -> SurahListReader(
             viewModel = viewModel,
             preferences = preferences,
-            onBack = onBack,
+            onBack = onBack.takeIf { showsBack },
             onOpenReadingSettings = openReadingSettings,
             onShare = { shareText(context, it) },
             onOpenNote = { ayah -> onOpenNote(surahNumber, ayah.numberInSurah, ayah.arabic) },
@@ -161,7 +162,7 @@ fun SurahDetailScreen(
 private fun SurahListReader(
     viewModel: SurahDetailViewModel,
     preferences: ReadingPreferences,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onOpenReadingSettings: () -> Unit,
     onShare: (String) -> Unit,
     onOpenNote: (SurahDetailAyah) -> Unit,

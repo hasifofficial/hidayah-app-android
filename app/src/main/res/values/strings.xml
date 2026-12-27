@@ -343,6 +343,7 @@
     <string name="home_shortcuts_selected_title">On Home</string>
     <string name="home_shortcuts_available_title">More Features</string>
     <string name="home_shortcuts_footer">Choose up to %1$d shortcuts. Drag to reorder. All always comes last.</string>
+    <string name="home_shortcuts_wide_footer">Choose %1$d to %2$d shortcuts. Drag to reorder. A narrow screen shows only the first %3$d. All always comes last.</string>
     <string name="home_shortcuts_full_footer">Remove a shortcut to add another.</string>
     <string name="home_shortcuts_reset">Reset to Default</string>
     <string name="home_shortcuts_add_accessibility">Add %1$s</string>
@@ -546,4 +547,12 @@
     <string name="setting_developer_flags_title">Feature flags</string>
     <string name="setting_developer_mode_on">Developer mode is on</string>
     <string name="setting_developer_mode_off">Developer mode is off</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">Open menu</string>
+    <string name="sidebar_read_title">Read</string>
+    <string name="sidebar_pray_title">Pray</string>
+    <string name="sidebar_track_title">Track</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">Choose something to read</string>
 </resources>

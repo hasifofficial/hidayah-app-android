@@ -343,6 +343,7 @@
     <string name="home_shortcuts_selected_title">Di Utama</string>
     <string name="home_shortcuts_available_title">Ciri Lain</string>
     <string name="home_shortcuts_footer">Pilih sehingga %1$d pintasan. Seret untuk menyusun semula. Semua sentiasa di hujung.</string>
+    <string name="home_shortcuts_wide_footer">Pilih %1$d hingga %2$d pintasan. Seret untuk menyusun semula. Skrin sempit hanya memaparkan %3$d yang pertama. Semua sentiasa di hujung.</string>
     <string name="home_shortcuts_full_footer">Buang satu pintasan untuk menambah yang lain.</string>
     <string name="home_shortcuts_reset">Set Semula ke Asal</string>
     <string name="home_shortcuts_add_accessibility">Tambah %1$s</string>
@@ -543,4 +544,12 @@
     <string name="setting_developer_flags_title">Bendera ciri</string>
     <string name="setting_developer_mode_on">Mod pembangun dihidupkan</string>
     <string name="setting_developer_mode_off">Mod pembangun dimatikan</string>
+
+    <!-- Sidebar on tablets and unfolded foldables -->
+    <string name="sidebar_open">Buka menu</string>
+    <string name="sidebar_read_title">Baca</string>
+    <string name="sidebar_pray_title">Solat</string>
+    <string name="sidebar_track_title">Jejak</string>
+    <!-- Shown beside a list until a surah or chapter is chosen -->
+    <string name="list_detail_empty_title">Pilih sesuatu untuk dibaca</string>
 </resources>

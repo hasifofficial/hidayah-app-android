@@ -35,6 +35,9 @@ class TaskManager(
         private set
     var customCategories by mutableStateOf<List<CustomCategory>>(emptyList())
         private set
+    /** Category IDs in the order the user arranged them; empty until then. */
+    var categoryOrder by mutableStateOf<List<String>>(emptyList())
+        private set
     var history by mutableStateOf<List<TrackerDayRecord>>(emptyList())
         private set
     var activeDayKey by mutableStateOf<String?>(null)
@@ -102,6 +105,7 @@ class TaskManager(
         val snapshot = store.loadTrackerData()
         tasks = snapshot.tasks
         customCategories = snapshot.customCategories
+        categoryOrder = snapshot.categoryOrder
         history = snapshot.history
         activeDayKey = snapshot.activeDayKey
         startDayKey = snapshot.startDayKey
@@ -159,8 +163,48 @@ class TaskManager(
         history = historyEngine.upsert(historyEngine.makeRecord(tasks, dayKey), dayKey, history)
     }
 
-    fun allCategories(): List<Category> =
-        DefaultCategory.entries.map { Category.Default(it) } + customCategories.map { Category.Custom(it) }
+    /**
+     * Every category in the user's order. Ones not arranged yet, such as a new custom category,
+     * come last in their usual order.
+     */
+    fun allCategories(): List<Category> {
+        val categories = DefaultCategory.entries.map { Category.Default(it) } + customCategories.map { Category.Custom(it) }
+        return categories.sortedByRank(categoryOrder) { it.id }
+    }
+
+    /** Today's tasks in the order the tracker shows them: by category, then by their place in it. */
+    val orderedTasks: List<TaskDetails>
+        get() = tasks.sortedByRank(allCategories().map { it.id }) { it.category.id }
+
+    /** Sorts by where each item's ID is in [order], unknown IDs last. Stable, so equals keep their order. */
+    private fun <T> List<T>.sortedByRank(order: List<String>, id: (T) -> String): List<T> {
+        val ranks = order.withIndex().associate { it.value to it.index }
+        return sortedBy { ranks[id(it)] ?: Int.MAX_VALUE }
+    }
+
+    /** Moves a category, by positions in [allCategories]. */
+    fun moveCategory(from: Int, to: Int) {
+        val ids = allCategories().map { it.id }
+        if (from == to || from !in ids.indices || to !in ids.indices) return
+        categoryOrder = ids.moving(from, to)
+        store.saveCategoryOrder(categoryOrder)
+        onDataSaved?.invoke()
+    }
+
+    /**
+     * Moves a task within [category], by positions in [tasks] for that category. Tasks in other
+     * categories stay where they are.
+     */
+    fun moveTask(category: Category, from: Int, to: Int) {
+        val current = tasks(category)
+        if (from == to || from !in current.indices || to !in current.indices) return
+        val moved = current.moving(from, to).iterator()
+        tasks = tasks.map { if (it.category.id == category.id) moved.next() else it }
+        saveData()
+    }
+
+    private fun <T> List<T>.moving(from: Int, to: Int): List<T> =
+        toMutableList().apply { add(to, removeAt(from)) }
 
     fun tasks(category: Category): List<TaskDetails> = tasks.filter { it.category.id == category.id }
 
@@ -244,6 +288,7 @@ class TaskManager(
         dayStartMinutes = 0
         tasks = emptyList()
         customCategories = emptyList()
+        categoryOrder = emptyList()
         history = emptyList()
         activeDayKey = todayKey
         startDayKey = activeDayKey
