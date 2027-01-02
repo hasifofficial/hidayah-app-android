@@ -67,10 +67,12 @@ class AppContainer(val context: Context) {
     val featureFlags = FeatureFlags(deviceStorage, FeatureService(apiClient, deviceId = DeviceId.get(deviceStorage)))
 
     private val prayerService = PrayerTimesService(apiClient)
+    private val hostedService = HostedTimetableService(apiClient)
     val prayerManager = PrayerTimesManager(
         storage = storage,
         cache = deviceStorage,
-        loader = PrayerTimetableLoader(prayerService, ESolatService(apiClient), HostedTimetableService(apiClient)),
+        loader = PrayerTimetableLoader(prayerService, ESolatService(apiClient), hostedService),
+        hosted = hostedService,
         locator = AndroidPrayerLocator(context, prayerService::getTimeZone),
         scheduler = PrayerNotificationScheduler(context, deviceStorage),
         scope = appScope,
