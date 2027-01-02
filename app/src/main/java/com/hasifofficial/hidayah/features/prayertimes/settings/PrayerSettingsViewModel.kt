@@ -20,7 +20,6 @@ import com.hasifofficial.hidayah.core.models.prayer.PrayerPlace
 import com.hasifofficial.hidayah.core.models.prayer.PrayerPlaceMode
 import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
 import com.hasifofficial.hidayah.core.models.prayer.PrayerSettings
-import com.hasifofficial.hidayah.core.prayer.JakimZone
 import com.hasifofficial.hidayah.core.prayer.KemenagCity
 import com.hasifofficial.hidayah.core.prayer.PrayerTimeText
 import com.hasifofficial.hidayah.core.prayer.PrayerTimesManager
@@ -115,7 +114,7 @@ class PrayerSettingsViewModel(val manager: PrayerTimesManager, private val conte
         PrayerSelection.METHOD -> listOf(choice(context.getString(R.string.prayer_method_automatic_choice), "")) +
             PrayerCalculationMethod.all.map { choice(it.name, it.id.toString()) }
         PrayerSelection.ZONE -> listOf(choice(context.getString(R.string.prayer_zone_automatic_choice), "")) +
-            JakimZone.all.map { choice("${it.id} · ${it.name}", it.id) }
+            manager.zones.zones.map { choice("${it.id} · ${it.name}", it.id) }
         PrayerSelection.CITY -> listOf(choice(context.getString(R.string.prayer_city_automatic_choice), "")) +
             KemenagCity.all.map { choice("${it.name} · ${it.province}", it.id) }
         PrayerSelection.ASR -> AsrMethod.entries.map { choice(context.getString(it.titleRes), it.name) }
@@ -139,7 +138,7 @@ class PrayerSettingsViewModel(val manager: PrayerTimesManager, private val conte
     fun select(value: String, selection: PrayerSelection) = manager.update { settings ->
         when (selection) {
             PrayerSelection.METHOD -> settings.copy(methodId = value.toIntOrNull())
-            PrayerSelection.ZONE -> settings.copy(jakimZone = JakimZone.zone(value)?.id)
+            PrayerSelection.ZONE -> settings.copy(jakimZone = manager.zones.zone(value)?.id)
             PrayerSelection.CITY -> settings.copy(kemenagCity = KemenagCity.city(value)?.id)
             PrayerSelection.ASR -> settings.copy(asrMethod = AsrMethod.valueOf(value))
             PrayerSelection.HIGH_LATITUDE -> settings.copy(highLatitudeRule = HighLatitudeRule.valueOf(value))

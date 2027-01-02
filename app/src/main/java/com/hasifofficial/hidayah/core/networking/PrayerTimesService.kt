@@ -38,6 +38,8 @@ class PrayerTimesQuery(val basis: Basis, from: Instant, days: Int) {
         val kemenagCity: String? = null,
         /** Goes up when the same choices are asked for differently, so times saved before are downloaded again. */
         val revision: Int = REVISION,
+        /** The `JakimZoneList.version` that [jakimZone] is a code from; null is 1, or no zone. */
+        val jakimZoneList: Int? = null,
     ) {
         /** The authority whose times these are: the one chosen, or with Automatic, the country's. */
         val authority: PrayerAuthority?

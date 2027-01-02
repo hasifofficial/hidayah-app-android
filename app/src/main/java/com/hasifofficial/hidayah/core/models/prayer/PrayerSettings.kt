@@ -3,6 +3,7 @@ package com.hasifofficial.hidayah.core.models.prayer
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import com.hasifofficial.hidayah.R
+import com.hasifofficial.hidayah.core.prayer.JakimZoneList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToLong
@@ -142,6 +143,8 @@ data class PrayerSettings(
     val methodId: Int? = null,
     /** The JAKIM zone the user chose; null finds it from the place. */
     val jakimZone: String? = null,
+    /** The [JakimZoneList.version] that [jakimZone] is a code from; null is 1, before JAKIM reassigned its codes. */
+    val jakimZoneList: Int? = null,
     /** The Kemenag city the user chose; null finds it from the place. */
     val kemenagCity: String? = null,
     val asrMethod: AsrMethod = AsrMethod.STANDARD,
@@ -166,6 +169,12 @@ data class PrayerSettings(
      */
     val hasCompletedSetup: Boolean = false,
 ) {
+    /** With a chosen zone moved to its code in [list]: SWK08 was Kuching before JAKIM gave it to Sibu. */
+    fun adopting(list: JakimZoneList): PrayerSettings {
+        if (jakimZone == null || jakimZoneList == list.version) return this
+        return copy(jakimZone = list.current(jakimZone, jakimZoneList ?: 1, place), jakimZoneList = list.version)
+    }
+
     fun adjustment(prayer: Prayer): Int = adjustments[prayer] ?: 0
 
     fun withAdjustment(prayer: Prayer, minutes: Int): PrayerSettings {

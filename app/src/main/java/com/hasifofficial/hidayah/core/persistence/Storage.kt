@@ -30,6 +30,7 @@ class Storage(context: Context, name: String = "hidayah_preferences") {
         featureFlagConfig,
         prayerSettings,
         prayerTimetable,
+        jakimZones,
         prayerNextAlarm,
         prayerExactAlarmDismissed,
         tasbihFreeCountVibrateInterval,

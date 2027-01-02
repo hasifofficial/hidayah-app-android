@@ -13,6 +13,7 @@ import com.hasifofficial.hidayah.core.models.prayer.PrayerSchedule
 import com.hasifofficial.hidayah.core.models.prayer.PrayerSettings
 import com.hasifofficial.hidayah.core.models.prayer.PrayerTimesSource
 import com.hasifofficial.hidayah.core.models.prayer.zoneIdOf
+import com.hasifofficial.hidayah.core.networking.HostedTimetableServiceable
 import com.hasifofficial.hidayah.core.networking.PrayerTimesQuery
 import com.hasifofficial.hidayah.core.persistence.Storage
 import com.hasifofficial.hidayah.core.qibla.QiblaCoordinate
@@ -34,13 +35,14 @@ import java.time.temporal.ChronoUnit
  * A timetable covers several weeks and is kept on the device, so times show offline. Nothing is
  * downloaded until the user sets up a place. Its state is Compose snapshot state. Main thread only.
  *
- * @param storage holds the settings. [cache] holds the timetable, which isn't worth backing up.
+ * @param storage holds the settings. [cache] holds the timetable and JAKIM's zones, which aren't worth backing up.
  * @param scope outlives any one screen, on the main thread.
  */
 class PrayerTimesManager(
     private val storage: Storage,
     private val cache: Storage,
     private val loader: PrayerTimetableLoader,
+    private val hosted: HostedTimetableServiceable,
     private val locator: PrayerLocating,
     private val scheduler: PrayerNotificationScheduler,
     private val scope: CoroutineScope,
@@ -63,7 +65,14 @@ class PrayerTimesManager(
     var settings by mutableStateOf(storage.getObject(Storage.Key.prayerSettings, PrayerSettings.serializer()) ?: PrayerSettings())
         private set
     private var timetable by mutableStateOf(cache.getObject(Storage.Key.prayerTimetable, PrayerTimetable.serializer()))
-    var schedule by mutableStateOf(timetable?.schedule(settings))
+    var schedule by mutableStateOf<PrayerSchedule?>(null)
+        private set
+
+    /** JAKIM's zones: the bundled list until a later one downloads. */
+    var zones by mutableStateOf(
+        cache.getObject(Storage.Key.jakimZones, JakimZoneList.serializer())?.takeIf { it.replaces(JakimZoneList.bundled) }
+            ?: JakimZoneList.bundled,
+    )
         private set
     var isRefreshing by mutableStateOf(false)
         private set
@@ -82,12 +91,17 @@ class PrayerTimesManager(
 
     private var refreshing: Deferred<Unit>? = null
     private var needsAnotherRefresh = false
+    private var nextZonesCheck: Instant? = null
+
+    init {
+        adoptZones()
+    }
 
     /** Whether the user has chosen where the times are for. */
     val hasPlace: Boolean get() = settings.placeMode != null
 
     /** The JAKIM zone the settings lead to; null when JAKIM's times don't apply. */
-    val jakimZone: JakimZone? get() = basis?.takeIf { it.usesJakim }?.jakimZone?.let(JakimZone::zone)
+    val jakimZone: JakimZone? get() = basis?.takeIf { it.usesJakim }?.jakimZone?.let(zones::zone)
 
     /** The Kemenag city the settings lead to; null when Kemenag's times don't apply. */
     val kemenagCity: KemenagCity?
@@ -119,8 +133,9 @@ class PrayerTimesManager(
 
     /** Changes the settings, and downloads again when the times themselves change. */
     fun update(change: (PrayerSettings) -> PrayerSettings) {
-        if (!save(change(settings))) return
-        schedule = timetable?.schedule(settings)
+        val changed = change(settings)
+        if (!save(if (changed.jakimZone != settings.jakimZone) changed.copy(jakimZoneList = zones.version) else changed)) return
+        schedule = timetable?.schedule(settings, zones)
         publish()
         if (basis != null && basis != timetable?.basis) scope.launch { refresh(locating = false) }
     }
@@ -196,6 +211,7 @@ class PrayerTimesManager(
 
     private suspend fun performRefresh(locating: Boolean) {
         val locationProblem = if (locating && settings.placeMode == PrayerPlaceMode.AUTOMATIC) followDevice() else null
+        refreshZones()
 
         val basis = basis
         val place = settings.place
@@ -232,13 +248,39 @@ class PrayerTimesManager(
         )
         timetable = downloaded
         cache.putObject(Storage.Key.prayerTimetable, PrayerTimetable.serializer(), downloaded)
-        schedule = downloaded.schedule(settings)
+        schedule = downloaded.schedule(settings, zones)
         settle(locationProblem)
     }
 
     private fun settle(locationProblem: Problem?) {
         problem = if (schedule?.day(now()) == null) Problem.NO_TIMES else locationProblem
         publish()
+    }
+
+    /** Looks for a later list of JAKIM's zones now and then, while it matters. Without an answer the list already here is kept. */
+    private suspend fun refreshZones() {
+        if (basis?.usesJakim != true) return
+        if (nextZonesCheck?.let { now() < it } == true) return
+        val list = try {
+            hosted.getJakimZones()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        nextZonesCheck = now().plus(if (list == null) ZONES_RETRY_AGE else ZONES_AGE)
+        if (list == null || !list.replaces(zones)) return
+        zones = list
+        cache.putObject(Storage.Key.jakimZones, JakimZoneList.serializer(), list)
+        adoptZones()
+    }
+
+    /** Brings the chosen zone and the saved times in line with [zones]. */
+    private fun adoptZones() {
+        save(settings.adopting(zones))
+        // These could be another area's times, so none show until the right ones download.
+        if (timetable?.isForReassignedZone(zones) == true) timetable = null
+        schedule = timetable?.schedule(settings, zones)
     }
 
     /** Moves the place to the device's when it has gone far enough. */
@@ -269,7 +311,7 @@ class PrayerTimesManager(
         get() {
             val place = settings.place ?: return null
             val zone = if (JakimZone.covers(place.timeZoneId)) {
-                settings.jakimZone ?: JakimZone.nearest(place.latitude, place.longitude)?.id
+                settings.jakimZone ?: zones.nearest(place.latitude, place.longitude)?.id
             } else {
                 null
             }
@@ -287,6 +329,7 @@ class PrayerTimesManager(
                 highLatitudeRule = settings.highLatitudeRule,
                 jakimZone = zone,
                 kemenagCity = city,
+                jakimZoneList = if (zone == null) null else zones.version,
             )
         }
 
@@ -323,6 +366,12 @@ class PrayerTimesManager(
 
         /** How far the device moves before the place changes. */
         const val MOVED_METERS = 5_000.0
+
+        /** How long until the server is asked for JAKIM's zones again. */
+        private val ZONES_AGE: Duration = Duration.ofHours(6)
+
+        /** The same, when it couldn't be reached. */
+        private val ZONES_RETRY_AGE: Duration = Duration.ofHours(1)
     }
 }
 
@@ -337,10 +386,15 @@ data class PrayerTimetable(
     val source: PrayerTimesSource = PrayerTimesSource.ALADHAN,
     val isFallback: Boolean = false,
 ) {
-    fun schedule(settings: PrayerSettings): PrayerSchedule {
+    /** Whether these are e-Solat's times for a code saved before JAKIM gave it to another area. */
+    fun isForReassignedZone(zones: JakimZoneList): Boolean =
+        source == PrayerTimesSource.E_SOLAT && basis.jakimZone != null &&
+            zones.wasReassigned(basis.jakimZone, basis.jakimZoneList ?: 1)
+
+    fun schedule(settings: PrayerSettings, zones: JakimZoneList): PrayerSchedule {
         // The official area the times are for, when it isn't just the place.
         val zoneName = when (source) {
-            PrayerTimesSource.E_SOLAT -> basis.jakimZone?.let(JakimZone::zone)?.name
+            PrayerTimesSource.E_SOLAT -> basis.jakimZone?.let(zones::zone)?.name
             PrayerTimesSource.KEMENAG -> basis.kemenagCity?.let(KemenagCity::city)?.name
             PrayerTimesSource.MUIS, PrayerTimesSource.ALADHAN -> null
         }

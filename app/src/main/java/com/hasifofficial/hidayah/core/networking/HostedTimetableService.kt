@@ -2,6 +2,7 @@ package com.hasifofficial.hidayah.core.networking
 
 import com.hasifofficial.hidayah.core.models.prayer.HostedTimetableResponse
 import com.hasifofficial.hidayah.core.models.prayer.PrayerTimesSource
+import com.hasifofficial.hidayah.core.prayer.JakimZoneList
 
 /** A timetable the app's server keeps. */
 sealed interface HostedTimetable {
@@ -41,14 +42,26 @@ sealed class HostedTimetableEndpoints(override val path: String) : Endpoint {
 
     /** "/prayer/v1/id/2027/dki-jakarta/kota-jakarta.json". */
     class Indonesia(city: String, year: Int) : HostedTimetableEndpoints("/prayer/v1/id/$year/$city.json")
+
+    /** JAKIM's zones. */
+    data object JakimZones : HostedTimetableEndpoints("/prayer/v1/my/zones.json") {
+        /** The times wait for it, and the saved list will do. */
+        override val connectTimeoutMillis: Int get() = 8_000
+        override val readTimeoutMillis: Int get() = 8_000
+    }
 }
 
 interface HostedTimetableServiceable {
     /** Throws when the year isn't up yet (the server answers 404). */
     suspend fun getTimetable(timetable: HostedTimetable, year: Int): HostedTimetableResponse
+
+    suspend fun getJakimZones(): JakimZoneList
 }
 
 class HostedTimetableService(private val apiClient: ApiClient) : HostedTimetableServiceable {
     override suspend fun getTimetable(timetable: HostedTimetable, year: Int): HostedTimetableResponse =
         apiClient.request(timetable.endpoint(year), HostedTimetableResponse.serializer())
+
+    override suspend fun getJakimZones(): JakimZoneList =
+        apiClient.request(HostedTimetableEndpoints.JakimZones, JakimZoneList.serializer())
 }

@@ -1,0 +1,1034 @@
+{
+  "format": 1,
+  "country": "MY",
+  "authority": "Jabatan Kemajuan Islam Malaysia (JAKIM)",
+  "source": "https://www.e-solat.gov.my",
+  "updatedAt": "2027-01-02T00:00:00Z",
+  "version": 2,
+  "replacements": {
+    "1": {
+      "SGR01": ["SGR03", "SGR01", "SGR02", "SGR04", "SGR05"],
+      "SGR02": ["SGR07", "SGR06"],
+      "SGR03": ["SGR08", "SGR09"],
+      "SWK01": ["SWK03", "SWK01", "SWK02"],
+      "SWK02": ["SWK05", "SWK01"],
+      "SWK03": ["SWK06", "SWK04", "SWK05"],
+      "SWK04": ["SWK08", "SWK07"],
+      "SWK05": ["SWK09"],
+      "SWK06": ["SWK10"],
+      "SWK07": ["SWK11"],
+      "SWK08": ["SWK12"],
+      "SWK09": []
+    }
+  },
+  "zones": [
+    {
+      "id": "JHR01",
+      "name": "Pulau Aur dan Pulau Pemanggil",
+      "points": [
+        {"latitude": 2.45, "longitude": 104.52},
+        {"latitude": 2.58, "longitude": 104.33}
+      ]
+    },
+    {
+      "id": "JHR02",
+      "name": "Johor Bahru, Kota Tinggi, Mersing, Kulai",
+      "points": [
+        {"latitude": 1.49, "longitude": 103.74},
+        {"latitude": 1.66, "longitude": 103.6},
+        {"latitude": 1.74, "longitude": 103.9},
+        {"latitude": 2.43, "longitude": 103.84},
+        {"latitude": 1.4, "longitude": 104.13},
+        {"latitude": 1.42, "longitude": 103.63},
+        {"latitude": 1.83, "longitude": 103.66},
+        {"latitude": 2.27, "longitude": 103.86},
+        {"latitude": 2.4, "longitude": 103.6},
+        {"latitude": 1.56, "longitude": 104.23},
+        {"latitude": 1.93, "longitude": 104.11},
+        {"latitude": 1.47, "longitude": 103.9},
+        {"latitude": 2.0, "longitude": 103.7}
+      ]
+    },
+    {
+      "id": "JHR03",
+      "name": "Kluang, Pontian",
+      "points": [
+        {"latitude": 2.03, "longitude": 103.32},
+        {"latitude": 1.49, "longitude": 103.39},
+        {"latitude": 1.83, "longitude": 103.3},
+        {"latitude": 2.25, "longitude": 103.55},
+        {"latitude": 1.51, "longitude": 103.51},
+        {"latitude": 1.63, "longitude": 103.28},
+        {"latitude": 1.33, "longitude": 103.45},
+        {"latitude": 1.82, "longitude": 103.47},
+        {"latitude": 2.19, "longitude": 103.2},
+        {"latitude": 2.1, "longitude": 103.28}
+      ]
+    },
+    {
+      "id": "JHR04",
+      "name": "Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak",
+      "points": [
+        {"latitude": 1.85, "longitude": 102.93},
+        {"latitude": 2.04, "longitude": 102.57},
+        {"latitude": 2.51, "longitude": 102.82},
+        {"latitude": 2.58, "longitude": 102.62},
+        {"latitude": 2.27, "longitude": 102.54},
+        {"latitude": 2.01, "longitude": 103.06},
+        {"latitude": 2.38, "longitude": 103.02},
+        {"latitude": 2.32, "longitude": 103.12},
+        {"latitude": 2.15, "longitude": 102.77},
+        {"latitude": 1.67, "longitude": 103.15},
+        {"latitude": 1.91, "longitude": 103.18},
+        {"latitude": 2.57, "longitude": 102.72},
+        {"latitude": 2.33, "longitude": 102.85},
+        {"latitude": 1.98, "longitude": 102.88},
+        {"latitude": 2.25, "longitude": 103.04}
+      ]
+    },
+    {
+      "id": "KDH01",
+      "name": "Kota Setar, Kubang Pasu, Pokok Sena (Daerah Kecil)",
+      "points": [
+        {"latitude": 6.12, "longitude": 100.37},
+        {"latitude": 6.27, "longitude": 100.42},
+        {"latitude": 6.17, "longitude": 100.52},
+        {"latitude": 6.43, "longitude": 100.43},
+        {"latitude": 6.5, "longitude": 100.42},
+        {"latitude": 6.1, "longitude": 100.3},
+        {"latitude": 6.38, "longitude": 100.3},
+        {"latitude": 6.25, "longitude": 100.28},
+        {"latitude": 6.46, "longitude": 100.5}
+      ]
+    },
+    {
+      "id": "KDH02",
+      "name": "Kuala Muda, Yan, Pendang",
+      "points": [
+        {"latitude": 5.65, "longitude": 100.49},
+        {"latitude": 5.8, "longitude": 100.37},
+        {"latitude": 5.99, "longitude": 100.48},
+        {"latitude": 5.82, "longitude": 100.48},
+        {"latitude": 5.73, "longitude": 100.51},
+        {"latitude": 5.58, "longitude": 100.36},
+        {"latitude": 5.68, "longitude": 100.37},
+        {"latitude": 5.98, "longitude": 100.61},
+        {"latitude": 5.6, "longitude": 100.57},
+        {"latitude": 5.9, "longitude": 100.38}
+      ]
+    },
+    {
+      "id": "KDH03",
+      "name": "Padang Terap, Sik",
+      "points": [
+        {"latitude": 6.25, "longitude": 100.61},
+        {"latitude": 5.81, "longitude": 100.74},
+        {"latitude": 6.5, "longitude": 100.66},
+        {"latitude": 6.17, "longitude": 100.75},
+        {"latitude": 5.95, "longitude": 100.82},
+        {"latitude": 6.25, "longitude": 100.78},
+        {"latitude": 5.82, "longitude": 100.63},
+        {"latitude": 6.1, "longitude": 100.95}
+      ]
+    },
+    {
+      "id": "KDH04",
+      "name": "Baling",
+      "points": [
+        {"latitude": 5.67, "longitude": 100.92},
+        {"latitude": 5.65, "longitude": 100.83},
+        {"latitude": 5.6, "longitude": 100.65},
+        {"latitude": 5.8, "longitude": 100.92}
+      ]
+    },
+    {
+      "id": "KDH05",
+      "name": "Bandar Baharu, Kulim",
+      "points": [
+        {"latitude": 5.37, "longitude": 100.56},
+        {"latitude": 5.13, "longitude": 100.5},
+        {"latitude": 5.21, "longitude": 100.62},
+        {"latitude": 5.51, "longitude": 100.55},
+        {"latitude": 5.43, "longitude": 100.53},
+        {"latitude": 5.47, "longitude": 100.65},
+        {"latitude": 5.35, "longitude": 100.68}
+      ]
+    },
+    {
+      "id": "KDH06",
+      "name": "Langkawi",
+      "points": [
+        {"latitude": 6.35, "longitude": 99.8},
+        {"latitude": 6.32, "longitude": 99.84},
+        {"latitude": 6.29, "longitude": 99.73},
+        {"latitude": 6.43, "longitude": 99.76}
+      ]
+    },
+    {
+      "id": "KDH07",
+      "name": "Puncak Gunung Jerai",
+      "points": [
+        {"latitude": 5.79, "longitude": 100.43, "radius": 3.0}
+      ]
+    },
+    {
+      "id": "KTN01",
+      "name": "Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku",
+      "points": [
+        {"latitude": 6.13, "longitude": 102.24},
+        {"latitude": 6.07, "longitude": 102.4},
+        {"latitude": 5.77, "longitude": 102.22},
+        {"latitude": 6.04, "longitude": 102.14},
+        {"latitude": 5.83, "longitude": 102.4},
+        {"latitude": 5.81, "longitude": 102.15},
+        {"latitude": 6.2, "longitude": 102.17},
+        {"latitude": 5.53, "longitude": 102.2},
+        {"latitude": 5.38, "longitude": 102.23},
+        {"latitude": 5.38, "longitude": 102.02},
+        {"latitude": 4.95, "longitude": 102.2},
+        {"latitude": 6.02, "longitude": 101.98},
+        {"latitude": 4.93, "longitude": 102.4},
+        {"latitude": 5.8, "longitude": 101.95},
+        {"latitude": 5.5, "longitude": 101.98},
+        {"latitude": 4.75, "longitude": 102.37}
+      ]
+    },
+    {
+      "id": "KTN02",
+      "name": "Gua Musang (Daerah Galas Dan Bertam), Jeli, Jajahan Kecil Lojing",
+      "points": [
+        {"latitude": 4.88, "longitude": 101.97},
+        {"latitude": 5.7, "longitude": 101.84},
+        {"latitude": 4.72, "longitude": 101.48},
+        {"latitude": 4.95, "longitude": 101.78},
+        {"latitude": 5.15, "longitude": 101.95},
+        {"latitude": 5.0, "longitude": 101.6},
+        {"latitude": 5.79, "longitude": 101.88},
+        {"latitude": 4.9, "longitude": 101.77},
+        {"latitude": 5.6, "longitude": 101.7},
+        {"latitude": 4.7, "longitude": 101.92},
+        {"latitude": 5.15, "longitude": 101.6},
+        {"latitude": 4.72, "longitude": 101.9}
+      ]
+    },
+    {
+      "id": "MLK01",
+      "name": "Seluruh Negeri Melaka",
+      "points": [
+        {"latitude": 2.2, "longitude": 102.25},
+        {"latitude": 2.38, "longitude": 102.21},
+        {"latitude": 2.31, "longitude": 102.43},
+        {"latitude": 2.35, "longitude": 102.11},
+        {"latitude": 2.15, "longitude": 102.43},
+        {"latitude": 2.45, "longitude": 102.23},
+        {"latitude": 2.39, "longitude": 102.38}
+      ]
+    },
+    {
+      "id": "NGS01",
+      "name": "Tampin, Jempol",
+      "points": [
+        {"latitude": 2.47, "longitude": 102.23},
+        {"latitude": 2.81, "longitude": 102.4},
+        {"latitude": 2.58, "longitude": 102.6},
+        {"latitude": 2.53, "longitude": 102.4},
+        {"latitude": 2.72, "longitude": 102.51},
+        {"latitude": 2.95, "longitude": 102.45},
+        {"latitude": 2.75, "longitude": 102.65},
+        {"latitude": 2.47, "longitude": 102.42}
+      ]
+    },
+    {
+      "id": "NGS02",
+      "name": "Jelebu, Kuala Pilah, Rembau",
+      "points": [
+        {"latitude": 2.94, "longitude": 102.07},
+        {"latitude": 2.74, "longitude": 102.25},
+        {"latitude": 2.59, "longitude": 102.09},
+        {"latitude": 3.0, "longitude": 102.0},
+        {"latitude": 3.0, "longitude": 102.25},
+        {"latitude": 2.8, "longitude": 102.3},
+        {"latitude": 2.58, "longitude": 102.28},
+        {"latitude": 2.6, "longitude": 102.06}
+      ]
+    },
+    {
+      "id": "NGS03",
+      "name": "Port Dickson, Seremban",
+      "points": [
+        {"latitude": 2.73, "longitude": 101.94},
+        {"latitude": 2.52, "longitude": 101.8},
+        {"latitude": 2.81, "longitude": 101.8},
+        {"latitude": 2.57, "longitude": 101.83},
+        {"latitude": 2.42, "longitude": 101.94},
+        {"latitude": 2.87, "longitude": 101.94},
+        {"latitude": 2.49, "longitude": 102.0},
+        {"latitude": 2.58, "longitude": 101.96}
+      ]
+    },
+    {
+      "id": "PHG01",
+      "name": "Pulau Tioman",
+      "points": [
+        {"latitude": 2.8, "longitude": 104.17}
+      ]
+    },
+    {
+      "id": "PHG02",
+      "name": "Kuantan, Pekan, Muadzam Shah",
+      "points": [
+        {"latitude": 3.81, "longitude": 103.33},
+        {"latitude": 3.49, "longitude": 103.39},
+        {"latitude": 3.06, "longitude": 103.08},
+        {"latitude": 3.7, "longitude": 103.1},
+        {"latitude": 3.14, "longitude": 103.44},
+        {"latitude": 3.92, "longitude": 103.03},
+        {"latitude": 4.12, "longitude": 103.39},
+        {"latitude": 3.43, "longitude": 102.92},
+        {"latitude": 3.47, "longitude": 103.13},
+        {"latitude": 3.88, "longitude": 103.15},
+        {"latitude": 4.05, "longitude": 103.0}
+      ]
+    },
+    {
+      "id": "PHG03",
+      "name": "Jerantut, Temerloh, Maran, Bera, Chenor, Jengka",
+      "points": [
+        {"latitude": 3.94, "longitude": 102.36},
+        {"latitude": 3.45, "longitude": 102.42},
+        {"latitude": 3.58, "longitude": 102.77},
+        {"latitude": 3.27, "longitude": 102.45},
+        {"latitude": 3.49, "longitude": 102.6},
+        {"latitude": 3.78, "longitude": 102.55},
+        {"latitude": 4.38, "longitude": 102.4},
+        {"latitude": 3.48, "longitude": 102.35},
+        {"latitude": 3.5, "longitude": 102.19},
+        {"latitude": 3.25, "longitude": 102.41},
+        {"latitude": 3.7, "longitude": 102.37},
+        {"latitude": 3.7, "longitude": 102.9},
+        {"latitude": 4.1, "longitude": 102.45},
+        {"latitude": 3.12, "longitude": 102.38},
+        {"latitude": 3.1, "longitude": 102.6},
+        {"latitude": 3.97, "longitude": 102.2},
+        {"latitude": 4.5, "longitude": 102.55},
+        {"latitude": 3.65, "longitude": 102.7},
+        {"latitude": 4.35, "longitude": 102.65},
+        {"latitude": 3.95, "longitude": 102.75}
+      ]
+    },
+    {
+      "id": "PHG04",
+      "name": "Bentong, Lipis, Raub",
+      "points": [
+        {"latitude": 3.52, "longitude": 101.91},
+        {"latitude": 4.18, "longitude": 102.05},
+        {"latitude": 3.79, "longitude": 101.86},
+        {"latitude": 3.41, "longitude": 102.03},
+        {"latitude": 4.65, "longitude": 102.02},
+        {"latitude": 4.02, "longitude": 101.97},
+        {"latitude": 3.9, "longitude": 101.83},
+        {"latitude": 4.25, "longitude": 101.8},
+        {"latitude": 4.23, "longitude": 101.98},
+        {"latitude": 3.48, "longitude": 102.0},
+        {"latitude": 3.18, "longitude": 102.02},
+        {"latitude": 4.13, "longitude": 102.03},
+        {"latitude": 4.4, "longitude": 102.18},
+        {"latitude": 4.25, "longitude": 101.68},
+        {"latitude": 3.87, "longitude": 101.72},
+        {"latitude": 3.8, "longitude": 102.05},
+        {"latitude": 4.4, "longitude": 101.85}
+      ]
+    },
+    {
+      "id": "PHG05",
+      "name": "Genting Sempah, Janda Baik, Bukit Tinggi",
+      "points": [
+        {"latitude": 3.33, "longitude": 101.86},
+        {"latitude": 3.35, "longitude": 101.83},
+        {"latitude": 3.35, "longitude": 101.79}
+      ]
+    },
+    {
+      "id": "PHG06",
+      "name": "Cameron Highlands, Genting Highlands, Bukit Fraser",
+      "points": [
+        {"latitude": 4.47, "longitude": 101.38},
+        {"latitude": 4.41, "longitude": 101.39},
+        {"latitude": 4.57, "longitude": 101.41},
+        {"latitude": 3.42, "longitude": 101.79, "radius": 5.0},
+        {"latitude": 3.71, "longitude": 101.74, "radius": 5.0},
+        {"latitude": 4.59, "longitude": 101.42},
+        {"latitude": 4.38, "longitude": 101.47}
+      ]
+    },
+    {
+      "id": "PHG07",
+      "name": "Daerah Rompin (Mukim Rompin, Mukim Endau, Mukim Pontian)",
+      "points": [
+        {"latitude": 2.8, "longitude": 103.48},
+        {"latitude": 2.65, "longitude": 103.6},
+        {"latitude": 2.88, "longitude": 103.45},
+        {"latitude": 2.65, "longitude": 103.4},
+        {"latitude": 3.02, "longitude": 103.28}
+      ]
+    },
+    {
+      "id": "PLS01",
+      "name": "Kangar, Padang Besar, Arau",
+      "points": [
+        {"latitude": 6.44, "longitude": 100.2},
+        {"latitude": 6.43, "longitude": 100.27},
+        {"latitude": 6.66, "longitude": 100.32},
+        {"latitude": 6.4, "longitude": 100.13},
+        {"latitude": 6.53, "longitude": 100.24}
+      ]
+    },
+    {
+      "id": "PNG01",
+      "name": "Seluruh Negeri Pulau Pinang",
+      "points": [
+        {"latitude": 5.41, "longitude": 100.33},
+        {"latitude": 5.36, "longitude": 100.46},
+        {"latitude": 5.4, "longitude": 100.37},
+        {"latitude": 5.3, "longitude": 100.26},
+        {"latitude": 5.35, "longitude": 100.23},
+        {"latitude": 5.17, "longitude": 100.48},
+        {"latitude": 5.52, "longitude": 100.43},
+        {"latitude": 5.46, "longitude": 100.21},
+        {"latitude": 5.28, "longitude": 100.48}
+      ]
+    },
+    {
+      "id": "PRK01",
+      "name": "Tapah, Slim River, Tanjung Malim",
+      "points": [
+        {"latitude": 4.2, "longitude": 101.26},
+        {"latitude": 3.83, "longitude": 101.4},
+        {"latitude": 3.69, "longitude": 101.52},
+        {"latitude": 4.11, "longitude": 101.29},
+        {"latitude": 3.99, "longitude": 101.31},
+        {"latitude": 3.89, "longitude": 101.38},
+        {"latitude": 4.24, "longitude": 101.19},
+        {"latitude": 3.75, "longitude": 101.35},
+        {"latitude": 3.92, "longitude": 101.5}
+      ]
+    },
+    {
+      "id": "PRK02",
+      "name": "Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar",
+      "points": [
+        {"latitude": 4.6, "longitude": 101.08},
+        {"latitude": 4.77, "longitude": 100.94},
+        {"latitude": 4.82, "longitude": 101.07},
+        {"latitude": 4.47, "longitude": 101.04},
+        {"latitude": 4.31, "longitude": 101.15},
+        {"latitude": 4.93, "longitude": 101.1},
+        {"latitude": 4.67, "longitude": 101.16},
+        {"latitude": 4.47, "longitude": 101.17},
+        {"latitude": 4.6, "longitude": 100.88},
+        {"latitude": 4.78, "longitude": 100.85},
+        {"latitude": 4.35, "longitude": 101.12},
+        {"latitude": 4.7, "longitude": 101.25},
+        {"latitude": 4.42, "longitude": 100.99},
+        {"latitude": 4.95, "longitude": 101.25},
+        {"latitude": 4.95, "longitude": 100.98},
+        {"latitude": 4.6, "longitude": 101.28}
+      ]
+    },
+    {
+      "id": "PRK03",
+      "name": "Lenggong, Pengkalan Hulu, Grik",
+      "points": [
+        {"latitude": 5.11, "longitude": 100.97},
+        {"latitude": 5.71, "longitude": 101.0},
+        {"latitude": 5.42, "longitude": 101.13},
+        {"latitude": 5.22, "longitude": 101.08},
+        {"latitude": 5.6, "longitude": 101.05},
+        {"latitude": 5.0, "longitude": 100.98}
+      ]
+    },
+    {
+      "id": "PRK04",
+      "name": "Temengor, Belum",
+      "points": [
+        {"latitude": 5.32, "longitude": 101.35},
+        {"latitude": 5.65, "longitude": 101.45},
+        {"latitude": 5.8, "longitude": 101.45},
+        {"latitude": 5.15, "longitude": 101.38},
+        {"latitude": 5.55, "longitude": 101.35}
+      ]
+    },
+    {
+      "id": "PRK05",
+      "name": "Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor",
+      "points": [
+        {"latitude": 4.02, "longitude": 101.02},
+        {"latitude": 4.36, "longitude": 100.98},
+        {"latitude": 4.23, "longitude": 100.63},
+        {"latitude": 4.22, "longitude": 100.7},
+        {"latitude": 4.22, "longitude": 100.55},
+        {"latitude": 3.99, "longitude": 100.79},
+        {"latitude": 4.5, "longitude": 100.78},
+        {"latitude": 4.47, "longitude": 100.91},
+        {"latitude": 4.18, "longitude": 100.94},
+        {"latitude": 3.88, "longitude": 100.93},
+        {"latitude": 4.46, "longitude": 100.63},
+        {"latitude": 4.08, "longitude": 101.13},
+        {"latitude": 4.35, "longitude": 100.88},
+        {"latitude": 4.35, "longitude": 100.58},
+        {"latitude": 4.05, "longitude": 101.17},
+        {"latitude": 4.3, "longitude": 100.76}
+      ]
+    },
+    {
+      "id": "PRK06",
+      "name": "Selama, Taiping, Bagan Serai, Parit Buntar",
+      "points": [
+        {"latitude": 4.85, "longitude": 100.74},
+        {"latitude": 5.22, "longitude": 100.69},
+        {"latitude": 5.01, "longitude": 100.54},
+        {"latitude": 5.13, "longitude": 100.49},
+        {"latitude": 5.0, "longitude": 100.43},
+        {"latitude": 4.84, "longitude": 100.63},
+        {"latitude": 4.69, "longitude": 100.7},
+        {"latitude": 4.98, "longitude": 100.8},
+        {"latitude": 4.95, "longitude": 100.63},
+        {"latitude": 4.79, "longitude": 100.73},
+        {"latitude": 5.08, "longitude": 100.6},
+        {"latitude": 5.15, "longitude": 100.72},
+        {"latitude": 4.58, "longitude": 100.65},
+        {"latitude": 5.15, "longitude": 100.82}
+      ]
+    },
+    {
+      "id": "PRK07",
+      "name": "Bukit Larut",
+      "points": [
+        {"latitude": 4.86, "longitude": 100.79, "radius": 3.0}
+      ]
+    },
+    {
+      "id": "SBH01",
+      "name": "Bahagian Sandakan (Timur), Tomanggong, Sukau, Bandar Sandakan, Samawang, Kota Kinabatangan, Bukit Garam",
+      "points": [
+        {"latitude": 5.84, "longitude": 118.06},
+        {"latitude": 5.53, "longitude": 117.85},
+        {"latitude": 5.51, "longitude": 118.28},
+        {"latitude": 5.85, "longitude": 117.8},
+        {"latitude": 5.4, "longitude": 118.75},
+        {"latitude": 5.4, "longitude": 117.93},
+        {"latitude": 5.68, "longitude": 118.38}
+      ]
+    },
+    {
+      "id": "SBH02",
+      "name": "Bahagian Sandakan (Barat), Terusan, Beluran, Kuamut, Jambongan, Paitan, Telupid, Tongod, Pinangah",
+      "points": [
+        {"latitude": 5.89, "longitude": 117.55},
+        {"latitude": 5.63, "longitude": 117.13},
+        {"latitude": 5.05, "longitude": 116.75},
+        {"latitude": 6.2, "longitude": 117.4},
+        {"latitude": 5.22, "longitude": 117.5},
+        {"latitude": 5.27, "longitude": 116.98},
+        {"latitude": 6.45, "longitude": 117.4},
+        {"latitude": 5.05, "longitude": 117.05},
+        {"latitude": 5.4, "longitude": 117.45},
+        {"latitude": 6.65, "longitude": 117.45},
+        {"latitude": 4.95, "longitude": 117.1},
+        {"latitude": 5.75, "longitude": 117.35}
+      ]
+    },
+    {
+      "id": "SBH03",
+      "name": "Bahagian Tawau (Timur), Tambisan, Sahabat, Tungku, Semporna, Silabukan, Kunak, Lahad Datu",
+      "points": [
+        {"latitude": 5.03, "longitude": 118.33},
+        {"latitude": 4.68, "longitude": 118.25},
+        {"latitude": 4.48, "longitude": 118.61},
+        {"latitude": 5.02, "longitude": 118.88},
+        {"latitude": 5.1, "longitude": 119.1},
+        {"latitude": 5.05, "longitude": 118.52},
+        {"latitude": 4.96, "longitude": 117.8},
+        {"latitude": 5.18, "longitude": 118.2},
+        {"latitude": 4.45, "longitude": 118.7},
+        {"latitude": 5.45, "longitude": 119.12},
+        {"latitude": 5.25, "longitude": 118.85}
+      ]
+    },
+    {
+      "id": "SBH04",
+      "name": "Bahagian Tawau (Barat), Balung, Bandar Tawau, Pulau Sebatik, Merotai, Kalabakan",
+      "points": [
+        {"latitude": 4.25, "longitude": 117.89},
+        {"latitude": 4.4, "longitude": 118.15},
+        {"latitude": 4.35, "longitude": 117.75},
+        {"latitude": 4.42, "longitude": 117.48},
+        {"latitude": 4.6, "longitude": 117.15},
+        {"latitude": 4.62, "longitude": 117.45},
+        {"latitude": 4.2, "longitude": 117.75},
+        {"latitude": 4.45, "longitude": 117.1},
+        {"latitude": 4.28, "longitude": 118.05}
+      ]
+    },
+    {
+      "id": "SBH05",
+      "name": "Bahagian Kudat, Pulau Banggi, Pitas, Kota Marudu, Matunggong, Kudat",
+      "points": [
+        {"latitude": 6.88, "longitude": 116.84},
+        {"latitude": 6.49, "longitude": 116.77},
+        {"latitude": 6.71, "longitude": 117.05},
+        {"latitude": 7.25, "longitude": 117.2},
+        {"latitude": 6.65, "longitude": 116.78},
+        {"latitude": 6.6, "longitude": 117.15},
+        {"latitude": 6.5, "longitude": 116.85}
+      ]
+    },
+    {
+      "id": "SBH06",
+      "name": "Gunung Kinabalu Ketinggian 4,101 m",
+      "points": [
+        {"latitude": 6.075, "longitude": 116.558, "radius": 6.0}
+      ]
+    },
+    {
+      "id": "SBH07",
+      "name": "Bahagian Pantai Barat, Ranau, Kota Belud, Tuaran, Tamparuli, Kota Kinabalu, Putatan, Penampang, Papar",
+      "points": [
+        {"latitude": 5.98, "longitude": 116.07},
+        {"latitude": 5.97, "longitude": 116.68},
+        {"latitude": 6.35, "longitude": 116.43},
+        {"latitude": 6.18, "longitude": 116.23},
+        {"latitude": 5.92, "longitude": 116.12},
+        {"latitude": 5.73, "longitude": 115.93},
+        {"latitude": 5.9, "longitude": 116.05},
+        {"latitude": 5.58, "longitude": 115.86},
+        {"latitude": 5.99, "longitude": 116.58},
+        {"latitude": 6.13, "longitude": 116.27},
+        {"latitude": 6.2, "longitude": 116.8},
+        {"latitude": 6.05, "longitude": 116.72},
+        {"latitude": 5.9, "longitude": 116.95},
+        {"latitude": 5.53, "longitude": 115.83},
+        {"latitude": 5.85, "longitude": 116.25}
+      ]
+    },
+    {
+      "id": "SBH08",
+      "name": "Bahagian Pendalaman (Atas), Pensiangan, Nabawan, Sook, Sepulut, Tambunan, Keningau",
+      "points": [
+        {"latitude": 5.34, "longitude": 116.16},
+        {"latitude": 5.67, "longitude": 116.36},
+        {"latitude": 5.05, "longitude": 116.45},
+        {"latitude": 4.55, "longitude": 116.32},
+        {"latitude": 5.15, "longitude": 116.3},
+        {"latitude": 4.7, "longitude": 116.48},
+        {"latitude": 5.48, "longitude": 116.27},
+        {"latitude": 4.6, "longitude": 116.65},
+        {"latitude": 5.4, "longitude": 116.2},
+        {"latitude": 4.9, "longitude": 116.75}
+      ]
+    },
+    {
+      "id": "SBH09",
+      "name": "Bahagian Pendalaman (Bawah), Tenom, Long Pa Sia, Membakut, Beaufort, Kuala Penyu, Weston, Menumbok, Sipitang",
+      "points": [
+        {"latitude": 5.35, "longitude": 115.75},
+        {"latitude": 5.58, "longitude": 115.6},
+        {"latitude": 5.08, "longitude": 115.55},
+        {"latitude": 5.13, "longitude": 115.95},
+        {"latitude": 4.4, "longitude": 115.72},
+        {"latitude": 5.47, "longitude": 115.8},
+        {"latitude": 5.22, "longitude": 115.6},
+        {"latitude": 5.23, "longitude": 115.98},
+        {"latitude": 4.92, "longitude": 115.92},
+        {"latitude": 4.6, "longitude": 115.8},
+        {"latitude": 4.9, "longitude": 115.68},
+        {"latitude": 4.7, "longitude": 116.0}
+      ]
+    },
+    {
+      "id": "SGR01",
+      "name": "Hulu Selangor",
+      "points": [
+        {"latitude": 3.56, "longitude": 101.66},
+        {"latitude": 3.36, "longitude": 101.6},
+        {"latitude": 3.46, "longitude": 101.64},
+        {"latitude": 3.63, "longitude": 101.57},
+        {"latitude": 3.43, "longitude": 101.67},
+        {"latitude": 3.4, "longitude": 101.48},
+        {"latitude": 3.42, "longitude": 101.55},
+        {"latitude": 3.6, "longitude": 101.75}
+      ]
+    },
+    {
+      "id": "SGR02",
+      "name": "Gombak",
+      "points": [
+        {"latitude": 3.25, "longitude": 101.65},
+        {"latitude": 3.32, "longitude": 101.58},
+        {"latitude": 3.24, "longitude": 101.65},
+        {"latitude": 3.28, "longitude": 101.52},
+        {"latitude": 3.2, "longitude": 101.76},
+        {"latitude": 3.26, "longitude": 101.55}
+      ]
+    },
+    {
+      "id": "SGR03",
+      "name": "Petaling",
+      "points": [
+        {"latitude": 3.07, "longitude": 101.52},
+        {"latitude": 3.11, "longitude": 101.61},
+        {"latitude": 3.05, "longitude": 101.58},
+        {"latitude": 3.21, "longitude": 101.57},
+        {"latitude": 3.0, "longitude": 101.62},
+        {"latitude": 3.02, "longitude": 101.71},
+        {"latitude": 3.16, "longitude": 101.59},
+        {"latitude": 3.11, "longitude": 101.45},
+        {"latitude": 3.07, "longitude": 101.6}
+      ]
+    },
+    {
+      "id": "SGR04",
+      "name": "Hulu Langat",
+      "points": [
+        {"latitude": 2.99, "longitude": 101.79},
+        {"latitude": 3.11, "longitude": 101.82},
+        {"latitude": 2.95, "longitude": 101.85},
+        {"latitude": 3.15, "longitude": 101.76},
+        {"latitude": 2.93, "longitude": 101.78},
+        {"latitude": 3.04, "longitude": 101.77}
+      ]
+    },
+    {
+      "id": "SGR05",
+      "name": "Sepang",
+      "points": [
+        {"latitude": 2.69, "longitude": 101.75},
+        {"latitude": 2.92, "longitude": 101.65},
+        {"latitude": 2.74, "longitude": 101.7},
+        {"latitude": 2.86, "longitude": 101.68},
+        {"latitude": 2.82, "longitude": 101.73},
+        {"latitude": 2.65, "longitude": 101.71},
+        {"latitude": 2.97, "longitude": 101.71}
+      ]
+    },
+    {
+      "id": "SGR06",
+      "name": "Sabak Bernam",
+      "points": [
+        {"latitude": 3.77, "longitude": 100.99},
+        {"latitude": 3.51, "longitude": 101.1},
+        {"latitude": 3.67, "longitude": 100.98},
+        {"latitude": 3.73, "longitude": 101.1},
+        {"latitude": 3.7, "longitude": 101.22}
+      ]
+    },
+    {
+      "id": "SGR07",
+      "name": "Kuala Selangor",
+      "points": [
+        {"latitude": 3.34, "longitude": 101.25},
+        {"latitude": 3.43, "longitude": 101.18},
+        {"latitude": 3.38, "longitude": 101.41},
+        {"latitude": 3.23, "longitude": 101.31},
+        {"latitude": 3.31, "longitude": 101.39},
+        {"latitude": 3.55, "longitude": 101.25},
+        {"latitude": 3.2, "longitude": 101.47}
+      ]
+    },
+    {
+      "id": "SGR08",
+      "name": "Klang",
+      "points": [
+        {"latitude": 3.04, "longitude": 101.45},
+        {"latitude": 3.0, "longitude": 101.39},
+        {"latitude": 3.14, "longitude": 101.38},
+        {"latitude": 3.02, "longitude": 101.26},
+        {"latitude": 3.13, "longitude": 101.44}
+      ]
+    },
+    {
+      "id": "SGR09",
+      "name": "Kuala Langat",
+      "points": [
+        {"latitude": 2.81, "longitude": 101.5},
+        {"latitude": 2.88, "longitude": 101.5},
+        {"latitude": 2.75, "longitude": 101.44},
+        {"latitude": 2.93, "longitude": 101.46},
+        {"latitude": 2.66, "longitude": 101.56},
+        {"latitude": 2.88, "longitude": 101.37}
+      ]
+    },
+    {
+      "id": "SWK01",
+      "name": "Bario, Ba'kelalan",
+      "points": [
+        {"latitude": 3.97, "longitude": 115.62},
+        {"latitude": 3.74, "longitude": 115.45}
+      ]
+    },
+    {
+      "id": "SWK02",
+      "name": "Merapok",
+      "points": [
+        {"latitude": 4.95, "longitude": 115.52}
+      ]
+    },
+    {
+      "id": "SWK03",
+      "name": "Lawas, Sundar, Trusan, Limbang, Nanga Mendamit",
+      "points": [
+        {"latitude": 4.75, "longitude": 115.0},
+        {"latitude": 4.85, "longitude": 115.4},
+        {"latitude": 4.9, "longitude": 115.23},
+        {"latitude": 4.77, "longitude": 115.3},
+        {"latitude": 4.5, "longitude": 114.93},
+        {"latitude": 4.22, "longitude": 115.58},
+        {"latitude": 4.6, "longitude": 115.5},
+        {"latitude": 4.1, "longitude": 115.2},
+        {"latitude": 4.86, "longitude": 115.02}
+      ]
+    },
+    {
+      "id": "SWK04",
+      "name": "Sungai Asap, Long Murum, Long Busang, Belaga",
+      "points": [
+        {"latitude": 2.7, "longitude": 113.78},
+        {"latitude": 2.76, "longitude": 114.05},
+        {"latitude": 2.65, "longitude": 114.37},
+        {"latitude": 2.95, "longitude": 113.9},
+        {"latitude": 2.1, "longitude": 114.4},
+        {"latitude": 2.45, "longitude": 113.95},
+        {"latitude": 2.4, "longitude": 114.4},
+        {"latitude": 2.62, "longitude": 113.67}
+      ]
+    },
+    {
+      "id": "SWK05",
+      "name": "Miri, Bekenu, Sibuti, Marudi, Mulu, Subis, Beluru, Tinjar, Telang Usan, Long Lama, Long Bedian, Niah, Suai",
+      "points": [
+        {"latitude": 4.4, "longitude": 113.99},
+        {"latitude": 3.85, "longitude": 113.72},
+        {"latitude": 4.06, "longitude": 113.85},
+        {"latitude": 4.18, "longitude": 114.32},
+        {"latitude": 3.98, "longitude": 113.78},
+        {"latitude": 3.77, "longitude": 114.4},
+        {"latitude": 4.05, "longitude": 114.81},
+        {"latitude": 3.8, "longitude": 113.76},
+        {"latitude": 3.4, "longitude": 114.6},
+        {"latitude": 3.3, "longitude": 114.85},
+        {"latitude": 3.97, "longitude": 115.07},
+        {"latitude": 3.2, "longitude": 115.4},
+        {"latitude": 3.9, "longitude": 114.1},
+        {"latitude": 3.17, "longitude": 115.23},
+        {"latitude": 4.0, "longitude": 114.1},
+        {"latitude": 3.05, "longitude": 114.9},
+        {"latitude": 3.45, "longitude": 114.25},
+        {"latitude": 3.6, "longitude": 113.55},
+        {"latitude": 2.9, "longitude": 114.65},
+        {"latitude": 3.74, "longitude": 113.63}
+      ]
+    },
+    {
+      "id": "SWK06",
+      "name": "Sebauh, Pandan, Bintulu, Tatau",
+      "points": [
+        {"latitude": 3.17, "longitude": 113.04},
+        {"latitude": 2.88, "longitude": 112.86},
+        {"latitude": 3.11, "longitude": 113.27},
+        {"latitude": 3.05, "longitude": 113.35},
+        {"latitude": 3.15, "longitude": 113.7},
+        {"latitude": 3.05, "longitude": 113.55},
+        {"latitude": 2.7, "longitude": 113.1},
+        {"latitude": 2.53, "longitude": 113.05}
+      ]
+    },
+    {
+      "id": "SWK07",
+      "name": "Bukit Mabong, Nanga Merit, Kapit, Song",
+      "points": [
+        {"latitude": 2.01, "longitude": 112.55},
+        {"latitude": 2.02, "longitude": 112.94},
+        {"latitude": 2.27, "longitude": 113.08},
+        {"latitude": 1.8, "longitude": 113.2},
+        {"latitude": 1.9, "longitude": 113.75},
+        {"latitude": 1.6, "longitude": 114.1},
+        {"latitude": 2.0, "longitude": 113.4},
+        {"latitude": 1.75, "longitude": 112.6},
+        {"latitude": 2.15, "longitude": 113.75},
+        {"latitude": 1.65, "longitude": 113.45}
+      ]
+    },
+    {
+      "id": "SWK08",
+      "name": "Balingian, Mukah, Oya, Dalat, Igan, Selangau, Kanowit, Sibu",
+      "points": [
+        {"latitude": 2.29, "longitude": 111.83},
+        {"latitude": 2.9, "longitude": 112.1},
+        {"latitude": 2.74, "longitude": 111.94},
+        {"latitude": 2.82, "longitude": 111.72},
+        {"latitude": 2.86, "longitude": 111.88},
+        {"latitude": 2.94, "longitude": 112.54},
+        {"latitude": 2.1, "longitude": 112.15},
+        {"latitude": 2.52, "longitude": 112.32},
+        {"latitude": 2.15, "longitude": 112.0},
+        {"latitude": 2.37, "longitude": 111.9}
+      ]
+    },
+    {
+      "id": "SWK09",
+      "name": "Matu, Daro, Julau, Bintangor, Pakan, Meradong, Sarikei, Tanjung Manis, Belawai, Rajang",
+      "points": [
+        {"latitude": 2.13, "longitude": 111.52},
+        {"latitude": 2.68, "longitude": 111.53},
+        {"latitude": 2.02, "longitude": 111.92},
+        {"latitude": 2.52, "longitude": 111.43},
+        {"latitude": 2.17, "longitude": 111.64},
+        {"latitude": 2.23, "longitude": 111.22},
+        {"latitude": 2.15, "longitude": 111.22},
+        {"latitude": 1.88, "longitude": 111.68},
+        {"latitude": 1.8, "longitude": 111.9},
+        {"latitude": 2.15, "longitude": 111.35}
+      ]
+    },
+    {
+      "id": "SWK10",
+      "name": "Kabong, Roban, Saratok, Nanga Budu, Pusa, Debak, Spaoh, Betong, Lubok Antu, Engkilili, Sri Aman, Lingga, Pantu",
+      "points": [
+        {"latitude": 1.24, "longitude": 111.46},
+        {"latitude": 1.41, "longitude": 111.53},
+        {"latitude": 1.74, "longitude": 111.35},
+        {"latitude": 1.04, "longitude": 111.83},
+        {"latitude": 1.9, "longitude": 111.4},
+        {"latitude": 1.57, "longitude": 111.43},
+        {"latitude": 1.87, "longitude": 111.1},
+        {"latitude": 1.35, "longitude": 111.18},
+        {"latitude": 1.14, "longitude": 111.66},
+        {"latitude": 1.47, "longitude": 111.44},
+        {"latitude": 1.62, "longitude": 111.27},
+        {"latitude": 1.2, "longitude": 112.05},
+        {"latitude": 1.45, "longitude": 111.75},
+        {"latitude": 1.72, "longitude": 111.58},
+        {"latitude": 1.9, "longitude": 111.19},
+        {"latitude": 1.98, "longitude": 111.25}
+      ]
+    },
+    {
+      "id": "SWK11",
+      "name": "Maludam, Sebuyau, Simunjan, Gedong, Tebedu, Balai Ringin, Serian, Sadong Jaya, Asajaya, Samarahan",
+      "points": [
+        {"latitude": 1.46, "longitude": 110.5},
+        {"latitude": 1.17, "longitude": 110.57},
+        {"latitude": 1.39, "longitude": 110.75},
+        {"latitude": 1.52, "longitude": 110.93},
+        {"latitude": 1.55, "longitude": 110.6},
+        {"latitude": 1.02, "longitude": 110.36},
+        {"latitude": 1.05, "longitude": 110.75},
+        {"latitude": 1.62, "longitude": 111.05},
+        {"latitude": 1.55, "longitude": 110.75},
+        {"latitude": 1.25, "longitude": 110.7},
+        {"latitude": 1.43, "longitude": 110.66},
+        {"latitude": 1.12, "longitude": 110.46}
+      ]
+    },
+    {
+      "id": "SWK12",
+      "name": "Siburan, Padawan, Bau, Kuching, Lundu, Sematan",
+      "points": [
+        {"latitude": 1.33, "longitude": 110.42},
+        {"latitude": 1.55, "longitude": 110.35},
+        {"latitude": 1.42, "longitude": 110.15},
+        {"latitude": 1.67, "longitude": 109.85},
+        {"latitude": 1.8, "longitude": 109.77},
+        {"latitude": 1.25, "longitude": 110.28},
+        {"latitude": 1.74, "longitude": 110.32},
+        {"latitude": 1.68, "longitude": 110.45},
+        {"latitude": 2.02, "longitude": 109.64},
+        {"latitude": 1.28, "longitude": 110.42}
+      ]
+    },
+    {
+      "id": "TRG01",
+      "name": "Kuala Terengganu, Marang, Kuala Nerus",
+      "points": [
+        {"latitude": 5.33, "longitude": 103.13},
+        {"latitude": 5.21, "longitude": 103.21},
+        {"latitude": 5.38, "longitude": 103.08},
+        {"latitude": 5.03, "longitude": 103.3},
+        {"latitude": 5.22, "longitude": 103.1},
+        {"latitude": 5.35, "longitude": 103.13},
+        {"latitude": 5.45, "longitude": 103.05},
+        {"latitude": 5.12, "longitude": 103.2}
+      ]
+    },
+    {
+      "id": "TRG02",
+      "name": "Besut, Setiu",
+      "points": [
+        {"latitude": 5.83, "longitude": 102.55},
+        {"latitude": 5.73, "longitude": 102.5},
+        {"latitude": 5.58, "longitude": 102.72},
+        {"latitude": 5.53, "longitude": 102.75},
+        {"latitude": 5.83, "longitude": 102.56},
+        {"latitude": 5.45, "longitude": 102.75},
+        {"latitude": 5.53, "longitude": 102.95},
+        {"latitude": 5.6, "longitude": 102.5},
+        {"latitude": 5.92, "longitude": 102.73},
+        {"latitude": 5.63, "longitude": 102.8},
+        {"latitude": 5.37, "longitude": 102.88}
+      ]
+    },
+    {
+      "id": "TRG03",
+      "name": "Hulu Terengganu",
+      "points": [
+        {"latitude": 5.07, "longitude": 103.01},
+        {"latitude": 5.0, "longitude": 102.75},
+        {"latitude": 5.07, "longitude": 103.08},
+        {"latitude": 4.95, "longitude": 102.6},
+        {"latitude": 4.8, "longitude": 102.75},
+        {"latitude": 5.19, "longitude": 103.02},
+        {"latitude": 5.02, "longitude": 102.92},
+        {"latitude": 5.25, "longitude": 102.85},
+        {"latitude": 5.15, "longitude": 102.6}
+      ]
+    },
+    {
+      "id": "TRG04",
+      "name": "Dungun, Kemaman",
+      "points": [
+        {"latitude": 4.76, "longitude": 103.42},
+        {"latitude": 4.23, "longitude": 103.42},
+        {"latitude": 4.64, "longitude": 103.44},
+        {"latitude": 4.52, "longitude": 103.45},
+        {"latitude": 4.63, "longitude": 103.0},
+        {"latitude": 4.76, "longitude": 103.2},
+        {"latitude": 4.15, "longitude": 103.15},
+        {"latitude": 4.35, "longitude": 103.48},
+        {"latitude": 4.25, "longitude": 103.2},
+        {"latitude": 4.93, "longitude": 103.2},
+        {"latitude": 4.6, "longitude": 102.95},
+        {"latitude": 4.35, "longitude": 103.05}
+      ]
+    },
+    {
+      "id": "WLY01",
+      "name": "Kuala Lumpur, Putrajaya",
+      "points": [
+        {"latitude": 3.14, "longitude": 101.69},
+        {"latitude": 2.93, "longitude": 101.69},
+        {"latitude": 3.09, "longitude": 101.73},
+        {"latitude": 3.21, "longitude": 101.64},
+        {"latitude": 3.2, "longitude": 101.71},
+        {"latitude": 3.06, "longitude": 101.68},
+        {"latitude": 3.19, "longitude": 101.66}
+      ]
+    },
+    {
+      "id": "WLY02",
+      "name": "Labuan",
+      "points": [
+        {"latitude": 5.3, "longitude": 115.23}
+      ]
+    }
+  ]
+}
